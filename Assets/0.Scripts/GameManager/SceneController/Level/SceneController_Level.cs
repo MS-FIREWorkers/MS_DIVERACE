@@ -4,6 +4,7 @@
     レベルシーンを管理するスクリプト
     Update の処理は基本的に StateMachine にまとめる。
  */
+using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem.XR;
 
@@ -48,6 +49,15 @@ public class SceneController_Level : SceneController_Base
     public RaceResultData RaceResultData => _raceResultData;
 
     // --------------------------------------------------
+    // ----- CountdonwText -----
+    // --------------------------------------------------
+    [Header("BetaData（手動参照）")]
+    [SerializeField] private TextMeshProUGUI _countdownText;
+    public TextMeshProUGUI CountdownText => _countdownText;
+    [SerializeField] private TextMeshProUGUI _goalText;
+    public TextMeshProUGUI GoalText => _goalText;
+
+    // --------------------------------------------------
     // ----- Unity Events -----
     // --------------------------------------------------
     private void Awake()
@@ -88,10 +98,12 @@ public class SceneController_Level : SceneController_Base
     public override void Enter()
     {
         Debug.Log("Level Enter");
+        AudioManager.Instance.PlayBGM(AudioId.Level);
     }
     public override void Exit()
     {
         Debug.Log("Level Exit");
+        AudioManager.Instance.StopBGM();
     }
 
 

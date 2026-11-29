@@ -254,7 +254,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5487d9bc9a5b3464c99dd6a1aaeed2e5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UI_Button_Controller
-  _selectionController: {fileID: 0}
+  _selectionController: {fileID: 1906514676}
   _effect: {fileID: 0}
   _confirmMessage: Exit ?
   _clickInterval: 0.3
@@ -1084,7 +1084,9 @@ MonoBehaviour:
   _initialSePoolSize: 8
   _maxSePoolSize: 24
   _libraries:
-  - {fileID: 11400000, guid: 0a379443dec733043937772b28fcb11c, type: 2}
+  - {fileID: 11400000, guid: 3580f23e895aa1e4e959fd8ab1158113, type: 2}
+  - {fileID: 11400000, guid: 4781a77550dd39b40b01c7e4a53ddeb7, type: 2}
+  - {fileID: 11400000, guid: fa0bf6404f636d1498b15411d78f534e, type: 2}
 --- !u!1 &523387037
 GameObject:
   m_ObjectHideFlags: 0
@@ -1307,7 +1309,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5487d9bc9a5b3464c99dd6a1aaeed2e5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UI_Button_Controller
-  _selectionController: {fileID: 0}
+  _selectionController: {fileID: 1906514676}
   _effect: {fileID: 0}
   _confirmMessage: Level ?
   _clickInterval: 0.3
@@ -2420,7 +2422,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1109683743}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
   m_Name: 
@@ -2470,7 +2472,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 2100000, guid: 94acda805360d094183344ab68e72cc7, type: 2}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 0.4056604, g: 0.4056604, b: 0.4056604, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -2507,7 +2509,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5487d9bc9a5b3464c99dd6a1aaeed2e5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UI_Button_Controller
-  _selectionController: {fileID: 0}
+  _selectionController: {fileID: 1906514676}
   _effect: {fileID: 0}
   _confirmMessage: Tutorial ?
   _clickInterval: 0.3
@@ -2891,7 +2893,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5487d9bc9a5b3464c99dd6a1aaeed2e5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UI_Button_Controller
-  _selectionController: {fileID: 0}
+  _selectionController: {fileID: 1906514676}
   _effect: {fileID: 0}
   _confirmMessage: 
   _clickInterval: 0.3
@@ -3233,7 +3235,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5487d9bc9a5b3464c99dd6a1aaeed2e5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UI_Button_Controller
-  _selectionController: {fileID: 0}
+  _selectionController: {fileID: 1906514676}
   _effect: {fileID: 0}
   _confirmMessage: 
   _clickInterval: 0.3
