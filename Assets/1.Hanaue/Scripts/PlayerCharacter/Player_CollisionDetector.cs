@@ -121,7 +121,6 @@ public class Player_CollisionDetector : MonoBehaviour
 
             if (originalHit.collider == ignoreCollider)
             {
-                Debug.Log("[Debug] Here");
                 continue;
             }
 
@@ -328,7 +327,7 @@ public class Player_CollisionDetector : MonoBehaviour
     // --------------------------------------------------
     // ----- ResolvePenetration -----
     // --------------------------------------------------
-    public bool ResolvePenetration()
+    public bool ResolvePenetration(Collider ignoreCollider = null)
     {
         // BoxCollider の中心をワールド座標へ変換
         Vector3 center = _boxCollider.transform.TransformPoint(_boxCollider.center);
@@ -351,6 +350,11 @@ public class Player_CollisionDetector : MonoBehaviour
             }
 
             if (!IsTargetCollision(other))
+            {
+                continue;
+            }
+
+            if (other == ignoreCollider)
             {
                 continue;
             }
@@ -656,4 +660,17 @@ public class Player_CollisionDetector : MonoBehaviour
                target.CompareTag("Terrain");
     }
 
+    // --------------------------------------------------
+    // ----- Is Overlapping -----
+    // 指定したColliderとの重なりを確認する
+    // --------------------------------------------------
+    public bool IsOverlapping(Collider target)
+    {
+        if (target == null || !target.enabled || !target.gameObject.activeInHierarchy)
+        {
+            return false;
+        }
+
+        return Physics.ComputePenetration(_boxCollider, _boxCollider.transform.position, _boxCollider.transform.rotation, target, target.transform.position, target.transform.rotation, out _, out _);
+    }
 }
