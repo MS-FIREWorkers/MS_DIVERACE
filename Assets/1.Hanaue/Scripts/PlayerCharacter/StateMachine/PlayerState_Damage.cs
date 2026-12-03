@@ -191,7 +191,7 @@ public class PlayerState_Damage : PlayerState_Base
     private void CalculateVelocityOnSide()
     {
         // ----- Parameter -----
-        float minReflectionSpeed = 5.0f;
+        float minReflectionSpeed = 8.0f;
 
         // 衝突のNormal方向を軸に、現在速度を回転
         Vector3 currentVelocity = _controller.Movement.CurrentVelocity;

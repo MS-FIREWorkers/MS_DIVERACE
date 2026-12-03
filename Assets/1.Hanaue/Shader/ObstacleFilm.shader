@@ -65,6 +65,11 @@ Shader "Custom/ObstacleFilm"
         // 上向き面として扱う法線の閾値
         _LandingUpThreshold ("Landing Up Threshold", Range(0.0, 1.0)) = 0.7
 
+        [Header(Wall Slide)]
+        _WallSlideColor ("Wall Slide Color", Color) = (0.1, 1.0, 0.4, 1.0)
+        _WallSlideSideDotThreshold ("Wall Slide Side Dot Threshold", Range(0, 1)) = 0.7
+        _WallSlidePostureThreshold ("Wall Slide Posture Threshold", Range(0, 1)) = 0.7
+
         [Header(Color)]
         _Color ("Color", Color) = (1, 1, 1, 1)
     }
@@ -108,6 +113,8 @@ Shader "Custom/ObstacleFilm"
             
             float4 _PlayerPositionWS;   // プレイヤーのワールド座標
             float _PlayerPositionValid; // 
+            float4 _PlayerRightWS;      // プレイヤーの右ベクトル
+            float _PlayerPosture;       // ポーズ値
 
             // Properties の値を HLSL で使用するための宣言
             CBUFFER_START(UnityPerMaterial)
@@ -160,6 +167,11 @@ Shader "Custom/ObstacleFilm"
 
                 float _LandingColorDistance;
                 float _LandingUpThreshold;
+
+                // ----- WallSlide -----
+                half4 _WallSlideColor;
+                float _WallSlidePostureThreshold;
+                float _WallSlideSideDotThreshold;
 
                 half4 _Color;
             CBUFFER_END
@@ -399,6 +411,41 @@ Shader "Custom/ObstacleFilm"
                 }
                 return closestPointWS;
             }
+            
+            // ==================================================
+            // ----- Wall Slide Condition -----
+            // プレイヤーの姿勢と壁に対する向きから適性を判定
+            // ==================================================
+            float CalculateWallSlideCondition(float3 normalWS)
+            {
+                // 鉛直姿勢ではない場合
+                if (_PlayerPosture < _WallSlidePostureThreshold)
+                {
+                    return 0.0;
+                }
+
+                // プレイヤーの右方向を水平化
+                float3 playerRight = _PlayerRightWS.xyz;
+                playerRight.y = 0.0;
+                playerRight = normalize(playerRight);
+
+                // 壁の法線を水平化
+                float3 wallNormal = normalWS;
+                wallNormal.y = 0.0;
+
+                if (dot(wallNormal, wallNormal) < 0.0001)
+                {
+                    return 0.0;
+                }
+
+                wallNormal = normalize(wallNormal);
+
+                // プレイヤーの左右どちらかが壁を向いているか
+                float sideDot = abs(dot(playerRight, wallNormal));
+
+                return step(_WallSlideSideDotThreshold, sideDot);
+            }
+
             // ==================================================
             // ----- Proximity Distance Factor -----
             // 指定距離からどれだけ接近したかを0～1で返す
@@ -479,8 +526,13 @@ Shader "Custom/ObstacleFilm"
                 // 円形マスクに水平・垂直方向のフェードを適用
                 proximityMask = circleMask * fadeT * verticalFadeT;
 
-                // 警告色は水平距離だけで変化させる
+                // ----- Proximity Color -----
+                // 通常の警告色を水平距離から決定する
                 proximityColor = lerp(_ProximityColorFar, _ProximityColorNear, colorT);
+                // プレイヤーの姿勢と壁の向きから壁滑り条件を判定
+                float wallSlideT = CalculateWallSlideCondition(normalWS);
+                // 壁滑り可能な場合は専用の警告色へ切り替える
+                proximityColor = lerp(proximityColor, _WallSlideColor, wallSlideT);
             }
 
             // ==================================================
@@ -582,6 +634,7 @@ Shader "Custom/ObstacleFilm"
                 // 真下用の色から、ずれた場合の色へ補間
                 landingColor = lerp(_LandingColorCenter, _LandingColorOffset, colorT);
             }
+
 
 
             // ==================================================
