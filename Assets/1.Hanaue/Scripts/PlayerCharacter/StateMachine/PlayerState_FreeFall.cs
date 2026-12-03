@@ -47,6 +47,13 @@ public class PlayerState_FreeFall : PlayerState_Base
             // イベント発火
             _controller.NotifyObstacleCollision(impactInfo.ImpactType);
 
+            // ----- BarrierSlop -----
+            if (impactInfo.ImpactType == PlayerImpactType.BarrierSlope)
+            {
+                SlideOnBarrierSlope(impactInfo, displace, postureInput);
+                return;
+            }
+
             // ----- TopEdgeGraze -----
             if (impactInfo.ImpactType == PlayerImpactType.TopEdgeGraze)
             {
@@ -62,7 +69,7 @@ public class PlayerState_FreeFall : PlayerState_Base
             }
 
             // ----- Side → WallSide -----
-            if (impactInfo.ImpactType == PlayerImpactType.Side)
+            if (impactInfo.ImpactType == PlayerImpactType.Side || impactInfo.ImpactType == PlayerImpactType.BarrierSide)
             {
                 PlayerState_WallSide wallSideState = _controller.StateMachine.StateWallSide;
 
@@ -110,5 +117,25 @@ public class PlayerState_FreeFall : PlayerState_Base
         _controller.Animation.SetPose(postureInput);
     }
     public override void Exit() { }
+
+
+    // ==================================================
+    // ----- Slide On Barrier Slope -----
+    // ==================================================
+    private void SlideOnBarrierSlope(PlayerImpactInfo impactInfo, Vector3 displacement, float postureInput)
+    {
+        // ----- 衝突法線 -----
+        Vector3 normal = impactInfo.Normal.normalized;
+
+        // ----- 斜面に沿った移動量 -----
+        Vector3 slideDisplacement = Vector3.ProjectOnPlane(displacement, normal);
+
+        // ----- 移動 -----
+        _controller.Movement.ApplyMovement(slideDisplacement);
+
+        // ----- Animation -----
+        _controller.Animation.RotateTo(postureInput);
+        _controller.Animation.SetPose(postureInput);
+    }
 
 }
