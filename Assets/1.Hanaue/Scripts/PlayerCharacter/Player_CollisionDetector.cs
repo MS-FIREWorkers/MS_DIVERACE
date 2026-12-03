@@ -11,6 +11,8 @@ public enum PlayerImpactType
     TopEdge,
     TopEdgeGraze,
     Side,
+    BarrierSide,
+    BarrierSlope,
 }
 public struct PlayerImpactInfo
 {
@@ -44,6 +46,11 @@ public class Player_CollisionDetector : MonoBehaviour
     [SerializeField, Range(-1.0f, 1.0f)] private float _topNormalThreshold = 0.6f;
 
     [SerializeField, Min(0.0f)] private float _topEdgeGrazeMargin = 0.0f;
+
+    [Header("Barrier Parameter")]
+    [SerializeField, Range(0.0f, 1.0f)]
+    private float _barrierSlopeNormalThreshold = 0.05f;
+
 
     // --------------------------------------------------
     // ----- Unity Events -----
@@ -174,12 +181,6 @@ public class Player_CollisionDetector : MonoBehaviour
             EdgeDirection = edgeDirection,
         };
 
-        Debug.Log("[Collision] Target=" + impactInfo.Collider.name
-    + " Type=" + impactInfo.ImpactType
-    + " Normal=" + impactInfo.Normal
-    + " Distance=" + impactInfo.Distance
-    + " VelocityY=" + (displacement.y / Time.deltaTime));
-
         return true;
     }
     private bool IsTargetCollision(Collider target)
@@ -193,6 +194,21 @@ public class Player_CollisionDetector : MonoBehaviour
     {
         edgeDirection = Vector3.zero;
 
+        // ----- Barrier -----
+        if (targetCollider.CompareTag("Barrier"))
+        {
+            float barrierUpDot = Vector3.Dot(normal.normalized, Vector3.up);
+
+            if (barrierUpDot >= _barrierSlopeNormalThreshold)
+            {
+                return PlayerImpactType.BarrierSlope;
+            }
+
+            return PlayerImpactType.BarrierSide;
+        }
+
+
+        // ----- 通常の障害物 -----
         float upDot = Vector3.Dot(normal.normalized, Vector3.up);
         // 上面以外の衝突
         if (upDot < _topNormalThreshold)
