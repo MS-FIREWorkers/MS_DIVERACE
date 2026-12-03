@@ -336,7 +336,7 @@ public class PlayerState_WallSide : PlayerState_Base
     private void LeaveWall(WallSideExitType exitType)
     {
         // 入力による離脱時のみ外側へ速度を付与
-        if (exitType == WallSideExitType.Input)
+        if (exitType == WallSideExitType.Input || exitType == WallSideExitType.Posture)
         {
             // 離脱した壁への再進入を禁止
             _blockedWallCollider = _wallCollider;
