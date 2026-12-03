@@ -56,6 +56,7 @@ public class PlayerState_Damage : PlayerState_Base
                 CalculateVelocityOnTopEdge();
                 break;
             case PlayerImpactType.Side:
+            case PlayerImpactType.BarrierSide:
                 //Debug.Log("Side");
                 CalculateVelocityOnSide();
                 break;
@@ -69,7 +70,10 @@ public class PlayerState_Damage : PlayerState_Base
     public override void Update() 
     {
         // ----- 時間計測 -----
-        UpdateDamageTime(Time.deltaTime);
+        _elapsedTime += Time.deltaTime;
+
+        // ----- 衝突除外対象 -----
+        Collider ignoreCollider = GetIgnoreCollider();
 
         // ----- 入力を取得 -----
         Vector2 moveInput = _controller.InputHandler.MoveInput;
@@ -79,17 +83,33 @@ public class PlayerState_Damage : PlayerState_Base
         // ----- 速度更新 -----
         _controller.Movement.UpdateVelocity(moveInput, postureInput, _controlData, Time.deltaTime);
         _controller.Movement.RotateYaw(rotateInput, _controlData, Time.deltaTime);
-        _controller.CollisionDetector.ResolvePenetration();
+        _controller.CollisionDetector.ResolvePenetration(ignoreCollider);
 
         // ----- 移動予定量 -----
         Vector3 displace = _controller.Movement.GetDisplacement(Time.deltaTime);
 
         // ----- 衝突判定 -----
-        if (_controller.CollisionDetector.CheckCollision(displace, out PlayerImpactInfo impactInfo))
+        if (_controller.CollisionDetector.CheckCollision(displace, out PlayerImpactInfo impactInfo, ignoreCollider))
         {
             // イベント発火
             _controller.NotifyObstacleCollision(impactInfo.ImpactType);
 
+            // ----- BarrierSlope -----
+            if (impactInfo.ImpactType == PlayerImpactType.BarrierSlope)
+            {
+                Vector3 normal = impactInfo.Normal.normalized;
+                Vector3 slideDisplacement = Vector3.ProjectOnPlane(displace, normal);
+
+                _controller.Movement.ApplyMovement(slideDisplacement);
+
+                _controller.Animation.RotateTo(postureInput);
+                _controller.Animation.SetPose(postureInput);
+
+                CheckDamageExit();
+                return;
+            }
+
+            // ----- TopEdgeGraze -----
             if (impactInfo.ImpactType == PlayerImpactType.TopEdgeGraze)
             {                
                 // 障害物の外側へ抜けるための補正量
@@ -115,6 +135,9 @@ public class PlayerState_Damage : PlayerState_Base
         // ----- Animation -----
         _controller.Animation.RotateTo(postureInput);
         _controller.Animation.SetPose(postureInput);
+
+        // ----- Damage終了判定 -----
+        CheckDamageExit();
     }
     public override void Exit() { }
 
@@ -167,6 +190,9 @@ public class PlayerState_Damage : PlayerState_Base
     }
     private void CalculateVelocityOnSide()
     {
+        // ----- Parameter -----
+        float minReflectionSpeed = 5.0f;
+
         // 衝突のNormal方向を軸に、現在速度を回転
         Vector3 currentVelocity = _controller.Movement.CurrentVelocity;
 
@@ -182,7 +208,19 @@ public class PlayerState_Damage : PlayerState_Base
         }
 
         // 法線を基準に水平速度を反射
-        Vector3 reflectionHorizontalVelocity = Vector3.Reflect(horizontalVelocity, horizontalNormal);
+        Vector3 reflectionHorizontalVelocity = horizontalVelocity;
+        // 障害物に向かっている場合のみ反射
+        if (Vector3.Dot(horizontalVelocity, horizontalNormal) < 0.0f)
+        {
+            reflectionHorizontalVelocity = Vector3.Reflect(horizontalVelocity, horizontalNormal);
+        }
+
+        // ----- 最低反発速度の保証 -----
+        float reflectionSpeed = Vector3.Dot(reflectionHorizontalVelocity, horizontalNormal);
+        if (reflectionSpeed < minReflectionSpeed)
+        {
+            reflectionHorizontalVelocity += horizontalNormal * (minReflectionSpeed - reflectionSpeed);
+        }
 
         // 垂直速度は減衰
         float verticalVelocity = currentVelocity.y * 0.5f;
@@ -203,5 +241,40 @@ public class PlayerState_Damage : PlayerState_Base
         {
             _controller.StateMachine.ChangeState(_controller.StateMachine.StateFreeFall);
         }
+    }
+
+    // --------------------------------------------------
+    // ----- Check Damage Exit -----
+    // --------------------------------------------------
+    private void CheckDamageExit()
+    {
+        // ダメージ時間が経過していない
+        if (_elapsedTime < _damageDuration)
+        {
+            return;
+        }
+
+        // 衝突した障害物とまだ重なっている
+        if (_controller.CollisionDetector.IsOverlapping(GetIgnoreCollider()))
+        {
+            return;
+        }
+
+        // FreeFallへ遷移
+        _controller.StateMachine.ChangeState(_controller.StateMachine.StateFreeFall);
+    }
+
+    // --------------------------------------------------
+    // ----- Get Ignore Collider -----
+    // --------------------------------------------------
+    private Collider GetIgnoreCollider()
+    {
+        if (_impactInfo.ImpactType == PlayerImpactType.BarrierSide ||
+            _impactInfo.ImpactType == PlayerImpactType.BarrierSlope)
+        {
+            return null;
+        }
+
+        return _impactInfo.Collider;
     }
 }
