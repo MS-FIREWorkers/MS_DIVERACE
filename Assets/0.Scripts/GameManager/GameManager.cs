@@ -7,7 +7,9 @@
     SceneManager.OnLoaded は Awake() や OnEnable() の後、Start() の前に呼ばれるよ。
  */
 using System.Collections;
+using TMPro;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 
 
@@ -28,6 +30,7 @@ public class GameManager : MonoBehaviour
     // ----- SceneChange -----
     // --------------------------------------------------
     private bool _isChangingScene = false;
+
 
     // --------------------------------------------------
     // ----- Unity Events -----
@@ -53,6 +56,7 @@ public class GameManager : MonoBehaviour
         {
             SetSceneController(SceneManager.GetActiveScene());
         }
+
     }
     private void OnDestroy()
     {
@@ -154,6 +158,4 @@ public class GameManager : MonoBehaviour
 
         _isChangingScene = false;
     }
-
-
 }

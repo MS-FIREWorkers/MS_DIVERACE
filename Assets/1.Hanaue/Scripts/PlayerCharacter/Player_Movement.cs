@@ -351,4 +351,14 @@ public class Player_Movement : MonoBehaviour
         // 壁から離れる方向へ速度を付与
         _currentVelocity += wallNormal * Mathf.Max(0.0f, exitSpeed);
     }
+
+
+    // --------------------------------------------------
+    // ----- Setter -----
+    // --------------------------------------------------
+    public void SetParameterData(PlayerMovement_ParameterData parameterData)
+    {
+        _parameterData = parameterData;
+    }
+
 }
