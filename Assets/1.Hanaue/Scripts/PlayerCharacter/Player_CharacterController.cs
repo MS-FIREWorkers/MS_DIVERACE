@@ -66,6 +66,10 @@ public class Player_CharacterController : MonoBehaviour
         _collisionDetector = GetComponent<Player_CollisionDetector>();
         _animation = GetComponent<Player_Animation>();
     }
+    private void Start()
+    {
+
+    }
     void Update()
     {
         

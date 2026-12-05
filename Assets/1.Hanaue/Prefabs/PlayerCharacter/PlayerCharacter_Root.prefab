@@ -351,8 +351,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Player_StateMachine
   _currentStateName: 0
   _freeFallControlData: {fileID: 11400000, guid: 4dfbccdf6d1ae2a45bdff909e321871b, type: 2}
-  _damageControlData: {fileID: 11400000, guid: 4dfbccdf6d1ae2a45bdff909e321871b, type: 2}
-  _wallSideControlData: {fileID: 11400000, guid: 4dfbccdf6d1ae2a45bdff909e321871b, type: 2}
+  _damageControlData: {fileID: 11400000, guid: 56423621f0a869d4886b47d12c762ccd, type: 2}
+  _wallSideControlData: {fileID: 11400000, guid: 57188b10698850048a77157863a33f65, type: 2}
 --- !u!114 &5739119695878372246
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -370,6 +370,7 @@ MonoBehaviour:
   _skinWidth: 0.02
   _topNormalThreshold: 0.6
   _topEdgeGrazeMargin: 0.1
+  _barrierSlopeNormalThreshold: 0.05
 --- !u!114 &4280545058466580583
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -396,6 +397,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Player_Animation
   _body: {fileID: 7198596760684363699}
+  _bodyRotationSpeed: 180
   _rightArmIK: {fileID: 7523596412427677245}
   _leftArmIK: {fileID: 1776131364002178053}
   _ikBlendSpeed: 5
@@ -543,6 +545,10 @@ MonoBehaviour:
       m_Calls: []
     m_ActionId: 4e58fa12-cdc7-41e4-a763-17786d2a72ec
     m_ActionName: 'UI/ScrollWheel[/Mouse/scroll]'
+  - m_PersistentCalls:
+      m_Calls: []
+    m_ActionId: f326d6c2-1a6f-4345-bc22-636b6dca5ce2
+    m_ActionName: 'Scene/Pause[/Keyboard/p]'
   m_NeverAutoSwitchControlSchemes: 0
   m_DefaultControlScheme: 
   m_DefaultActionMap: PalyerCharacterControll
