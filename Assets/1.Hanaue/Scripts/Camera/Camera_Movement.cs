@@ -411,4 +411,58 @@ public class Camera_Movement : MonoBehaviour
         return Mathf.MoveTowards(currentSpeed, targetSpeed, Mathf.Max(0.0f, followRate) * deltaTime);
     }
 
+    // --------------------------------------------------
+    // ----- CalculateFollowPose -----
+    // --------------------------------------------------
+    public CameraPose CalculateFollowPose(CameraTargetData targetData)
+    {
+        float posture = Mathf.Clamp01(targetData.Posture);
+
+        // ----- Fall Speed -----
+        float fallSpeed = Mathf.Max(0.0f, -targetData.Velocity.y);
+
+        // ----- Position -----
+        float cameraDistance = CalculateCameraDistance(fallSpeed);
+        Vector3 cameraPosition = targetData.Position + Vector3.up * cameraDistance;
+
+        // ----- Rotation -----
+        Vector3 lookTarget = CalculateLookTarget(targetData.Position, posture);
+        Vector3 lookDirection = lookTarget - cameraPosition;
+
+        Quaternion cameraRotation = Quaternion.LookRotation(lookDirection.normalized, targetData.Forward);
+
+        // ----- FOV -----
+        float cameraFov = CalculateBaseFov(fallSpeed);
+
+        return new CameraPose
+        {
+            Position = cameraPosition,
+            Rotation = cameraRotation,
+            Fov = cameraFov
+        };
+    }
+
+    // --------------------------------------------------
+    // ----- ResetFollowState -----
+    // --------------------------------------------------
+    public void ResetFollowState(CameraTargetData targetData)
+    {
+        // ----- Initialize -----
+        Initialize(targetData);
+
+        // ----- Position Smooth -----
+        _positionVelocity = Vector3.zero;
+
+        // ----- WallSide -----
+        _wallSideBlend = 0.0f;
+        _wallFollowPivotPosition = targetData.Position;
+
+        _lastWallNormal = Vector3.zero;
+        _lastWallForward = Vector3.zero;
+
+        _wasWallSide = false;
+
+        // ----- FOV -----
+        CurrentBaseFov = CalculateBaseFov(_fovFallSpeed);
+    }
 }

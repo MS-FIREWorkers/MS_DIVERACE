@@ -22,6 +22,18 @@ public struct CameraTargetData
     public bool IsWallSide;
     public Vector3 WallNormal;
 }
+public enum CameraControlMode
+{
+    Follow,     // プレイヤーキャラクター追従
+    External    // 外部からの制御
+}
+public struct CameraPose
+{
+    public Vector3 Position;
+    public Quaternion Rotation;
+    public float Fov;
+}
+
 
 public class Camera_Controller : MonoBehaviour
 {
@@ -49,6 +61,16 @@ public class Camera_Controller : MonoBehaviour
     public Camera_Movement Movement => _movement;
 
     // --------------------------------------------------
+    // ----- Control Mode -----
+    // --------------------------------------------------
+    [Header("ControlMode")]
+    private CameraControlMode _controlMode = CameraControlMode.Follow;
+    public CameraControlMode ControlMode => _controlMode;
+    private Transform _cameraTransform;
+    private CameraPose _externalPose;
+    private float _currentBaseFov;
+
+    // --------------------------------------------------
     // ----- Debug -----
     // --------------------------------------------------
     [Header("Debug")]
@@ -66,6 +88,11 @@ public class Camera_Controller : MonoBehaviour
         }
         _movement = GetComponent<Camera_Movement>();
         _shake = GetComponent<Camera_Shake>();
+        if (_cameraTransform == null)
+        {
+            _cameraTransform = transform;
+        }
+        _currentBaseFov = _camera.fieldOfView;
 
         if (_characterController == null)
         {
@@ -80,18 +107,33 @@ public class Camera_Controller : MonoBehaviour
     {
         float dt = Time.deltaTime;
 
-        // ----- Playuer Data -----
-        CameraTargetData targetData = _characterController.GetCameraTargetData();
+        // ----- Camera Movement -----
+        switch (_controlMode)
+        {
+            case CameraControlMode.Follow:
+                {
+                    CameraTargetData targetData = _characterController.GetCameraTargetData();
 
-        // ----- Movement -----
-        _movement.UpdateCamera(targetData, dt);
+                    _movement.UpdateCamera(targetData, dt);
+                    _currentBaseFov = _movement.CurrentBaseFov;
+                    break;
+                }
+
+            case CameraControlMode.External:
+                {
+                    _cameraTransform.SetPositionAndRotation(_externalPose.Position, _externalPose.Rotation);
+                    _currentBaseFov = _externalPose.Fov;
+                    break;
+                }
+        }
+
 
         // ----- Shake -----
         _shake.UpdateShake(dt);
 
         // ----- Apply -----
         ApplyCameraShake(_shake.CurrentOffset);
-        ApplyCameraFov(_movement.CurrentBaseFov, _shake.CurrentOffset.Fov);
+        ApplyCameraFov(_currentBaseFov, _shake.CurrentOffset.Fov);
 
     }
     private void Update()
@@ -150,4 +192,75 @@ public class Camera_Controller : MonoBehaviour
         _shake.StopShake(handle);
     }
 
+    // --------------------------------------------------
+    // ----- CalculateFollowPose -----
+    // --------------------------------------------------
+    public CameraPose CalculateFollowPose()
+    {
+        CameraTargetData targetData = _characterController.GetCameraTargetData();
+
+        return _movement.CalculateFollowPose(targetData);
+    }
+
+    // --------------------------------------------------
+    // ----- Setter -----
+    // --------------------------------------------------
+    public void SetControlMode(CameraControlMode mode)
+    {
+        if (_controlMode == mode)
+        {
+            return;
+        }
+
+        switch (mode)
+        {
+            case CameraControlMode.Follow:
+                {
+                    ResetFollowCamera();
+                    break;
+                }
+
+            case CameraControlMode.External:
+                {
+                    // 外部制御開始時のカメラ情報を保持
+                    _externalPose = GetCurrentPose();
+                    break;
+                }
+        }
+
+        _controlMode = mode;
+    }
+    public void SetExternalPose(CameraPose pose)
+    {
+        _externalPose = pose;
+    }
+    public CameraPose GetCurrentPose()
+    {
+        return new CameraPose
+        {
+            Position = _cameraTransform.position,
+            Rotation = _cameraTransform.rotation,
+            Fov = _currentBaseFov
+        };
+    }
+
+    // --------------------------------------------------
+    // ----- ResetFollowCamera -----
+    // --------------------------------------------------
+    private void ResetFollowCamera()
+    {
+        CameraTargetData targetData = _characterController.GetCameraTargetData();
+
+        // Movementの内部状態を初期化
+        _movement.ResetFollowState(targetData);
+
+        // 通常追従時の目標姿勢を取得
+        CameraPose pose = _movement.CalculateFollowPose(targetData);
+
+        // カメラの位置・回転を適用
+        _cameraTransform.SetPositionAndRotation(pose.Position, pose.Rotation);
+
+        // 基本FOVを適用
+        _currentBaseFov = pose.Fov;
+    }
 }

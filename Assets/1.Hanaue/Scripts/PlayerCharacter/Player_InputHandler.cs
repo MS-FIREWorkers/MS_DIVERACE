@@ -30,6 +30,12 @@ public class Player_InputHandler : MonoBehaviour
     // Keyboard
     private float _keyboardPoseInput;
 
+    // --------------------------------------------------
+    // ----- Input Lock -----
+    // --------------------------------------------------
+    private bool _isInputLocked;
+    public bool IsInputLocked => _isInputLocked;
+
 
     // --------------------------------------------------
     // ----- Unity Events -----
@@ -45,28 +51,53 @@ public class Player_InputHandler : MonoBehaviour
     // 移動入力
     public void OnMove(InputAction.CallbackContext context)
     {
+        if (_isInputLocked)
+        {
+            return;
+        }
+
         MoveInput = context.ReadValue<Vector2>();
     }
     // 姿勢変更（左トリガー）
     public void OnLeftPose(InputAction.CallbackContext context)
     {
+        if (_isInputLocked)
+        {
+            return;
+        }
+
         _leftTriggerInput = context.ReadValue<float>();
         UpdatePoseInput();
     }
     // 姿勢変更（右トリガー）
     public void OnRightPose(InputAction.CallbackContext context)
     {
+        if (_isInputLocked)
+        {
+            return;
+        }
+
         _rightTriggerInput = context.ReadValue<float>();
         UpdatePoseInput();
     }
     // 姿勢変更（キーボード）
     public void OnKeyboardPose(InputAction.CallbackContext context)
     {
+        if (_isInputLocked)
+        {
+            return;
+        }
+
         _keyboardPoseInput = context.ReadValue<float>();
         UpdatePoseInput();
     }
     public void OnPoseRotate(InputAction.CallbackContext context)
     {
+        if (_isInputLocked)
+        {
+            return;
+        }
+
         RotateInput = context.ReadValue<float>();
     }
 
@@ -82,5 +113,13 @@ public class Player_InputHandler : MonoBehaviour
         PoseInput = Mathf.Max(gamepadInput, _keyboardPoseInput);
 
         _debugPoseInput = PoseInput;
+    }
+
+    // --------------------------------------------------
+    // ----- InputLocked -----
+    // --------------------------------------------------
+    public void SetInputLocked(bool isLocked)
+    {
+        _isInputLocked = isLocked;
     }
 }

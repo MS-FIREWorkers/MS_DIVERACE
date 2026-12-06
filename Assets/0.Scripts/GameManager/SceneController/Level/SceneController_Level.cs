@@ -49,6 +49,13 @@ public class SceneController_Level : SceneController_Base
     public RaceResultData RaceResultData => _raceResultData;
 
     // --------------------------------------------------
+    // ----- Camera -----
+    // --------------------------------------------------
+    [Header("Camera（手動参照）")]
+    [SerializeField] private Camera_Controller _cameraController;
+    public Camera_Controller CameraController => _cameraController;
+
+    // --------------------------------------------------
     // ----- CountdonwText -----
     // --------------------------------------------------
     [Header("BetaData（手動参照）")]
@@ -87,7 +94,11 @@ public class SceneController_Level : SceneController_Base
         {
             _inputHandler.ConsumePauseInput();
 
-            _pauseController.TogglePause();
+            // レース中のみ受け付ける
+            if (_stateMachine.CurrentStateName == LevelScene_StateMachine.StateType.Racing)
+            {
+                _pauseController.TogglePause();
+            }
         }
 
     }
