@@ -146,7 +146,7 @@ public class SceneController_Title : SceneController_Base
     private void Confirm_ToLevel()
     {
         // レベルシーン遷移
-        GameManager.Instance.ChangeScene(_nameToLevelScene);
+        GameManager.Instance.ChangeScene(_nameToLevelScene, false);
     }
     private void Confirm_Exit()
     {

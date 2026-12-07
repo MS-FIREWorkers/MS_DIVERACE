@@ -24,6 +24,7 @@ public class LevelScene_StateMachine : MonoBehaviour
     // --------------------------------------------------
     // ----- State -----
     // --------------------------------------------------
+    private LevelScene_State_Loading _stateLoading;
     private LevelScene_State_FadeIn _stateFadeIn;
     private LevelScene_State_Opening _stateOpening;
     private LevelScene_State_Countdown _stateCountdown;
@@ -40,9 +41,10 @@ public class LevelScene_StateMachine : MonoBehaviour
         Countdown,
         Racing,
         Goal,
+        Loading,
     }
     [Header("State")]
-    [SerializeField] private StateType _initialState = StateType.Countdown;
+    [SerializeField] private StateType _initialState = StateType.Loading;
     [SerializeField] private StateType _currentStateName = StateType.FadeIn;
     public StateType CurrentStateName => _currentStateName;
 
@@ -51,10 +53,11 @@ public class LevelScene_StateMachine : MonoBehaviour
     // --------------------------------------------------
     private void Awake()
     {
-        _controller = GetComponent<SceneController_Level>();
-        _pauseController = _controller.PauseController;
+        _controller = GetComponent<SceneController_Level>(); 
+        _pauseController = GetComponent<LevelScene_PauseController>();
 
         // ----- State -----
+        _stateLoading = new LevelScene_State_Loading(_controller);
         _stateFadeIn = new LevelScene_State_FadeIn(_controller);
         _stateOpening = new LevelScene_State_Opening(_controller);
         _stateCountdown = new LevelScene_State_Countdown(_controller);
@@ -108,6 +111,7 @@ public class LevelScene_StateMachine : MonoBehaviour
     {
         switch (stateType)
         {
+            case StateType.Loading:     return _stateLoading;
             case StateType.FadeIn:      return _stateFadeIn;
             case StateType.Opening:     return _stateOpening;
             case StateType.Countdown:   return _stateCountdown;
@@ -137,6 +141,10 @@ public class LevelScene_StateMachine : MonoBehaviour
         else if (_currentState == _stateGoal)
         {
             _currentStateName = StateType.Goal;
+        }
+        else if (_currentState == _stateLoading)
+        {
+            _currentStateName = StateType.Loading;
         }
     }
 }

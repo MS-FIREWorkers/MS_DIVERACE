@@ -185,7 +185,7 @@ public class LevelScene_PauseController : MonoBehaviour
         // 現在のシーンを再ロード
         // 実際はステートを初期化したい。間に合うかどうか。
         string currentSceneName = SceneManager.GetActiveScene().name;
-        GameManager.Instance.ChangeScene(currentSceneName);
+        GameManager.Instance.ChangeScene(currentSceneName, false);
 
 
         // 時間再開

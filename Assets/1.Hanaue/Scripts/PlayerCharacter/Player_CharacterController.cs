@@ -136,5 +136,8 @@ public class Player_CharacterController : MonoBehaviour
     {
         _currentControllerMode = ControllerMode.Cutscene;
     }
-
+    public void SetInputLocked(bool isLocked)
+    {
+        _input.SetInputLocked(isLocked);
+    }
 }

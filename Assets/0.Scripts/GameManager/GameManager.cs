@@ -103,22 +103,28 @@ public class GameManager : MonoBehaviour
     // --------------------------------------------------
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
+        // 追加シーンのロードは無視
+        if (mode == LoadSceneMode.Additive)
+        {
+            return;
+        }
+
         SetSceneController(scene);
     }
 
     // --------------------------------------------------
     // ----- SceneChange -----
     // --------------------------------------------------
-    public void ChangeScene(string sceneName)
+    public void ChangeScene(string sceneName, bool autoFadeIn = true)
     {
         if (_isChangingScene)
         {
             return;
         }
 
-        StartCoroutine(ChangeSceneCoroutine(sceneName));
+        StartCoroutine(ChangeSceneCoroutine(sceneName, autoFadeIn));
     }
-    private IEnumerator ChangeSceneCoroutine(string sceneName)
+    private IEnumerator ChangeSceneCoroutine(string sceneName, bool autoFadeIn)
     {
         _isChangingScene = true;
 
@@ -151,7 +157,7 @@ public class GameManager : MonoBehaviour
         yield return operation;
 
         // FadeIn
-        if (FadeController.Instance != null)
+        if (autoFadeIn && FadeController.Instance != null)
         {
             yield return FadeController.Instance.FadeIn();
         }
