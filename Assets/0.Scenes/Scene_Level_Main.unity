@@ -2168,6 +2168,11 @@ MonoBehaviour:
   _cameraController: {fileID: 1725059676}
   _countdownText: {fileID: 750759383}
   _goalText: {fileID: 2002029202}
+  _levelSceneStreamer: {fileID: 188229813}
+  _countdownCameraDistance: 3
+  _countdownCameraHeight: 0.8
+  _countdownCameraFov: 50
+  _countdownLookHeight: 1
 --- !u!114 &1192245337
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2224,8 +2229,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 639e5e87a9b73d047bebddf95513dafb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LevelScene_StateMachine
-  _initialState: 0
-  _currentStateName: 0
+  _initialState: 5
+  _currentStateName: 5
 --- !u!114 &1192245341
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2623,7 +2628,7 @@ Canvas:
   m_AdditionalShaderChannelsFlag: 0
   m_UpdateRectTransformForStandalone: 0
   m_SortingLayerID: 0
-  m_SortingOrder: 10
+  m_SortingOrder: 999
   m_TargetDisplay: 0
 --- !u!1 &1316635327
 GameObject:

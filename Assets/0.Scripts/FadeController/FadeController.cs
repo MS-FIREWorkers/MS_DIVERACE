@@ -29,6 +29,8 @@ public class FadeController : MonoBehaviour
     public float FadeDuration => _fadeDuration;
 
 
+    public bool IsFading { get; private set; }
+
     // --------------------------------------------------
     // ----- Unity Events -----
     // --------------------------------------------------
@@ -70,19 +72,17 @@ public class FadeController : MonoBehaviour
     }
 
 
-    // ==================================================
+    // --------------------------------------------------
     // ----- Fade -----
-    // ==================================================
+    // --------------------------------------------------
     public IEnumerator FadeIn()
     {
         yield return Fade(1.0f, 0.0f);
     }
-
     public IEnumerator FadeOut()
     {
         yield return Fade(0.0f, 1.0f);
     }
-
     private IEnumerator Fade(float from, float to)
     {
         // セーフティ
@@ -90,6 +90,8 @@ public class FadeController : MonoBehaviour
         {
             yield break;
         }
+
+        IsFading = true;
 
         _fadeCanvas.blocksRaycasts = true;
 
@@ -112,6 +114,21 @@ public class FadeController : MonoBehaviour
 
         // 透明になった場合は入力を通す
         _fadeCanvas.blocksRaycasts = to > 0.0f;
+
+        IsFading = false;
     }
 
+    // --------------------------------------------------
+    // ----- SetAlpha -----
+    // --------------------------------------------------
+    public void SetAlpha(float alpha)
+    {
+        if (_fadeCanvas == null)
+        {
+            return;
+        }
+
+        _fadeCanvas.alpha = Mathf.Clamp01(alpha);
+        _fadeCanvas.blocksRaycasts = _fadeCanvas.alpha > 0.0f;
+    }
 }

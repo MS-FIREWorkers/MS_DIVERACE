@@ -55,7 +55,6 @@ public class RaceSignal_Controller : MonoBehaviour
     // --------------------------------------------------
     public void StartCountdown(float duration)
     {
-        Debug.Log("here");
         ResetSignals();
 
         if (duration <= 0.0f)

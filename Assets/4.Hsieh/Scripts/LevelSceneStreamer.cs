@@ -57,13 +57,28 @@ public class LevelSceneStreamer : MonoBehaviour
     // シーンのロード・アンロード処理中か
     private bool isStreaming;
 
+    // 初期ロードが完了したか
+    public bool IsInitialized { get; private set; }
+
+    // 初期ロードに失敗したか
+    public bool IsInitializationFailed { get; private set; }
+
+    // ロード・アンロード処理中か
+    public bool IsStreaming => isStreaming;
+
+
     // ゲーム開始時の初期化
     private IEnumerator Start()
     {
+        IsInitialized = false;
+        IsInitializationFailed = false;
+
         // Playerが設定されていない場合は処理を停止
         if (player == null)
         {
             Debug.LogError("Player is not assigned.");
+
+            IsInitializationFailed = true;
             enabled = false;
             yield break;
         }
@@ -72,12 +87,15 @@ public class LevelSceneStreamer : MonoBehaviour
         if (levelScenes == null || levelScenes.Length == 0)
         {
             Debug.LogError("Level scenes are not assigned.");
+
+            IsInitializationFailed = true;
             enabled = false;
             yield break;
         }
 
         isStreaming = true;
 
+        // ----- First Level -----
         // 最初のLevelのTopPointをワールド原点に配置
         yield return LoadAndPlaceLevel(0, Vector3.zero);
 
@@ -87,22 +105,47 @@ public class LevelSceneStreamer : MonoBehaviour
         if (firstLevel == null || !firstLevel.IsValid())
         {
             Debug.LogError("First LevelSceneInfo is invalid.");
+
+            IsInitializationFailed = true;
+            isStreaming = false;
             enabled = false;
             yield break;
         }
 
+        // ----- Second Level -----
         // 次のLevelを事前に読み込む
         if (levelScenes.Length > 1)
-            yield return LoadAndPlaceLevel(
-                1,
-                firstLevel.BottomPoint.position
-            );
+        {
+            yield return LoadAndPlaceLevel(1, firstLevel.BottomPoint.position);
 
+            LevelSceneInfo secondLevel = GetLevelInfo(1);
+
+            if (secondLevel == null || !secondLevel.IsValid())
+            {
+                Debug.LogError("Second LevelSceneInfo is invalid.");
+
+                IsInitializationFailed = true;
+                isStreaming = false;
+                enabled = false;
+
+                yield break;
+            }
+
+        }
+
+        // ----- Initialize Complete -----
         isStreaming = false;
+        IsInitialized = true;
     }
 
     private void Update()
     {
+        // 初期ロード完了前は処理しない
+        if (!IsInitialized || isStreaming || player == null)
+        {
+            return;
+        }
+
         // シーン処理中、またはPlayerが存在しない場合は処理しない
         if (isStreaming || player == null)
             return;

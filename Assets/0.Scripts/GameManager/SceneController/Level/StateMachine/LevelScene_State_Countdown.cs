@@ -20,6 +20,7 @@ public class LevelScene_State_Countdown : LevelScene_State_Base
     // --------------------------------------------------
     private enum CountdownPhase
     {
+        PreCountdown,
         Countdown,
         Launch
     }
@@ -32,19 +33,10 @@ public class LevelScene_State_Countdown : LevelScene_State_Base
     // --------------------------------------------------
     // ----- Parameter -----
     // --------------------------------------------------
-    private const float COUNTDOWN_TIME = 3.0f;
     private float _launchDuration = 1.0f;       // 飛び降り時間
     private float _launchForwardSpeed = 1.0f;   // 飛び降り前初速度
     private float _launchUpwardSpeed = 5.0f;    // 飛び降り上初速度
     private float _launchGravity = 50.0f;       // 飛び降り重力加速度
-
-    // --------------------------------------------------
-    // ----- Camera Parameter -----
-    // --------------------------------------------------
-    private float _countdownCameraDistance = 3.0f;  // カメラ距離
-    private float _countdownCameraHeight = 0.8f;    // カメラ高さ
-    private float _countdownCameraFov = 50.0f;      // カメラFOV
-    private float _countdownLookHeight = 1.0f;      // 注視点高さ
 
     // --------------------------------------------------
     // ----- Camera Runtime -----
@@ -54,18 +46,22 @@ public class LevelScene_State_Countdown : LevelScene_State_Base
     private float _launchStartCameraFov;
 
     // --------------------------------------------------
+    // ----- RaceSignal -----
+    // --------------------------------------------------
+    private RaceSignal_Controller _raceSignalController;
+
+    // --------------------------------------------------
     // ----- Lifecycle -----
     // --------------------------------------------------
     public override void Enter() 
     {
         Debug.Log("Countdown Start");
 
-        // カウントダウン処理開始
-        ChangePhase(CountdownPhase.Countdown);
+        // シグナル取得
+        _raceSignalController = Object.FindFirstObjectByType<RaceSignal_Controller>();
 
-        // シグナルアニメーション開始
-        RaceSignal_Controller signal = Object.FindFirstObjectByType<RaceSignal_Controller>();
-        signal?.StartCountdown(COUNTDOWN_TIME);
+        // カウントダウン処理開始
+        ChangePhase(CountdownPhase.PreCountdown);
     }
     public override void Update() 
     {
@@ -73,6 +69,10 @@ public class LevelScene_State_Countdown : LevelScene_State_Base
 
         switch (_currentPhase)
         {
+            case CountdownPhase.PreCountdown:
+                UpdatePreCountdown();
+                break;
+
             case CountdownPhase.Countdown:
                 UpdateCountdown();
                 break;
@@ -98,6 +98,10 @@ public class LevelScene_State_Countdown : LevelScene_State_Base
 
         switch (_currentPhase)
         {
+            case CountdownPhase.PreCountdown:
+                EnterPreCountdown();
+                break;
+
             case CountdownPhase.Countdown:
                 EnterCountdown();
                 break;
@@ -107,10 +111,11 @@ public class LevelScene_State_Countdown : LevelScene_State_Base
                 break;
         }
     }
+
     // --------------------------------------------------
-    // ----- Countdown -----
+    // ----- PreCountdown -----
     // --------------------------------------------------
-    private void EnterCountdown()
+    private void EnterPreCountdown()
     {
         // プレイヤーの通常制御を停止
         _controller.Player.PausePlay();
@@ -120,61 +125,59 @@ public class LevelScene_State_Countdown : LevelScene_State_Base
         // タイマー初期化
         _controller.Timer.ResetTimer();
 
-        // カウントダウン表示
-        _controller.CountdownText.gameObject.SetActive(true);
-        _controller.CountdownText.SetText("{0}", COUNTDOWN_TIME);
+        // カウントダウン非表示
+        _controller.CountdownText.gameObject.SetActive(false);
+
+        // シグナル初期化
+        _raceSignalController?.ResetSignals();
 
         // カメラ初期化
         InitializeCountdownCamera();
 
         // TODO : 待機アニメーション
+    }
+    private void UpdatePreCountdown()
+    {
+        if (_elapsedTime >= _preCountdownDuration)
+        {
+            ChangePhase(CountdownPhase.Countdown);
+        }
+    }
 
-        // TODO : カウントダウン用カメラ配置
+    // --------------------------------------------------
+    // ----- Countdown -----
+    // --------------------------------------------------
+    private void EnterCountdown()
+    {
+        // カウントダウン表示
+        _controller.CountdownText.gameObject.SetActive(true);
+        _controller.CountdownText.SetText("{0}", Mathf.CeilToInt(_countdownDuration));
+
+        // シグナルアニメーション開始
+        _raceSignalController?.StartCountdown(_countdownDuration);
     }
     private void UpdateCountdown()
     {
-        if (_elapsedTime >= COUNTDOWN_TIME)
+        if (_elapsedTime >= _countdownDuration)
         {
             ChangePhase(CountdownPhase.Launch);
             return;
         }
 
         // 残り時間を整数に変換
-        int count = Mathf.CeilToInt(COUNTDOWN_TIME - _elapsedTime);
+        int count = Mathf.CeilToInt(_countdownDuration - _elapsedTime);
         _controller.CountdownText.SetText("{0}", count);
     }
     private void InitializeCountdownCamera()
     {
         _controller.CameraController.SetControlMode(CameraControlMode.External);
+
         CameraTargetData targetData = _controller.Player.GetCameraTargetData();
 
-        // 水平方向のForward
-        Vector3 forward = Vector3.ProjectOnPlane(targetData.Forward, Vector3.up).normalized;
-        if (forward.sqrMagnitude < 0.001f)
-        {
-            forward = Vector3.forward;
-        }
+        CameraPose pose = _controller.CalculateCountdownCameraPose();
 
-        // プレイヤーからの相対位置
-        _countdownCameraOffset = -forward * _countdownCameraDistance + Vector3.up * _countdownCameraHeight;
-
-        // カメラ位置
-        Vector3 cameraPosition = targetData.Position + _countdownCameraOffset;
-
-        // 注視点
-        Vector3 lookTarget = targetData.Position + Vector3.up * _countdownLookHeight;
-
-        // カメラ回転
-        Quaternion cameraRotation = Quaternion.LookRotation(lookTarget - cameraPosition, Vector3.up);
-
-        CameraPose pose = new CameraPose
-        {
-            Position = cameraPosition,
-            Rotation = cameraRotation,
-            Fov = _countdownCameraFov
-        };
-
-        Debug.Log("[Debug]fov: " + pose.Fov);
+        // 飛び降り時のカメラ補間用
+        _countdownCameraOffset = pose.Position - targetData.Position;
 
         _controller.CameraController.SetExternalPose(pose);
     }

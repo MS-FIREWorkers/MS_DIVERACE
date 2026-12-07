@@ -65,6 +65,23 @@ public class SceneController_Level : SceneController_Base
 
 
     // --------------------------------------------------
+    // ----- LevelSceneStreamer -----
+    // --------------------------------------------------
+    [Header("LevelSceneStreamer（手動参照）")]
+    [SerializeField] private LevelSceneStreamer _levelSceneStreamer;
+    public LevelSceneStreamer LevelSceneStreamer => _levelSceneStreamer;
+
+    // --------------------------------------------------
+    // ----- Countdown Camera -----
+    // --------------------------------------------------
+    [Header("Countdown Camera")]
+    [SerializeField] private float _countdownCameraDistance = 3.0f; // カメラ距離
+    [SerializeField] private float _countdownCameraHeight = 0.8f;   // カメラ高さ
+    [SerializeField] private float _countdownCameraFov = 50.0f;     // カメラFOV
+    [SerializeField] private float _countdownLookHeight = 1.0f;     // 注視点高さ
+
+
+    // --------------------------------------------------
     // ----- Unity Events -----
     // --------------------------------------------------
     private void Awake()
@@ -134,6 +151,55 @@ public class SceneController_Level : SceneController_Base
     public void ChangeSceneResult()
     {
         GameManager.Instance.ChangeScene(_resultSceneName);
+    }
+
+    // --------------------------------------------------
+    // ----- Calculate -----
+    // --------------------------------------------------
+    public CameraPose CalculateCountdownCameraPose()
+    {
+        CameraTargetData targetData = _player.GetCameraTargetData();
+
+        // 水平方向のForward
+        Vector3 forward = Vector3.ProjectOnPlane(targetData.Forward, Vector3.up).normalized;
+
+        if (forward.sqrMagnitude < 0.001f)
+        {
+            forward = Vector3.forward;
+        }
+
+        // カメラ位置
+        Vector3 cameraOffset = -forward * _countdownCameraDistance + Vector3.up * _countdownCameraHeight;
+        Vector3 cameraPosition = targetData.Position + cameraOffset;
+
+        // 注視点
+        Vector3 lookTarget = targetData.Position + Vector3.up * _countdownLookHeight;
+
+        // カメラ回転
+        Quaternion cameraRotation = Quaternion.LookRotation(lookTarget - cameraPosition, Vector3.up);
+
+        return new CameraPose
+        {
+            Position = cameraPosition,
+            Rotation = cameraRotation,
+            Fov = _countdownCameraFov
+        };
+    }
+
+    // --------------------------------------------------
+    // ----- InitializeLevel -----
+    // --------------------------------------------------
+    public void InitializeLevel()
+    {
+        // カウントダウン非表示
+        _countdownText.gameObject.SetActive(false);
+
+        // タイマー初期化
+        _timer.ResetTimer();
+
+        // カメラ初期配置
+        _cameraController.SetControlMode(CameraControlMode.External);
+        _cameraController.SetExternalPose(CalculateCountdownCameraPose());
     }
 
 }
