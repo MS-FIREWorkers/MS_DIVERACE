@@ -40,7 +40,7 @@ public class LevelScene_State_Countdown : LevelScene_State_Base
     // --------------------------------------------------
     private float _countdownCameraDistance = 3.0f;  // カメラ距離
     private float _countdownCameraHeight = 0.8f;    // カメラ高さ
-    private float _countdownCameraFov = 40.0f;      // カメラFOV
+    private float _countdownCameraFov = 50.0f;      // カメラFOV
     private float _countdownLookHeight = 1.0f;      // 注視点高さ
 
     // --------------------------------------------------
