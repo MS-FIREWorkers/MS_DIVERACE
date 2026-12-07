@@ -26,6 +26,9 @@ public class LevelScene_State_Countdown : LevelScene_State_Base
     private CountdownPhase _currentPhase;
     private float _elapsedTime;
 
+    private float _preCountdownDuration = 1.0f;
+    private float _countdownDuration = 3.0f;
+
     // --------------------------------------------------
     // ----- Parameter -----
     // --------------------------------------------------
@@ -57,7 +60,12 @@ public class LevelScene_State_Countdown : LevelScene_State_Base
     {
         Debug.Log("Countdown Start");
 
+        // カウントダウン処理開始
         ChangePhase(CountdownPhase.Countdown);
+
+        // シグナルアニメーション開始
+        RaceSignal_Controller signal = Object.FindFirstObjectByType<RaceSignal_Controller>();
+        signal?.StartCountdown(COUNTDOWN_TIME);
     }
     public override void Update() 
     {

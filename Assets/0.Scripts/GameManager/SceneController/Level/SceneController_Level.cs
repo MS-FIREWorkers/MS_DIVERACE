@@ -6,7 +6,6 @@
  */
 using TMPro;
 using UnityEngine;
-using UnityEngine.InputSystem.XR;
 
 public class SceneController_Level : SceneController_Base
 {
@@ -63,6 +62,7 @@ public class SceneController_Level : SceneController_Base
     public TextMeshProUGUI CountdownText => _countdownText;
     [SerializeField] private TextMeshProUGUI _goalText;
     public TextMeshProUGUI GoalText => _goalText;
+
 
     // --------------------------------------------------
     // ----- Unity Events -----

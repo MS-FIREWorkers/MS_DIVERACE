@@ -38944,8 +38944,9 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1742736321}
+  - component: {fileID: 1742736322}
   m_Layer: 0
-  m_Name: CountdownViewer_Root
+  m_Name: CountdownSignal_Root
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -38971,6 +38972,25 @@ Transform:
   - {fileID: 1613100193}
   m_Father: {fileID: 2008107350}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1742736322
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1742736320}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ba486b7c564290b45bb40d6f6b704427, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RaceSignal_Controller
+  _signals:
+  - {fileID: 567152706}
+  - {fileID: 2030175841}
+  - {fileID: 1613100195}
+  _idleColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+  _countdownColor: {r: 0, g: 0, b: 1, a: 1}
+  _startColor: {r: 1, g: 0, b: 0, a: 1}
 --- !u!1 &1746468959
 GameObject:
   m_ObjectHideFlags: 0

@@ -2224,7 +2224,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 639e5e87a9b73d047bebddf95513dafb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LevelScene_StateMachine
-  _initialState: 2
+  _initialState: 0
   _currentStateName: 0
 --- !u!114 &1192245341
 MonoBehaviour:
