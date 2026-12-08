@@ -19,6 +19,18 @@ public class Player_Animation : MonoBehaviour
     [Header("Body Rotation")]
     [SerializeField, Min(0.0f)] private float _bodyRotationSpeed = 180.0f;
 
+    [Header("Body Tilt")]
+    [SerializeField, Min(0.0f)]   private float _maxTiltAngle = 10.0f;          // 左右の最大傾斜角度
+    [SerializeField, Min(0.001f)] private float _tiltSmoothTime = 0.15f;        // 入力時の追従時間
+    [SerializeField, Min(0.001f)] private float _tiltReturnSmoothTime = 0.4f;   // 入力解除時の復帰時間の目安
+
+    // --------------------------------------------------
+    // ----- BodyRotation Runtime -----
+    // --------------------------------------------------
+    private float _currentRotationX;
+    private float _currentRotationY;
+    private float _tiltVelocity;
+
     // --------------------------------------------------
     // ----- Animation Rigging -----
     // --------------------------------------------------
@@ -89,11 +101,17 @@ public class Player_Animation : MonoBehaviour
             Debug.LogError("[Error] PlayerCharacterBody Not Found!");
         }
 
+        // 初期化
+        if (_body != null)
+        {
+            _currentRotationX = _body.transform.localEulerAngles.x;
+            _currentRotationY = 0.0f;
+        }
+
         if (_rightArmIK != null)
         {
             _rightArmIK.weight = 0.0f;
         }
-
         if (_leftArmIK != null)
         {
             _leftArmIK.weight = 0.0f;
@@ -179,15 +197,38 @@ public class Player_Animation : MonoBehaviour
     {
         input = Mathf.Clamp01(input);
 
-        float rotationX = Mathf.Lerp(90.0f, 180.0f, input);
+        float targetRotationX = Mathf.Lerp(90.0f, 180.0f, input);
 
-        Quaternion targetRotation = Quaternion.Euler(rotationX, 0.0f, 0.0f);
+        _currentRotationX = Mathf.MoveTowardsAngle(_currentRotationX, targetRotationX, _bodyRotationSpeed * Time.deltaTime);
 
-        _body.transform.localRotation = Quaternion.RotateTowards(_body.transform.localRotation, targetRotation, _bodyRotationSpeed * Time.deltaTime);
+        ApplyBodyRotation();
+    }
+    public void TiltTo(float input)
+    {
+        input = Mathf.Clamp(input, -1.0f, 1.0f);
+
+        float targetRotationY = input * _maxTiltAngle;
+
+        float smoothTime = Mathf.Abs(input) > 0.01f ? _tiltSmoothTime : _tiltReturnSmoothTime;
+
+        _currentRotationY = Mathf.SmoothDamp(_currentRotationY, targetRotationY, ref _tiltVelocity, smoothTime);
+
+        ApplyBodyRotation();
     }
     public void SetPose(float pose)
     {
         _animator.SetFloat(PoseHash, Mathf.Clamp01(pose));
+    }
+
+    // --------------------------------------------------
+    // ----- ApplyBodyRotation -----
+    // --------------------------------------------------
+    private void ApplyBodyRotation()
+    {
+        Quaternion rotationX = Quaternion.Euler(_currentRotationX, 0.0f, 0.0f);
+        Quaternion rotationY = Quaternion.Euler(0.0f, _currentRotationY, 0.0f);
+
+        _body.transform.localRotation = rotationX * rotationY;
     }
 
     // --------------------------------------------------

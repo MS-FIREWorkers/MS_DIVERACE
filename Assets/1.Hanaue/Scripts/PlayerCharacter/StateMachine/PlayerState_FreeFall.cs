@@ -50,7 +50,7 @@ public class PlayerState_FreeFall : PlayerState_Base
             // ----- BarrierSlop -----
             if (impactInfo.ImpactType == PlayerImpactType.BarrierSlope)
             {
-                SlideOnBarrierSlope(impactInfo, displace, postureInput);
+                SlideOnBarrierSlope(impactInfo, displace, postureInput, moveInput);
                 return;
             }
 
@@ -114,6 +114,7 @@ public class PlayerState_FreeFall : PlayerState_Base
 
         // ----- Animation -----
         _controller.Animation.RotateTo(postureInput);
+        _controller.Animation.TiltTo(-moveInput.x);
         _controller.Animation.SetPose(postureInput);
     }
     public override void Exit() { }
@@ -122,7 +123,7 @@ public class PlayerState_FreeFall : PlayerState_Base
     // ==================================================
     // ----- Slide On Barrier Slope -----
     // ==================================================
-    private void SlideOnBarrierSlope(PlayerImpactInfo impactInfo, Vector3 displacement, float postureInput)
+    private void SlideOnBarrierSlope(PlayerImpactInfo impactInfo, Vector3 displacement, float postureInput, Vector2 moveInput)
     {
         // ----- 衝突法線 -----
         Vector3 normal = impactInfo.Normal.normalized;
@@ -135,6 +136,7 @@ public class PlayerState_FreeFall : PlayerState_Base
 
         // ----- Animation -----
         _controller.Animation.RotateTo(postureInput);
+        _controller.Animation.TiltTo(-moveInput.x);
         _controller.Animation.SetPose(postureInput);
     }
 
