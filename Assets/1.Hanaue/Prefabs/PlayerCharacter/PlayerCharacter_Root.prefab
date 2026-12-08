@@ -336,7 +336,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: daba43c3e7d8a994fafa1562b770ace4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Player_Movement
-  _parameterData: {fileID: 11400000, guid: 8c40defb6755f5f4ca63b91edfd4cbef, type: 2}
+  _parameterData: {fileID: 11400000, guid: d5ede133051f6594383d60b8f9f05953, type: 2}
 --- !u!114 &6256661428362288202
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -398,6 +398,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Player_Animation
   _body: {fileID: 7198596760684363699}
   _bodyRotationSpeed: 180
+  _maxTiltAngle: 30
+  _tiltSmoothTime: 0.15
+  _tiltReturnSmoothTime: 0.4
   _rightArmIK: {fileID: 7523596412427677245}
   _leftArmIK: {fileID: 1776131364002178053}
   _ikBlendSpeed: 5
