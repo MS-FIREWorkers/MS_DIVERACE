@@ -20488,7 +20488,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!114 &1301359782
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -31927,7 +31927,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &1999912219
 Transform:
   m_ObjectHideFlags: 0
@@ -36483,6 +36483,26 @@ PrefabInstance:
     - target: {fileID: 3684849824088822187, guid: 85f64af5c6fb8184e9afb42688ccde81, type: 3}
       propertyPath: m_Name
       value: PlayerCharacter_Root
+      objectReference: {fileID: 0}
+    - target: {fileID: 4765561155538953414, guid: 85f64af5c6fb8184e9afb42688ccde81, type: 3}
+      propertyPath: _nearMissRotationDuration
+      value: 0.4
+      objectReference: {fileID: 0}
+    - target: {fileID: 4765561155538953414, guid: 85f64af5c6fb8184e9afb42688ccde81, type: 3}
+      propertyPath: _nearMissRotationCurve.m_Curve.Array.data[0].inSlope
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 4765561155538953414, guid: 85f64af5c6fb8184e9afb42688ccde81, type: 3}
+      propertyPath: _nearMissRotationCurve.m_Curve.Array.data[1].inSlope
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4765561155538953414, guid: 85f64af5c6fb8184e9afb42688ccde81, type: 3}
+      propertyPath: _nearMissRotationCurve.m_Curve.Array.data[0].outSlope
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 4765561155538953414, guid: 85f64af5c6fb8184e9afb42688ccde81, type: 3}
+      propertyPath: _nearMissRotationCurve.m_Curve.Array.data[1].outSlope
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8925642637377856025, guid: 85f64af5c6fb8184e9afb42688ccde81, type: 3}
       propertyPath: m_LocalPosition.x

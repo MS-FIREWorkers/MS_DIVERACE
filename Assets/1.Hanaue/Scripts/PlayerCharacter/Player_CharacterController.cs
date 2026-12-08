@@ -53,6 +53,9 @@ public class Player_CharacterController : MonoBehaviour
     public event Action OnWallSlideStarted;
     public event Action OnWallSlideEnded;
 
+    public event Action<Vector3> OnNearMissStarted;
+    public event Action OnNearMissSucceeded;
+    public event Action OnNearMissFailed;
 
 
     // --------------------------------------------------
@@ -123,7 +126,20 @@ public class Player_CharacterController : MonoBehaviour
     {
         OnWallSlideEnded?.Invoke();
     }
+    public void NotifyNearMissStarted(Vector3 escapeDirection)
+    {
+        OnNearMissStarted?.Invoke(escapeDirection);
+    }
 
+    public void NotifyNearMissSucceeded()
+    {
+        OnNearMissSucceeded?.Invoke();
+    }
+
+    public void NotifyNearMissFailed()
+    {
+        OnNearMissFailed?.Invoke();
+    }
 
     // --------------------------------------------------
     // ----- Public Event -----

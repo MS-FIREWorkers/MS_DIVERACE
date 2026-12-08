@@ -24,12 +24,21 @@ public class Player_Animation : MonoBehaviour
     [SerializeField, Min(0.001f)] private float _tiltSmoothTime = 0.15f;        // 入力時の追従時間
     [SerializeField, Min(0.001f)] private float _tiltReturnSmoothTime = 0.4f;   // 入力解除時の復帰時間の目安
 
+    [Header("NearMiss Rotation")]
+    [SerializeField, Min(0.01f)] private float _nearMissRotationDuration = 0.4f;
+    [SerializeField] private AnimationCurve _nearMissRotationCurve = AnimationCurve.EaseInOut(0.0f, 0.0f, 1.0f, 1.0f);
+
     // --------------------------------------------------
     // ----- BodyRotation Runtime -----
     // --------------------------------------------------
     private float _currentRotationX;
     private float _currentRotationY;
     private float _tiltVelocity;
+
+    private bool _isNearMissRotating;
+    private float _nearMissRotationElapsed;
+    private float _nearMissRotationAngle;
+    private float _nearMissRotationDirection;
 
     // --------------------------------------------------
     // ----- Animation Rigging -----
@@ -87,7 +96,6 @@ public class Player_Animation : MonoBehaviour
     private static readonly int PoseHash = Animator.StringToHash("Pose");
 
 
-
     // --------------------------------------------------
     // ----- Unity Event -----
     // --------------------------------------------------
@@ -121,6 +129,9 @@ public class Player_Animation : MonoBehaviour
     {
         float dt = Time.deltaTime;
 
+        // ----- NearMiss Rotation -----
+        UpdateNearMissRotation(dt);
+
         // ----- Wall IK Target -----
         UpdateWallIKTarget();
 
@@ -140,11 +151,38 @@ public class Player_Animation : MonoBehaviour
         {
             _rightArmIK.weight = Mathf.MoveTowards(_rightArmIK.weight, _rightIKTargetWeight, _ikBlendSpeed * dt);
         }
-
         if (_leftArmIK != null)
         {
             _leftArmIK.weight = Mathf.MoveTowards(_leftArmIK.weight, _leftIKTargetWeight, _ikBlendSpeed * dt);
         }
+    }
+
+    // --------------------------------------------------
+    // ----- Update NearMiss Rotation -----
+    // --------------------------------------------------
+    private void UpdateNearMissRotation(float dt)
+    {
+        if (!_isNearMissRotating)
+        {
+            return;
+        }
+
+        // ----- 時間更新 -----
+        _nearMissRotationElapsed += dt;
+        float t = Mathf.Clamp01(_nearMissRotationElapsed / _nearMissRotationDuration);
+
+        // ----- 回転角度 -----
+        float angle = _nearMissRotationCurve.Evaluate(t) * 360.0f;
+        _nearMissRotationAngle = angle * _nearMissRotationDirection;
+
+        // ----- 終了判定 -----
+        if (t >= 1.0f)
+        {
+            _nearMissRotationAngle = 0.0f;
+            _isNearMissRotating = false;
+        }
+
+        ApplyBodyRotation();
     }
 
     // --------------------------------------------------
@@ -219,6 +257,19 @@ public class Player_Animation : MonoBehaviour
     {
         _animator.SetFloat(PoseHash, Mathf.Clamp01(pose));
     }
+    public void PlayNearMissRotation(Vector3 escapeDirection)
+    {
+        // ----- 回避方向をローカル座標へ変換 -----
+        Vector3 localDirection = transform.InverseTransformDirection(escapeDirection);
+
+        // TiltToと同じ方向に回転
+        _nearMissRotationDirection = localDirection.x >= 0.0f ? -1.0f : 1.0f;
+
+        // ----- 初期化 -----
+        _nearMissRotationElapsed = 0.0f;
+        _nearMissRotationAngle = 0.0f;
+        _isNearMissRotating = true;
+    }
 
     // --------------------------------------------------
     // ----- ApplyBodyRotation -----
@@ -228,7 +279,9 @@ public class Player_Animation : MonoBehaviour
         Quaternion rotationX = Quaternion.Euler(_currentRotationX, 0.0f, 0.0f);
         Quaternion rotationY = Quaternion.Euler(0.0f, _currentRotationY, 0.0f);
 
-        _body.transform.localRotation = rotationX * rotationY;
+        Quaternion nearMissRotation = Quaternion.Euler(0.0f, _nearMissRotationAngle, 0.0f);
+
+        _body.transform.localRotation = rotationX * rotationY * nearMissRotation;
     }
 
     // --------------------------------------------------

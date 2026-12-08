@@ -11,6 +11,7 @@ public enum PlayerStateName
     FreeFall,
     Damage,
     WallSide,
+    NearMiss,
 }
 
 public class Player_StateMachine : MonoBehaviour
@@ -25,10 +26,13 @@ public class Player_StateMachine : MonoBehaviour
     // --------------------------------------------------
     private PlayerState_FreeFall _stateFreeFall;
     private PlayerState_Damage _stateDamage;
-    private PlayerState_WallSide _stateWallSide;
+    private PlayerState_WallSide _stateWallSide; 
+    private PlayerState_NearMiss _stateNearMiss;
+
     public PlayerState_FreeFall StateFreeFall => _stateFreeFall;
     public PlayerState_Damage StateDamage => _stateDamage;
     public PlayerState_WallSide StateWallSide => _stateWallSide;
+    public PlayerState_NearMiss StateNearMiss => _stateNearMiss;
 
     // --------------------------------------------------
     // ----- CurrentState -----
@@ -66,6 +70,7 @@ public class Player_StateMachine : MonoBehaviour
         _stateFreeFall = new PlayerState_FreeFall(_characterController, _freeFallControlData);
         _stateDamage = new PlayerState_Damage(_characterController, _damageControlData);
         _stateWallSide = new PlayerState_WallSide(_characterController, _wallSideControlData);
+        _stateNearMiss = new PlayerState_NearMiss(_characterController);
 
         ChangeState(_stateFreeFall);
     }
@@ -111,6 +116,10 @@ public class Player_StateMachine : MonoBehaviour
         else if (_currentState == _stateWallSide)
         {
             _currentStateName = PlayerStateName.WallSide;
+        }
+        else if (_currentState == _stateNearMiss)
+        {
+            _currentStateName = PlayerStateName.NearMiss;
         }
     }
 

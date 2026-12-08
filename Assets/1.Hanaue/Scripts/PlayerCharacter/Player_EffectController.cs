@@ -39,7 +39,6 @@ public class Player_EffectController : MonoBehaviour
     private CameraShake_Handle _wallSideShakeHandle;
     [SerializeField] private CameraShake_Data _wallSideExitShakeData;
 
-
     [Header("CameraShake_CollideObstacle")]
     [SerializeField] private CameraShake_Data _topCollisionShakeData;
     [SerializeField] private CameraShake_Data _sideCollisionShakeData;
@@ -48,6 +47,9 @@ public class Player_EffectController : MonoBehaviour
     [Header("CameraShake_BoostRing")]
     [SerializeField] private CameraShake_Data _boostShakeData;
 
+    [Header("CameraShake_NearMiss")]
+    [SerializeField] private CameraShake_Data _nearMissStartShakeData;
+    [SerializeField] private CameraShake_Data _nearMissSuccessShakeData;
 
     // --------------------------------------------------
     // ----- UnityEvents -----
@@ -68,6 +70,9 @@ public class Player_EffectController : MonoBehaviour
         _characterController.OnObstacleCollision += HandleObstacleCollision;
         _characterController.OnWallSlideStarted += HandleWallSlideStarted;
         _characterController.OnWallSlideEnded += HandleWallSlideEnded;
+        _characterController.OnNearMissStarted += HandleNearMissStarted;
+        _characterController.OnNearMissSucceeded += HandleNearMissSucceeded;
+        _characterController.OnNearMissFailed += HandleNearMissFailed;
     }
     private void OnDisable()
     {
@@ -75,6 +80,9 @@ public class Player_EffectController : MonoBehaviour
         _characterController.OnObstacleCollision -= HandleObstacleCollision;
         _characterController.OnWallSlideStarted -= HandleWallSlideStarted;
         _characterController.OnWallSlideEnded -= HandleWallSlideEnded;
+        _characterController.OnNearMissStarted -= HandleNearMissStarted;
+        _characterController.OnNearMissSucceeded -= HandleNearMissSucceeded;
+        _characterController.OnNearMissFailed -= HandleNearMissFailed;
 
         _isWallSliding = false;
     }
@@ -192,6 +200,28 @@ public class Player_EffectController : MonoBehaviour
         _cameraController.PlayShake(_wallSideExitShakeData); // 加速演出
 
         Debug.Log("[Effect] WallSlideEnded");
+    }
+    // --------------------------------------------------
+    // ----- NearMiss Handles -----
+    // --------------------------------------------------
+    private void HandleNearMissStarted(Vector3 escapeDirection)
+    {
+        // ----- CameraShake -----
+        if (_nearMissStartShakeData != null)
+        {
+            _cameraController.PlayShake(_nearMissStartShakeData, CameraShakePlayMode.Additive);
+        }
+    }
+    private void HandleNearMissSucceeded()
+    {
+        // ----- CameraShake -----
+        if (_nearMissSuccessShakeData != null)
+        {
+            _cameraController.PlayShake(_nearMissSuccessShakeData, CameraShakePlayMode.Additive);
+        }
+    }
+    private void HandleNearMissFailed()
+    {
     }
 
     // --------------------------------------------------

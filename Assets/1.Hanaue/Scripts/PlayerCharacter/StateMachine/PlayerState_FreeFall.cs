@@ -44,6 +44,20 @@ public class PlayerState_FreeFall : PlayerState_Base
         // ----- 衝突判定 -----
         if (_controller.CollisionDetector.CheckCollision(displace, out PlayerImpactInfo impactInfo))
         {
+            // ----- NearMiss -----
+            if (impactInfo.ImpactType == PlayerImpactType.TopEdge ||
+                impactInfo.ImpactType == PlayerImpactType.TopEdgeGraze)
+            {
+                PlayerState_NearMiss nearMissState = _controller.StateMachine.StateNearMiss;
+                if (_controller.CollisionDetector.TryGetNearMissDisplacement(impactInfo, displace, out Vector3 approachDisplacement, out Vector3 escapeDisplacement))
+                {
+                    nearMissState.SetImpactInfo(impactInfo, approachDisplacement, escapeDisplacement);
+
+                    _controller.StateMachine.ChangeState(nearMissState);
+                    return;
+                }
+            }
+
             // イベント発火
             _controller.NotifyObstacleCollision(impactInfo.ImpactType);
 
