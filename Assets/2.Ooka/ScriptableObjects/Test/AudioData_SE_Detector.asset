@@ -16,9 +16,10 @@ MonoBehaviour:
   _channel: 1
   _volume: 1
   _pitchRange: {x: 1, y: 1}
-  _loop: 0
+  _loop: 1
   _spatialBlend: 0
   _minDistance: 1
   _maxDistance: 50
   _rolloffMode: 0
   _dopplerLevel: 1
+  _fadeOutTime: 5

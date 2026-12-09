@@ -18,6 +18,10 @@ using UnityEngine.InputSystem;
 // 8キー：AudioIdで指定したBGMをクロスフェードで再生
 // 9キー：AudioIdで指定したSEを2Dで再生
 // 0キー：AudioIdで指定したSEをこのオブジェクトの位置から3Dで再生
+// Qキー：SEを、AudioDataに設定したフェードアウト時間で停止
+// Wキー：SEを、「SE停止のフェード時間」で指定した時間のフェードアウトで停止
+// Eキー：再生中のすべてのSEを、それぞれのAudioDataに設定したフェードアウト時間で停止
+// Rキー：再生中のすべてのSEを、「SE停止のフェード時間」で指定した時間のフェードアウトで停止
 
 public class AudioManagerTester : MonoBehaviour
 {
@@ -45,6 +49,9 @@ public class AudioManagerTester : MonoBehaviour
     [Header("フェード時間（秒）")]
     [Tooltip("BGMのフェードイン・フェードアウトに使用する時間")]
     [SerializeField] private float _fadeTime = 2f;
+
+    [Tooltip("Wキー・RキーでSEを停止するときのフェードアウト時間")]
+    [SerializeField] private float _seStopFadeTime = 0.5f;
 
 
     // ==================================================
@@ -118,6 +125,30 @@ public class AudioManagerTester : MonoBehaviour
         if (keyboard.digit0Key.wasPressedThisFrame)
         {
             // AudioManager.Instance.PlaySEAt(_seId, transform.position);
+        }
+
+        // SEを、AudioDataに設定したフェードアウト時間で停止
+        if (keyboard.qKey.wasPressedThisFrame)
+        {
+            AudioManager.Instance.StopSE(_se);
+        }
+
+        // SEを、指定した時間のフェードアウトで停止
+        if (keyboard.wKey.wasPressedThisFrame)
+        {
+            AudioManager.Instance.StopSE(_se, _seStopFadeTime);
+        }
+
+        // 再生中のすべてのSEを、AudioDataに設定したフェードアウト時間で停止
+        if (keyboard.eKey.wasPressedThisFrame)
+        {
+            AudioManager.Instance.StopAllSE();
+        }
+
+        // 再生中のすべてのSEを、指定した時間のフェードアウトで停止
+        if (keyboard.rKey.wasPressedThisFrame)
+        {
+            AudioManager.Instance.StopAllSE(_seStopFadeTime);
         }
     }
 
