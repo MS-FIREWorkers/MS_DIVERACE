@@ -37,6 +37,7 @@ public class Player_CollisionDetector : MonoBehaviour
     [Header("Collider")]
     [SerializeField] private BoxCollider _boxCollider;
     [SerializeField] private BoxCollider _wallSideCollider;
+    public BoxCollider PlayerBoxCollider => _boxCollider;
 
     // --------------------------------------------------
     // ----- Collision Parameter -----
@@ -57,6 +58,7 @@ public class Player_CollisionDetector : MonoBehaviour
     [SerializeField, Min(0.0f)] private float _maxAssistFallSpeed = 120.0f;    // 判定緩和が最大になる落下速度
     [SerializeField, Min(0.0f)] private float _minAssistMargin = 0.0f;    // 最小許容距離
     [SerializeField, Min(0.0f)] private float _maxAssistMargin = 0.5f;    // 最大許容距離
+
 
     // --------------------------------------------------
     // ----- Unity Events -----
@@ -700,7 +702,7 @@ public class Player_CollisionDetector : MonoBehaviour
 
         // ----- 速度に応じた許容距離 -----
         float assistMargin = GetNearMissAssistMargin(fallSpeed);
-        float allowedMargin = _topEdgeGrazeMargin + assistMargin;
+        float allowedMargin = GetNearMissAllowedMargin(fallSpeed);
 
         // ----- NearMiss成立範囲の確認 -----
         if (impactInfo.ImpactType == PlayerImpactType.Top &&
@@ -923,6 +925,14 @@ public class Player_CollisionDetector : MonoBehaviour
         bounds.SetMinMax(min, max);
 
         return bounds;
+    }
+
+    // --------------------------------------------------
+    // ----- Get NearMiss Allowed Margin -----
+    // --------------------------------------------------
+    public float GetNearMissAllowedMargin(float fallSpeed)
+    {
+        return _topEdgeGrazeMargin + GetNearMissAssistMargin(fallSpeed);
     }
 
 }
