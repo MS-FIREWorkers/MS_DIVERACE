@@ -201,9 +201,27 @@ public class PlayerState_NearMiss : PlayerState_Base
     // --------------------------------------------------
     // ----- Can Enter -----
     // --------------------------------------------------
-    public bool CanEnter(PlayerImpactInfo impactInfo, Vector3 displacement)
+    public bool CanEnter(PlayerImpactInfo impactInfo, Vector3 displacement, out PlayerImpactInfo nearMissImpactInfo, out Vector3 approachDisplacement, out Vector3 escapeDisplacement)
     {
-        return _controller.CollisionDetector.TryGetNearMissDisplacement(impactInfo, displacement, out _, out _);
+        nearMissImpactInfo = impactInfo;
+        approachDisplacement = Vector3.zero;
+        escapeDisplacement = Vector3.zero;
+
+        // ----- 現在の落下速度 -----
+        float fallSpeed = Mathf.Max(0.0f, -_controller.Movement.CurrentVelocity.y);
+
+        // ----- 速度に応じたNearMiss判定 -----
+        if (!_controller.CollisionDetector.TryGetNearMissImpactInfo(impactInfo, displacement, fallSpeed, out nearMissImpactInfo))
+        {
+            return false;
+        }
+        // ----- 回避移動量の算出・経路確認 -----
+        if (!_controller.CollisionDetector.TryGetNearMissDisplacement(nearMissImpactInfo, displacement, out approachDisplacement, out escapeDisplacement))
+        {
+            return false;
+        }
+
+        return true;
     }
 
     // --------------------------------------------------

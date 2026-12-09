@@ -36552,6 +36552,22 @@ PrefabInstance:
       propertyPath: _nearMissRotationCurve.m_Curve.Array.data[1].outSlope
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 5739119695878372246, guid: 85f64af5c6fb8184e9afb42688ccde81, type: 3}
+      propertyPath: _maxAssistMargin
+      value: 0.75
+      objectReference: {fileID: 0}
+    - target: {fileID: 5739119695878372246, guid: 85f64af5c6fb8184e9afb42688ccde81, type: 3}
+      propertyPath: _minAssistMargin
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 5739119695878372246, guid: 85f64af5c6fb8184e9afb42688ccde81, type: 3}
+      propertyPath: _maxAssistFallSpeed
+      value: 110
+      objectReference: {fileID: 0}
+    - target: {fileID: 5739119695878372246, guid: 85f64af5c6fb8184e9afb42688ccde81, type: 3}
+      propertyPath: _minAssistFallSpeed
+      value: 60
+      objectReference: {fileID: 0}
     - target: {fileID: 8925642637377856025, guid: 85f64af5c6fb8184e9afb42688ccde81, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0

@@ -45,13 +45,15 @@ public class PlayerState_FreeFall : PlayerState_Base
         if (_controller.CollisionDetector.CheckCollision(displace, out PlayerImpactInfo impactInfo))
         {
             // ----- NearMiss -----
-            if (impactInfo.ImpactType == PlayerImpactType.TopEdge ||
+            if (impactInfo.ImpactType == PlayerImpactType.Top ||
+                impactInfo.ImpactType == PlayerImpactType.TopEdge ||
                 impactInfo.ImpactType == PlayerImpactType.TopEdgeGraze)
             {
                 PlayerState_NearMiss nearMissState = _controller.StateMachine.StateNearMiss;
-                if (_controller.CollisionDetector.TryGetNearMissDisplacement(impactInfo, displace, out Vector3 approachDisplacement, out Vector3 escapeDisplacement))
+
+                if (nearMissState.CanEnter(impactInfo, displace, out PlayerImpactInfo nearMissImpactInfo, out Vector3 approachDisplacement, out Vector3 escapeDisplacement))
                 {
-                    nearMissState.SetImpactInfo(impactInfo, approachDisplacement, escapeDisplacement);
+                    nearMissState.SetImpactInfo(nearMissImpactInfo, approachDisplacement, escapeDisplacement);
 
                     _controller.StateMachine.ChangeState(nearMissState);
                     return;

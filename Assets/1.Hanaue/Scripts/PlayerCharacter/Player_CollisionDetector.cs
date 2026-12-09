@@ -52,7 +52,11 @@ public class Player_CollisionDetector : MonoBehaviour
     private float _barrierSlopeNormalThreshold = 0.05f;
 
     [Header("NearMiss Parameter")]
-    [SerializeField, Min(0.0f)] private float _nearMissEscapeMargin = 0.3f;
+    [SerializeField, Min(0.0f)] private float _nearMissEscapeMargin = 0.3f; // ニアミス成立時に 
+    [SerializeField, Min(0.0f)] private float _minAssistFallSpeed = 60.0f;     // 判定緩和が始まる落下速度
+    [SerializeField, Min(0.0f)] private float _maxAssistFallSpeed = 120.0f;    // 判定緩和が最大になる落下速度
+    [SerializeField, Min(0.0f)] private float _minAssistMargin = 0.0f;    // 最小許容距離
+    [SerializeField, Min(0.0f)] private float _maxAssistMargin = 0.5f;    // 最大許容距離
 
     // --------------------------------------------------
     // ----- Unity Events -----
@@ -444,7 +448,8 @@ public class Player_CollisionDetector : MonoBehaviour
         escapeDisplacement = Vector3.zero;
 
         // ----- 衝突種類の確認 -----
-        if (impactInfo.ImpactType != PlayerImpactType.TopEdge &&
+        if (impactInfo.ImpactType != PlayerImpactType.Top &&
+            impactInfo.ImpactType != PlayerImpactType.TopEdge &&
             impactInfo.ImpactType != PlayerImpactType.TopEdgeGraze)
         {
             return false;
@@ -618,6 +623,104 @@ public class Player_CollisionDetector : MonoBehaviour
         }
 
         return false;
+    }
+
+    // --------------------------------------------------
+    // ----- Try Get NearMiss ImpactInfo -----
+    // --------------------------------------------------
+    public bool TryGetNearMissImpactInfo(PlayerImpactInfo impactInfo, Vector3 displacement, float fallSpeed, out PlayerImpactInfo nearMissImpactInfo)
+    {
+        nearMissImpactInfo = impactInfo;
+
+        // ----- 衝突種類の確認 -----
+        if (impactInfo.ImpactType != PlayerImpactType.Top &&
+            impactInfo.ImpactType != PlayerImpactType.TopEdge &&
+            impactInfo.ImpactType != PlayerImpactType.TopEdgeGraze)
+        {
+            return false;
+        }
+        if (impactInfo.Collider is not BoxCollider box)
+        {
+            return false;
+        }
+
+        // ----- 衝突時点のプレイヤー中心 -----
+        Vector3 currentCenter = _boxCollider.transform.TransformPoint(_boxCollider.center);
+        Vector3 impactCenter = currentCenter + displacement.normalized * impactInfo.Distance;
+
+        // ----- 障害物のローカル座標系 -----
+        Transform targetTransform = box.transform;
+
+        Bounds targetBounds = new Bounds(box.center, box.size);
+        Bounds playerBounds = GetPlayerLocalBounds(impactCenter, targetTransform);
+
+        Vector3 localImpactCenter = targetTransform.InverseTransformPoint(impactCenter);
+
+        // ----- スケール -----
+        float scaleX = targetTransform.TransformVector(Vector3.right).magnitude;
+        float scaleZ = targetTransform.TransformVector(Vector3.forward).magnitude;
+        if (scaleX <= Mathf.Epsilon || scaleZ <= Mathf.Epsilon)
+        {
+            return false;
+        }
+
+        // ----- 各方向への離脱距離 -----
+        float escapePositiveX = Mathf.Max(0.0f, targetBounds.max.x - playerBounds.min.x) * scaleX;
+        float escapeNegativeX = Mathf.Max(0.0f, playerBounds.max.x - targetBounds.min.x) * scaleX;
+
+        float escapePositiveZ = Mathf.Max(0.0f, targetBounds.max.z - playerBounds.min.z) * scaleZ;
+        float escapeNegativeZ = Mathf.Max(0.0f, playerBounds.max.z - targetBounds.min.z) * scaleZ;
+
+        // ----- 最短離脱距離 -----
+        float minEscapeDistance = Mathf.Min(escapePositiveX, escapeNegativeX, escapePositiveZ, escapeNegativeZ);
+        Vector3 localEscapeDirection;
+        float insideDistance;
+
+        // ----- 最短離脱方向 -----
+        if (minEscapeDistance == escapePositiveX)
+        {
+            localEscapeDirection = Vector3.right;
+            insideDistance = (targetBounds.max.x - localImpactCenter.x) * scaleX;
+        }
+        else if (minEscapeDistance == escapeNegativeX)
+        {
+            localEscapeDirection = Vector3.left;
+            insideDistance = (localImpactCenter.x - targetBounds.min.x) * scaleX;
+        }
+        else if (minEscapeDistance == escapePositiveZ)
+        {
+            localEscapeDirection = Vector3.forward;
+            insideDistance = (targetBounds.max.z - localImpactCenter.z) * scaleZ;
+        }
+        else
+        {
+            localEscapeDirection = Vector3.back;
+            insideDistance = (localImpactCenter.z - targetBounds.min.z) * scaleZ;
+        }
+
+        // ----- 速度に応じた許容距離 -----
+        float assistMargin = GetNearMissAssistMargin(fallSpeed);
+        float allowedMargin = _topEdgeGrazeMargin + assistMargin;
+
+        // ----- NearMiss成立範囲の確認 -----
+        if (impactInfo.ImpactType == PlayerImpactType.Top &&
+            insideDistance > allowedMargin)
+        {
+            return false;
+        }
+
+        // ----- 回避方向をワールド座標へ変換 -----
+        nearMissImpactInfo.EdgeDirection = targetTransform.TransformVector(localEscapeDirection).normalized;
+
+        return true;
+    }
+    // --------------------------------------------------
+    // ----- Get NearMiss Assist Margin -----
+    // --------------------------------------------------
+    private float GetNearMissAssistMargin(float fallSpeed)
+    {
+        float ratio = Mathf.InverseLerp(_minAssistFallSpeed, _maxAssistFallSpeed, fallSpeed);
+        return Mathf.Lerp(_minAssistMargin, _maxAssistMargin, ratio);
     }
 
     // --------------------------------------------------
