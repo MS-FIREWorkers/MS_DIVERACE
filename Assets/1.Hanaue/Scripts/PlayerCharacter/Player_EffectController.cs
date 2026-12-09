@@ -52,6 +52,24 @@ public class Player_EffectController : MonoBehaviour
     [SerializeField] private CameraShake_Data _nearMissSuccessShakeData;
 
     // --------------------------------------------------
+    // ----- RadialBlur -----
+    // --------------------------------------------------
+    [Header("RadialBlur_FreeFall")]
+    [SerializeField] private float _blurMinSpeed = 30.0f;
+    [SerializeField] private float _blurMaxSpeed = 100.0f;
+    [SerializeField, Range(0.0f, 1.0f)] private float _blurMaxIntensity = 0.15f;
+
+    [SerializeField] private Vector2 _blurCenter = new Vector2(0.5f, 0.5f);
+    [SerializeField] private float _blurInnerRadius = 0.1f;
+    [SerializeField] private float _blurOuterRadius = 1.0f;
+    [SerializeField] private int _blurSampleCount = 12;
+    [SerializeField] private float _blurFalloff = 0.15f;
+
+    private const string FallBlurId = "FallBlur";
+    private bool _isFallBlurPlaying;
+
+
+    // --------------------------------------------------
     // ----- UnityEvents -----
     // --------------------------------------------------
     private void Awake()
@@ -97,6 +115,13 @@ public class Player_EffectController : MonoBehaviour
         _characterController.OnNearMissFailed -= HandleNearMissFailed;
 
         _isWallSliding = false;
+
+        // ----- RadialBlur -----
+        if (_isFallBlurPlaying)
+        {
+            PostEffectManager.StopRadialBlur(FallBlurId);
+            _isFallBlurPlaying = false;
+        }
     }
     private void Update()
     {
@@ -144,6 +169,14 @@ public class Player_EffectController : MonoBehaviour
         // 微弱なコントローラー振動
         _hapticManager?.SetFalling(ratio);
 
+        // ----- RadialBlur -----
+        if (_isFallBlurPlaying)
+        {
+            float blurRatio = Mathf.InverseLerp(_blurMinSpeed, _blurMaxSpeed, fallSpeed);
+            float blurIntensity = Mathf.Lerp(0.0f, _blurMaxIntensity, blurRatio);
+
+            PostEffectManager.SetRadialBlurIntensity(FallBlurId, blurIntensity);
+        }
     }
     private void UpdateWallSlideEffect()
     {
@@ -256,12 +289,19 @@ public class Player_EffectController : MonoBehaviour
     {
         _isFreeFalling = true;
 
-        if (_fallShakeHandle != null)
+        // ----- CameraShake -----
+        if (_fallShakeHandle == null)
         {
-            return;
+            _fallShakeHandle = _cameraController.PlayShake(_fallShakeData);
+            _fallShakeHandle?.SetIntensity(_minFallIntensity);
         }
-        _fallShakeHandle = _cameraController.PlayShake(_fallShakeData);
-        _fallShakeHandle?.SetIntensity(_minFallIntensity);
+
+        // ----- RadialBlur -----
+
+        if (!_isFallBlurPlaying)
+        {
+            _isFallBlurPlaying = PostEffectManager.PlayRadialBlurContinuous(FallBlurId, _blurCenter, 0.0f, _blurInnerRadius, _blurOuterRadius, _blurSampleCount, _blurFalloff);
+        }
 
         //AudioManager.Instance.PlaySE(AudioId.FallingWind);
     }
@@ -273,6 +313,13 @@ public class Player_EffectController : MonoBehaviour
 
         // SEを止めたい
         //AudioManager.Instance.PlaySE(AudioId.FallingWind);
+
+        // ----- RadialBlur -----
+        if (_isFallBlurPlaying)
+        {
+            PostEffectManager.StopRadialBlur(FallBlurId);
+            _isFallBlurPlaying = false;
+        }
     }
 
 }

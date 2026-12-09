@@ -407,6 +407,10 @@ MonoBehaviour:
   _topEdgeGrazeMargin: 0.1
   _barrierSlopeNormalThreshold: 0.05
   _nearMissEscapeMargin: 0.3
+  _minAssistFallSpeed: 60
+  _maxAssistFallSpeed: 110
+  _minAssistMargin: 0.5
+  _maxAssistMargin: 0.75
 --- !u!114 &4280545058466580583
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -437,7 +441,31 @@ MonoBehaviour:
   _maxTiltAngle: 30
   _tiltSmoothTime: 0.15
   _tiltReturnSmoothTime: 0.4
-  _nearMissRotationDuration: 0.25
+  _nearMissRotationDuration: 0.4
+  _nearMissRotationCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 2
+      outSlope: 2
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
   _rightArmIK: {fileID: 7523596412427677245}
   _leftArmIK: {fileID: 1776131364002178053}
   _ikBlendSpeed: 5
@@ -651,6 +679,14 @@ MonoBehaviour:
   _boostShakeData: {fileID: 11400000, guid: ba7f5bd786b5f794e80715fc1a0a628b, type: 2}
   _nearMissStartShakeData: {fileID: 11400000, guid: b908a4af43fc00246b724df7a66e7cf1, type: 2}
   _nearMissSuccessShakeData: {fileID: 11400000, guid: 9db2f71f50a3a174b8dd914ef7ea769f, type: 2}
+  _blurMinSpeed: 30
+  _blurMaxSpeed: 100
+  _blurMaxIntensity: 0.15
+  _blurCenter: {x: 0.5, y: 0.5}
+  _blurInnerRadius: 0.1
+  _blurOuterRadius: 1
+  _blurSampleCount: 12
+  _blurFalloff: 0.15
 --- !u!1 &5276214163839814971
 GameObject:
   m_ObjectHideFlags: 0
