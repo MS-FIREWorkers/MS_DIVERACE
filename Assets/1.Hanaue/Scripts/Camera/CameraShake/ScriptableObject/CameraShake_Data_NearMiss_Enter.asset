@@ -12,14 +12,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5e83f670116dba246b54339c46d5d85b, type: 3}
   m_Name: CameraShake_Data_NearMiss_Enter
   m_EditorClassIdentifier: Assembly-CSharp::CameraShake_Data
-  Group: 0
-  Pattern: 2
+  Group: 1
+  Pattern: 0
   DurationMode: 0
   Duration: 0.5
   FadeIn: 0.05
   FadeOut: 0.8
-  PositionAmplitude: {x: 0, y: 0, z: 0}
-  PositionFrequency: {x: 0, y: 0, z: 0}
+  PositionAmplitude: {x: 0, y: 0, z: 1}
+  PositionFrequency: {x: 0, y: 0, z: 1}
   RotationAmplitude: {x: 0, y: 0, z: 0}
   RotationFrequency: {x: 0, y: 0, z: 0}
   FovAmplitude: 10

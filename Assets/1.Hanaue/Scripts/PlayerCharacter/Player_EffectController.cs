@@ -63,6 +63,18 @@ public class Player_EffectController : MonoBehaviour
     private void Start()
     {
         StartFreeFall();
+
+        PostEffectManager.PlayFog(
+                                  30,                         // 1. Fade In：強度を上げるフレーム数
+                                  60000,                      // 2. Hold：最大強度を維持するフレーム数
+                                  30,                         // 3. Fade Out：強度を下げるフレーム数
+                                  Color.darkGray,             // 4. Fog Color：霧の色
+                                  5.0f,                       // 5. Start Distance：霧の開始距離
+                                  200.0f,                     // 6. End Distance：霧の終了距離（Linear）
+                                  0.03f,                      // 7. Density：指数系モードで使う密度
+                                  0.8f,                       // 8. Intensity：最大強度（0～1）
+                                  FogEffect.FogMode.Linear    // 9. Fog Mode：Linear / Exp / Exp2
+                                 );
     }
     private void OnEnable()
     {
@@ -148,6 +160,12 @@ public class Player_EffectController : MonoBehaviour
         Debug.Log("[Effect] BoostRingEntered");
         _cameraController.PlayShake(_boostShakeData);
         AudioManager.Instance.PlaySE(AudioId.BoostRingEntry);
+
+        // PostEffect
+        if (PostEffectManager.Instance != null)
+        {
+            PostEffectManager.PlayRadialBlur(8, 30, 15, 0.2f, new Vector2(0.5f, 0.5f), 0.4f, 1.0f, 8, 0.2f);
+        }
     }
     private void HandleObstacleCollision(PlayerImpactType collisionType)
     {
@@ -169,7 +187,6 @@ public class Player_EffectController : MonoBehaviour
                 break;
 
             case PlayerImpactType.TopEdgeGraze:
-                AudioManager.Instance.PlaySE(AudioId.Applause);
                 break;
         }
         _hapticManager?.PlayObstacleCollision();
@@ -211,9 +228,17 @@ public class Player_EffectController : MonoBehaviour
         {
             _cameraController.PlayShake(_nearMissStartShakeData, CameraShakePlayMode.Additive);
         }
+
+        // PostEffect
+        if (PostEffectManager.Instance != null)
+        {
+            PostEffectManager.PlayRadialBlur(8, 30, 15, 0.4f, new Vector2(0.5f, 0.5f), 0.2f, 1.0f, 8, 0.2f);
+        }
     }
     private void HandleNearMissSucceeded()
     {
+        AudioManager.Instance.PlaySE(AudioId.Applause);
+
         // ----- CameraShake -----
         if (_nearMissSuccessShakeData != null)
         {
