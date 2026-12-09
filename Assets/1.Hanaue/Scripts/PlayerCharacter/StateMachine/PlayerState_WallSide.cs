@@ -224,10 +224,10 @@ public class PlayerState_WallSide : PlayerState_Base
     public bool CanEnter(PlayerImpactInfo impactInfo)
     {
         // 側面衝突以外は不可 // 別の場所で判定しているので無視
-        //if (impactInfo.ImpactType != PlayerImpactType.Side)
-        //{
-        //    return false;
-        //}
+        if (impactInfo.ImpactType != PlayerImpactType.Side)
+        {
+            return false;
+        }
 
         // ----- 再進入禁止 -----
         if (_blockedWallCollider != null && impactInfo.Collider == _blockedWallCollider)
@@ -336,7 +336,7 @@ public class PlayerState_WallSide : PlayerState_Base
     private void LeaveWall(WallSideExitType exitType)
     {
         // 入力による離脱時のみ外側へ速度を付与
-        if (exitType == WallSideExitType.Input)
+        if (exitType == WallSideExitType.Input || exitType == WallSideExitType.Posture)
         {
             // 離脱した壁への再進入を禁止
             _blockedWallCollider = _wallCollider;

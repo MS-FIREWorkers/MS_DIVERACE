@@ -11,6 +11,8 @@ public enum PlayerImpactType
     TopEdge,
     TopEdgeGraze,
     Side,
+    BarrierSide,
+    BarrierSlope,
 }
 public struct PlayerImpactInfo
 {
@@ -35,6 +37,7 @@ public class Player_CollisionDetector : MonoBehaviour
     [Header("Collider")]
     [SerializeField] private BoxCollider _boxCollider;
     [SerializeField] private BoxCollider _wallSideCollider;
+    public BoxCollider PlayerBoxCollider => _boxCollider;
 
     // --------------------------------------------------
     // ----- Collision Parameter -----
@@ -44,6 +47,18 @@ public class Player_CollisionDetector : MonoBehaviour
     [SerializeField, Range(-1.0f, 1.0f)] private float _topNormalThreshold = 0.6f;
 
     [SerializeField, Min(0.0f)] private float _topEdgeGrazeMargin = 0.0f;
+
+    [Header("Barrier Parameter")]
+    [SerializeField, Range(0.0f, 1.0f)]
+    private float _barrierSlopeNormalThreshold = 0.05f;
+
+    [Header("NearMiss Parameter")]
+    [SerializeField, Min(0.0f)] private float _nearMissEscapeMargin = 0.3f; // ニアミス成立時に 
+    [SerializeField, Min(0.0f)] private float _minAssistFallSpeed = 60.0f;     // 判定緩和が始まる落下速度
+    [SerializeField, Min(0.0f)] private float _maxAssistFallSpeed = 120.0f;    // 判定緩和が最大になる落下速度
+    [SerializeField, Min(0.0f)] private float _minAssistMargin = 0.0f;    // 最小許容距離
+    [SerializeField, Min(0.0f)] private float _maxAssistMargin = 0.5f;    // 最大許容距離
+
 
     // --------------------------------------------------
     // ----- Unity Events -----
@@ -114,7 +129,6 @@ public class Player_CollisionDetector : MonoBehaviour
 
             if (originalHit.collider == ignoreCollider)
             {
-                Debug.Log("[Debug] Here");
                 continue;
             }
 
@@ -174,12 +188,6 @@ public class Player_CollisionDetector : MonoBehaviour
             EdgeDirection = edgeDirection,
         };
 
-        Debug.Log("[Collision] Target=" + impactInfo.Collider.name
-    + " Type=" + impactInfo.ImpactType
-    + " Normal=" + impactInfo.Normal
-    + " Distance=" + impactInfo.Distance
-    + " VelocityY=" + (displacement.y / Time.deltaTime));
-
         return true;
     }
     private bool IsTargetCollision(Collider target)
@@ -193,58 +201,53 @@ public class Player_CollisionDetector : MonoBehaviour
     {
         edgeDirection = Vector3.zero;
 
+        // ----- Barrier -----
+        if (targetCollider.CompareTag("Barrier"))
+        {
+            float barrierUpDot = Vector3.Dot(normal.normalized, Vector3.up);
+
+            if (barrierUpDot >= _barrierSlopeNormalThreshold)
+            {
+                return PlayerImpactType.BarrierSlope;
+            }
+
+            return PlayerImpactType.BarrierSide;
+        }
+
+        // ----- 通常の障害物 -----
         float upDot = Vector3.Dot(normal.normalized, Vector3.up);
+
         // 上面以外の衝突
         if (upDot < _topNormalThreshold)
         {
             return PlayerImpactType.Side;
         }
-        // BoxColldier 以外は従来の Top 判定
+        // BoxCollider以外は従来のTop判定
         if (targetCollider is not BoxCollider box)
         {
             return PlayerImpactType.Top;
         }
 
+        // ----- 障害物のローカル座標系 -----
+        Transform targetTransform = box.transform;
 
-        // ----- プレイヤーのBoxCollider -----
-        Vector3 halfSize = _boxCollider.size * 0.5f;
-        Quaternion rotation = _boxCollider.transform.rotation;
-        Vector3 scale = _boxCollider.transform.lossyScale;
+        // 障害物のローカルBounds
+        Bounds targetBounds = new Bounds(box.center, box.size);
 
-        // ----- 障害物の範囲 -----
-        Bounds targetBounds = box.bounds;
+        // プレイヤーのローカルBounds
+        Bounds playerBounds = GetPlayerLocalBounds(impactCenter, targetTransform);
 
-        // 各方向への最大はみ出し量
-        float overflowPositiveX = 0.0f;
-        float overflowNegativeX = 0.0f;
-        float overflowPositiveZ = 0.0f;
-        float overflowNegativeZ = 0.0f;
+        // ----- スケール -----
+        // ローカル距離をワールド距離へ変換するために使用
+        float scaleX = targetTransform.TransformVector(Vector3.right).magnitude;
+        float scaleZ = targetTransform.TransformVector(Vector3.forward).magnitude;
 
-        // プレイヤーの8頂点を確認
-        for (int x = -1; x <= 1; x += 2)
-        {
-            for (int y = -1; y <= 1; y += 2)
-            {
-                for (int z = -1; z <= 1; z += 2)
-                {
-                    Vector3 localOffset = new Vector3(halfSize.x * x, halfSize.y * y, halfSize.z * z);
+        // ----- 各方向への最大はみ出し量 -----
+        float overflowPositiveX = Mathf.Max(0.0f, playerBounds.max.x - targetBounds.max.x) * scaleX;
+        float overflowNegativeX = Mathf.Max(0.0f, targetBounds.min.x - playerBounds.min.x) * scaleX;
 
-                    Vector3 scaledOffset = Vector3.Scale(localOffset, scale);
-
-                    Vector3 worldVertex = impactCenter + rotation * scaledOffset;
-
-                    // X方向
-                    overflowPositiveX = Mathf.Max(overflowPositiveX, worldVertex.x - targetBounds.max.x);
-
-                    overflowNegativeX = Mathf.Max(overflowNegativeX, targetBounds.min.x - worldVertex.x);
-
-                    // Z方向
-                    overflowPositiveZ = Mathf.Max(overflowPositiveZ, worldVertex.z - targetBounds.max.z);
-
-                    overflowNegativeZ = Mathf.Max(overflowNegativeZ, targetBounds.min.z - worldVertex.z);
-                }
-            }
-        }
+        float overflowPositiveZ = Mathf.Max(0.0f, playerBounds.max.z - targetBounds.max.z) * scaleZ;
+        float overflowNegativeZ = Mathf.Max(0.0f, targetBounds.min.z - playerBounds.min.z) * scaleZ;
 
         // ----- 最大はみ出し量 -----
         float maxOverflow = Mathf.Max(
@@ -260,47 +263,40 @@ public class Player_CollisionDetector : MonoBehaviour
             return PlayerImpactType.Top;
         }
 
+        // ----- プレイヤー中心をローカル座標へ変換 -----
+        Vector3 localImpactCenter = targetTransform.InverseTransformPoint(impactCenter);
+
         // ----- TopEdge -----
+        Vector3 localEdgeDirection = Vector3.zero;
+
+        // 障害物の端とプレイヤー中心との距離
+        float insideDistance = 0.0f;
+
         if (maxOverflow == overflowPositiveX)
         {
-            edgeDirection = Vector3.right;
+            localEdgeDirection = Vector3.right;
+            insideDistance = (targetBounds.max.x - localImpactCenter.x) * scaleX;
         }
         else if (maxOverflow == overflowNegativeX)
         {
-            edgeDirection = Vector3.left;
+            localEdgeDirection = Vector3.left;
+            insideDistance = (localImpactCenter.x - targetBounds.min.x) * scaleX;
         }
         else if (maxOverflow == overflowPositiveZ)
         {
-            edgeDirection = Vector3.forward;
+            localEdgeDirection = Vector3.forward;
+            insideDistance = (targetBounds.max.z - localImpactCenter.z) * scaleZ;
         }
         else
         {
-            edgeDirection = Vector3.back;
+            localEdgeDirection = Vector3.back;
+            insideDistance = (localImpactCenter.z - targetBounds.min.z) * scaleZ;
         }
+
+        // ----- 反発方向をワールド座標へ変換 -----
+        edgeDirection = targetTransform.TransformVector(localEdgeDirection).normalized;
 
         // ----- TopEdgeGraze 判定 -----
-        // EdgeDirection に対応する障害物の端と、
-        // プレイヤー中心との距離を求める
-        float insideDistance = 0.0f;
-
-        if (edgeDirection == Vector3.right)
-        {
-            insideDistance = targetBounds.max.x - impactCenter.x;
-        }
-        else if (edgeDirection == Vector3.left)
-        {
-            insideDistance = impactCenter.x - targetBounds.min.x;
-        }
-        else if (edgeDirection == Vector3.forward)
-        {
-            insideDistance = targetBounds.max.z - impactCenter.z;
-        }
-        else if (edgeDirection == Vector3.back)
-        {
-            insideDistance = impactCenter.z - targetBounds.min.z;
-        }
-
-        // 中心が外側、または内側のマージン以内ならGraze
         if (insideDistance <= _topEdgeGrazeMargin)
         {
             return PlayerImpactType.TopEdgeGraze;
@@ -312,7 +308,7 @@ public class Player_CollisionDetector : MonoBehaviour
     // --------------------------------------------------
     // ----- ResolvePenetration -----
     // --------------------------------------------------
-    public bool ResolvePenetration()
+    public bool ResolvePenetration(Collider ignoreCollider = null)
     {
         // BoxCollider の中心をワールド座標へ変換
         Vector3 center = _boxCollider.transform.TransformPoint(_boxCollider.center);
@@ -335,6 +331,11 @@ public class Player_CollisionDetector : MonoBehaviour
             }
 
             if (!IsTargetCollision(other))
+            {
+                continue;
+            }
+
+            if (other == ignoreCollider)
             {
                 continue;
             }
@@ -425,7 +426,7 @@ public class Player_CollisionDetector : MonoBehaviour
 
         return false;
     }
-  
+
     // --------------------------------------------------
     // ----- Calculate TopEdgeGraze Correction -----
     // 移動後のプレイヤーColliderが障害物の外側へ
@@ -438,65 +439,290 @@ public class Player_CollisionDetector : MonoBehaviour
             return Vector3.zero;
         }
 
+        return CalculateEdgeEscapeCorrection(impactInfo, displacement);
+    }
+    // --------------------------------------------------
+    // ----- Try Get NearMiss Displacement -----
+    // --------------------------------------------------
+    public bool TryGetNearMissDisplacement(PlayerImpactInfo impactInfo, Vector3 displacement, out Vector3 approachDisplacement, out Vector3 escapeDisplacement)
+    {
+        approachDisplacement = Vector3.zero;
+        escapeDisplacement = Vector3.zero;
+
+        // ----- 衝突種類の確認 -----
+        if (impactInfo.ImpactType != PlayerImpactType.Top &&
+            impactInfo.ImpactType != PlayerImpactType.TopEdge &&
+            impactInfo.ImpactType != PlayerImpactType.TopEdgeGraze)
+        {
+            return false;
+        }
         if (impactInfo.Collider == null)
+        {
+            return false;
+        }
+        if (impactInfo.EdgeDirection.sqrMagnitude <= Mathf.Epsilon)
+        {
+            return false;
+        }
+
+        // ----- 衝突直前までの移動量 -----
+        float approachDistance = Mathf.Clamp(impactInfo.Distance - _skinWidth, 0.0f, displacement.magnitude);
+        approachDisplacement = displacement.normalized * approachDistance;
+
+        // ----- 回避に必要な水平移動量 -----
+        escapeDisplacement = CalculateEdgeEscapeCorrection(impactInfo, approachDisplacement);
+
+        if (escapeDisplacement.sqrMagnitude <= Mathf.Epsilon)
+        {
+            return false;
+        }
+
+        // ----- 離脱マージンを追加 -----
+        escapeDisplacement += impactInfo.EdgeDirection.normalized * _nearMissEscapeMargin;
+
+        // ----- 回避経路の衝突確認 -----
+        if (CheckEscapeCollision(approachDisplacement, escapeDisplacement, impactInfo.Collider))
+        {
+            return false;
+        }
+
+        return true;
+    }
+    // --------------------------------------------------
+    // ----- Calculate Edge Escape Correction -----
+    // 障害物の外側へ抜けるために必要な水平補正量を取得
+    // --------------------------------------------------
+    public Vector3 CalculateEdgeEscapeCorrection(PlayerImpactInfo impactInfo, Vector3 displacement)
+    {
+        if (impactInfo.Collider is not BoxCollider box)
+        {
+            return Vector3.zero;
+        }
+        if (impactInfo.EdgeDirection.sqrMagnitude <= Mathf.Epsilon)
         {
             return Vector3.zero;
         }
 
-        // ----- 障害物の範囲 -----
-        Bounds targetBounds = impactInfo.Collider.bounds;
+        // ----- 障害物のローカル座標系 -----
+        Transform targetTransform = box.transform;
+        Bounds targetBounds = new Bounds(box.center, box.size);
 
         // ----- 移動後のプレイヤーCollider -----
         Vector3 center = _boxCollider.transform.TransformPoint(_boxCollider.center) + displacement;
-        Vector3 halfSize = _boxCollider.size * 0.5f;
-        Vector3 scale = _boxCollider.transform.lossyScale;
-        Quaternion rotation = _boxCollider.transform.rotation;
+        Bounds playerBounds = GetPlayerLocalBounds(center, targetTransform);
 
-        // ----- 頂点の範囲を取得 -----
-        float minX = float.MaxValue;
-        float maxX = float.MinValue;
-        float minZ = float.MaxValue;
-        float maxZ = float.MinValue;
+        // ----- スケール -----
+        float scaleX = targetTransform.TransformVector(Vector3.right).magnitude;
+        float scaleZ = targetTransform.TransformVector(Vector3.forward).magnitude;
 
-        for (int x = -1; x <= 1; x += 2)
+        // ----- 回避方向をローカル座標へ変換 -----
+        Vector3 localEdgeDirection = targetTransform.InverseTransformVector(impactInfo.EdgeDirection).normalized;
+
+        // ----- 補正量を計算 -----
+        Vector3 localCorrection = Vector3.zero;
+        if (localEdgeDirection.x > 0.5f)
         {
-            for (int y = -1; y <= 1; y += 2)
-            {
-                for (int z = -1; z <= 1; z += 2)
-                {
-                    Vector3 localOffset = new Vector3(halfSize.x * x, halfSize.y * y, halfSize.z * z);
-                    Vector3 scaledOffset = Vector3.Scale(localOffset, scale);
-                    Vector3 vertex = center + rotation * scaledOffset;
+            localCorrection.x = Mathf.Max(
+                0.0f,
+                targetBounds.max.x - playerBounds.min.x + _skinWidth / scaleX
+            );
+        }
+        else if (localEdgeDirection.x < -0.5f)
+        {
+            localCorrection.x = -Mathf.Max(
+                0.0f,
+                playerBounds.max.x - targetBounds.min.x + _skinWidth / scaleX
+            );
+        }
+        else if (localEdgeDirection.z > 0.5f)
+        {
+            localCorrection.z = Mathf.Max(
+                0.0f,
+                targetBounds.max.z - playerBounds.min.z + _skinWidth / scaleZ
+            );
+        }
+        else if (localEdgeDirection.z < -0.5f)
+        {
+            localCorrection.z = -Mathf.Max(
+                0.0f,
+                playerBounds.max.z - targetBounds.min.z + _skinWidth / scaleZ
+            );
+        }
 
-                    minX = Mathf.Min(minX, vertex.x);
-                    maxX = Mathf.Max(maxX, vertex.x);
-                    minZ = Mathf.Min(minZ, vertex.z);
-                    maxZ = Mathf.Max(maxZ, vertex.z);
+        // ----- ワールド座標へ変換 -----
+        Vector3 correction = targetTransform.TransformVector(localCorrection);
+
+        return correction;
+    }
+    // --------------------------------------------------
+    // ----- Check Escape Collision -----
+    // --------------------------------------------------
+    public bool CheckEscapeCollision(Vector3 startOffset, Vector3 displacement, Collider ignoreCollider = null)
+    {
+        // ----- Player Collider -----
+        Vector3 center = _boxCollider.transform.TransformPoint(_boxCollider.center) + startOffset;
+
+        Vector3 scale = _boxCollider.transform.lossyScale;
+
+        Vector3 halfExtents = Vector3.Scale(_boxCollider.size * 0.5f, new Vector3(Mathf.Abs(scale.x), Mathf.Abs(scale.y), Mathf.Abs(scale.z)));
+
+        Quaternion orientation = _boxCollider.transform.rotation;
+
+        // ----- 開始位置の重なり確認 -----
+        Collider[] startOverlaps = Physics.OverlapBox(center, halfExtents, orientation, ~0, QueryTriggerInteraction.Ignore);
+
+        foreach (Collider other in startOverlaps)
+        {
+            if (other.transform.IsChildOf(transform))
+            {
+                continue;
+            }
+            if (!IsTargetCollision(other) || other == ignoreCollider)
+            {
+                continue;
+            }
+
+            return true;
+        }
+
+        // ----- 回避経路の確認 -----
+        float distance = displacement.magnitude;
+        if (distance > Mathf.Epsilon)
+        {
+            RaycastHit[] hits = Physics.BoxCastAll(center, halfExtents, displacement.normalized, orientation, distance, ~0, QueryTriggerInteraction.Ignore);
+
+            foreach (RaycastHit hit in hits)
+            {
+                if (hit.collider.transform.IsChildOf(transform))
+                {
+                    continue;
                 }
+                if (!IsTargetCollision(hit.collider) || hit.collider == ignoreCollider)
+                {
+                    continue;
+                }
+
+                return true;
             }
         }
 
-        // ----- 補正量を計算 -----
-        Vector3 correction = Vector3.zero;
+        // ----- 移動先の重なり確認 -----
+        Vector3 targetCenter = center + displacement;
 
-        if (impactInfo.EdgeDirection == Vector3.right)
+        Collider[] overlaps = Physics.OverlapBox(targetCenter, halfExtents, orientation, ~0, QueryTriggerInteraction.Ignore);
+        foreach (Collider other in overlaps)
         {
-            correction.x = Mathf.Max(0.0f, targetBounds.max.x - minX + _skinWidth);
-        }
-        else if (impactInfo.EdgeDirection == Vector3.left)
-        {
-            correction.x = -Mathf.Max(0.0f, maxX - targetBounds.min.x + _skinWidth);
-        }
-        else if (impactInfo.EdgeDirection == Vector3.forward)
-        {
-            correction.z = Mathf.Max(0.0f, targetBounds.max.z - minZ + _skinWidth);
-        }
-        else if (impactInfo.EdgeDirection == Vector3.back)
-        {
-            correction.z = -Mathf.Max(0.0f, maxZ - targetBounds.min.z + _skinWidth);
+            if (other.transform.IsChildOf(transform))
+            {
+                continue;
+            }
+            if (!IsTargetCollision(other) || other == ignoreCollider)
+            {
+                continue;
+            }
+
+            return true;
         }
 
-        return correction;
+        return false;
+    }
+
+    // --------------------------------------------------
+    // ----- Try Get NearMiss ImpactInfo -----
+    // --------------------------------------------------
+    public bool TryGetNearMissImpactInfo(PlayerImpactInfo impactInfo, Vector3 displacement, float fallSpeed, out PlayerImpactInfo nearMissImpactInfo)
+    {
+        nearMissImpactInfo = impactInfo;
+
+        // ----- 衝突種類の確認 -----
+        if (impactInfo.ImpactType != PlayerImpactType.Top &&
+            impactInfo.ImpactType != PlayerImpactType.TopEdge &&
+            impactInfo.ImpactType != PlayerImpactType.TopEdgeGraze)
+        {
+            return false;
+        }
+        if (impactInfo.Collider is not BoxCollider box)
+        {
+            return false;
+        }
+
+        // ----- 衝突時点のプレイヤー中心 -----
+        Vector3 currentCenter = _boxCollider.transform.TransformPoint(_boxCollider.center);
+        Vector3 impactCenter = currentCenter + displacement.normalized * impactInfo.Distance;
+
+        // ----- 障害物のローカル座標系 -----
+        Transform targetTransform = box.transform;
+
+        Bounds targetBounds = new Bounds(box.center, box.size);
+        Bounds playerBounds = GetPlayerLocalBounds(impactCenter, targetTransform);
+
+        Vector3 localImpactCenter = targetTransform.InverseTransformPoint(impactCenter);
+
+        // ----- スケール -----
+        float scaleX = targetTransform.TransformVector(Vector3.right).magnitude;
+        float scaleZ = targetTransform.TransformVector(Vector3.forward).magnitude;
+        if (scaleX <= Mathf.Epsilon || scaleZ <= Mathf.Epsilon)
+        {
+            return false;
+        }
+
+        // ----- 各方向への離脱距離 -----
+        float escapePositiveX = Mathf.Max(0.0f, targetBounds.max.x - playerBounds.min.x) * scaleX;
+        float escapeNegativeX = Mathf.Max(0.0f, playerBounds.max.x - targetBounds.min.x) * scaleX;
+
+        float escapePositiveZ = Mathf.Max(0.0f, targetBounds.max.z - playerBounds.min.z) * scaleZ;
+        float escapeNegativeZ = Mathf.Max(0.0f, playerBounds.max.z - targetBounds.min.z) * scaleZ;
+
+        // ----- 最短離脱距離 -----
+        float minEscapeDistance = Mathf.Min(escapePositiveX, escapeNegativeX, escapePositiveZ, escapeNegativeZ);
+        Vector3 localEscapeDirection;
+        float insideDistance;
+
+        // ----- 最短離脱方向 -----
+        if (minEscapeDistance == escapePositiveX)
+        {
+            localEscapeDirection = Vector3.right;
+            insideDistance = (targetBounds.max.x - localImpactCenter.x) * scaleX;
+        }
+        else if (minEscapeDistance == escapeNegativeX)
+        {
+            localEscapeDirection = Vector3.left;
+            insideDistance = (localImpactCenter.x - targetBounds.min.x) * scaleX;
+        }
+        else if (minEscapeDistance == escapePositiveZ)
+        {
+            localEscapeDirection = Vector3.forward;
+            insideDistance = (targetBounds.max.z - localImpactCenter.z) * scaleZ;
+        }
+        else
+        {
+            localEscapeDirection = Vector3.back;
+            insideDistance = (localImpactCenter.z - targetBounds.min.z) * scaleZ;
+        }
+
+        // ----- 速度に応じた許容距離 -----
+        float assistMargin = GetNearMissAssistMargin(fallSpeed);
+        float allowedMargin = GetNearMissAllowedMargin(fallSpeed);
+
+        // ----- NearMiss成立範囲の確認 -----
+        if (impactInfo.ImpactType == PlayerImpactType.Top &&
+            insideDistance > allowedMargin)
+        {
+            return false;
+        }
+
+        // ----- 回避方向をワールド座標へ変換 -----
+        nearMissImpactInfo.EdgeDirection = targetTransform.TransformVector(localEscapeDirection).normalized;
+
+        return true;
+    }
+    // --------------------------------------------------
+    // ----- Get NearMiss Assist Margin -----
+    // --------------------------------------------------
+    private float GetNearMissAssistMargin(float fallSpeed)
+    {
+        float ratio = Mathf.InverseLerp(_minAssistFallSpeed, _maxAssistFallSpeed, fallSpeed);
+        return Mathf.Lerp(_minAssistMargin, _maxAssistMargin, ratio);
     }
 
     // --------------------------------------------------
@@ -638,6 +864,75 @@ public class Player_CollisionDetector : MonoBehaviour
     {
         return target.CompareTag("Obstacle") ||
                target.CompareTag("Terrain");
+    }
+
+    // --------------------------------------------------
+    // ----- Is Overlapping -----
+    // 指定したColliderとの重なりを確認する
+    // --------------------------------------------------
+    public bool IsOverlapping(Collider target)
+    {
+        if (target == null || !target.enabled || !target.gameObject.activeInHierarchy)
+        {
+            return false;
+        }
+
+        return Physics.ComputePenetration(_boxCollider, _boxCollider.transform.position, _boxCollider.transform.rotation, target, target.transform.position, target.transform.rotation, out _, out _);
+    }
+
+    // --------------------------------------------------
+    // ----- Get Player Local Bounds -----
+    // 指定された座標系におけるPlayerColliderの範囲を取得
+    // --------------------------------------------------
+    private Bounds GetPlayerLocalBounds(Vector3 worldCenter, Transform targetTransform)
+    {
+        // ----- Player Collider -----
+        Vector3 halfSize = _boxCollider.size * 0.5f;
+        Vector3 scale = _boxCollider.transform.lossyScale;
+        Quaternion rotation = _boxCollider.transform.rotation;
+
+        Vector3 min = Vector3.one * float.MaxValue;
+        Vector3 max = Vector3.one * float.MinValue;
+
+        // ----- 8頂点を取得 -----
+        for (int x = -1; x <= 1; x += 2)
+        {
+            for (int y = -1; y <= 1; y += 2)
+            {
+                for (int z = -1; z <= 1; z += 2)
+                {
+                    Vector3 localOffset = new Vector3(
+                        halfSize.x * x,
+                        halfSize.y * y,
+                        halfSize.z * z
+                    );
+                    Vector3 scaledOffset = Vector3.Scale(localOffset, scale);
+
+                    // ワールド座標へ変換
+                    Vector3 worldVertex = worldCenter + rotation * scaledOffset;
+
+                    // 対象のローカル座標へ変換
+                    Vector3 localVertex = targetTransform.InverseTransformPoint(worldVertex);
+
+                    min = Vector3.Min(min, localVertex);
+                    max = Vector3.Max(max, localVertex);
+                }
+            }
+        }
+
+        // ----- Boundsの生成 -----
+        Bounds bounds = new Bounds();
+        bounds.SetMinMax(min, max);
+
+        return bounds;
+    }
+
+    // --------------------------------------------------
+    // ----- Get NearMiss Allowed Margin -----
+    // --------------------------------------------------
+    public float GetNearMissAllowedMargin(float fallSpeed)
+    {
+        return _topEdgeGrazeMargin + GetNearMissAssistMargin(fallSpeed);
     }
 
 }
