@@ -10678,7 +10678,7 @@ GameObject:
   - component: {fileID: 624028126}
   - component: {fileID: 624028127}
   m_Layer: 0
-  m_Name: PostEffectMnaager
+  m_Name: PostEffectManager
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -36532,41 +36532,13 @@ PrefabInstance:
       propertyPath: m_Name
       value: PlayerCharacter_Root
       objectReference: {fileID: 0}
-    - target: {fileID: 4765561155538953414, guid: 85f64af5c6fb8184e9afb42688ccde81, type: 3}
-      propertyPath: _nearMissRotationDuration
-      value: 0.4
+    - target: {fileID: 6113658938225763286, guid: 85f64af5c6fb8184e9afb42688ccde81, type: 3}
+      propertyPath: _blurInnerRadius
+      value: 0.3
       objectReference: {fileID: 0}
-    - target: {fileID: 4765561155538953414, guid: 85f64af5c6fb8184e9afb42688ccde81, type: 3}
-      propertyPath: _nearMissRotationCurve.m_Curve.Array.data[0].inSlope
-      value: 2
-      objectReference: {fileID: 0}
-    - target: {fileID: 4765561155538953414, guid: 85f64af5c6fb8184e9afb42688ccde81, type: 3}
-      propertyPath: _nearMissRotationCurve.m_Curve.Array.data[1].inSlope
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4765561155538953414, guid: 85f64af5c6fb8184e9afb42688ccde81, type: 3}
-      propertyPath: _nearMissRotationCurve.m_Curve.Array.data[0].outSlope
-      value: 2
-      objectReference: {fileID: 0}
-    - target: {fileID: 4765561155538953414, guid: 85f64af5c6fb8184e9afb42688ccde81, type: 3}
-      propertyPath: _nearMissRotationCurve.m_Curve.Array.data[1].outSlope
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5739119695878372246, guid: 85f64af5c6fb8184e9afb42688ccde81, type: 3}
-      propertyPath: _maxAssistMargin
-      value: 0.75
-      objectReference: {fileID: 0}
-    - target: {fileID: 5739119695878372246, guid: 85f64af5c6fb8184e9afb42688ccde81, type: 3}
-      propertyPath: _minAssistMargin
+    - target: {fileID: 6113658938225763286, guid: 85f64af5c6fb8184e9afb42688ccde81, type: 3}
+      propertyPath: _blurOuterRadius
       value: 0.5
-      objectReference: {fileID: 0}
-    - target: {fileID: 5739119695878372246, guid: 85f64af5c6fb8184e9afb42688ccde81, type: 3}
-      propertyPath: _maxAssistFallSpeed
-      value: 110
-      objectReference: {fileID: 0}
-    - target: {fileID: 5739119695878372246, guid: 85f64af5c6fb8184e9afb42688ccde81, type: 3}
-      propertyPath: _minAssistFallSpeed
-      value: 60
       objectReference: {fileID: 0}
     - target: {fileID: 8925642637377856025, guid: 85f64af5c6fb8184e9afb42688ccde81, type: 3}
       propertyPath: m_LocalPosition.x

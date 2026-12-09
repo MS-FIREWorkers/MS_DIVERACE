@@ -1,4 +1,4 @@
-
+﻿
 // ==================================================
 // File: PostEffectRuntimeController.cs
 // Created: 2026/11/11
@@ -62,6 +62,8 @@ public sealed class PostEffectRuntimeController
     {
         public CustomPostEffect Effect;
         public Coroutine Coroutine;
+
+        public Action<float> ApplyIntensity;
     }
 
     // ----- Dependencies -----
@@ -314,6 +316,7 @@ public sealed class PostEffectRuntimeController
 
         record.Effect = null;
         record.Coroutine = null;
+        record.ApplyIntensity = null; // 花上追加
     }
 
     // ----- Validation -----
@@ -403,4 +406,79 @@ public sealed class PostEffectRuntimeController
         return _activeEffects.ContainsKey(key);
     }
 
+
+    // ----- Play Continuous Effect -----
+    public bool PlayContinuous<T>(string effectId, T sourceEffect, float initialIntensity, Action<T> setupParameters, Action<T, float> applyIntensity) where T : CustomPostEffect
+    {
+        if (!ValidateOperation(effectId))
+            return false;
+
+        if (sourceEffect == null || applyIntensity == null)
+            return false;
+
+        EffectKey key = new EffectKey(typeof(T), effectId);
+
+        // ----- Replace Existing ID -----
+
+        StopInternal(key);
+
+        // ----- Create Runtime Instance -----
+
+        T effect = UnityEngine.Object.Instantiate(sourceEffect);
+
+        effect.name = typeof(T).Name + "_" + effectId + "_Runtime";
+        effect.hideFlags = HideFlags.DontSave;
+
+        // ----- Setup -----
+
+        try
+        {
+            setupParameters?.Invoke(effect);
+            applyIntensity(effect, initialIntensity);
+            effect.SetEnabled(true);
+        }
+        catch (Exception exception)
+        {
+            Debug.LogException(exception);
+            UnityEngine.Object.Destroy(effect);
+            return false;
+        }
+
+        // ----- Register -----
+
+        if (!_settings.AddRuntimeEffect(effect))
+        {
+            UnityEngine.Object.Destroy(effect);
+            return false;
+        }
+
+        EffectRecord record = new EffectRecord
+        {
+            Effect = effect,
+            ApplyIntensity = value => applyIntensity(effect, value)
+        };
+
+        _activeEffects.Add(key, record);
+
+        return true;
+    }
+
+    // ----- Set Continuous Effect Intensity -----
+    public bool SetIntensity<T>(string effectId, float intensity) where T : CustomPostEffect
+    {
+        if (_isDisposed || string.IsNullOrWhiteSpace(effectId))
+            return false;
+
+        EffectKey key = new EffectKey(typeof(T), effectId);
+
+        if (!_activeEffects.TryGetValue(key, out EffectRecord record))
+            return false;
+
+        if (record.Effect == null || record.ApplyIntensity == null)
+            return false;
+
+        record.ApplyIntensity.Invoke(intensity);
+
+        return true;
+    }
 }
