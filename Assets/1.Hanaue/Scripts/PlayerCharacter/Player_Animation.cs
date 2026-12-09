@@ -19,6 +19,27 @@ public class Player_Animation : MonoBehaviour
     [Header("Body Rotation")]
     [SerializeField, Min(0.0f)] private float _bodyRotationSpeed = 180.0f;
 
+    [Header("Body Tilt")]
+    [SerializeField, Min(0.0f)]   private float _maxTiltAngle = 10.0f;          // 左右の最大傾斜角度
+    [SerializeField, Min(0.001f)] private float _tiltSmoothTime = 0.15f;        // 入力時の追従時間
+    [SerializeField, Min(0.001f)] private float _tiltReturnSmoothTime = 0.4f;   // 入力解除時の復帰時間の目安
+
+    [Header("NearMiss Rotation")]
+    [SerializeField, Min(0.01f)] private float _nearMissRotationDuration = 0.4f;
+    [SerializeField] private AnimationCurve _nearMissRotationCurve = AnimationCurve.EaseInOut(0.0f, 0.0f, 1.0f, 1.0f);
+
+    // --------------------------------------------------
+    // ----- BodyRotation Runtime -----
+    // --------------------------------------------------
+    private float _currentRotationX;
+    private float _currentRotationY;
+    private float _tiltVelocity;
+
+    private bool _isNearMissRotating;
+    private float _nearMissRotationElapsed;
+    private float _nearMissRotationAngle;
+    private float _nearMissRotationDirection;
+
     // --------------------------------------------------
     // ----- Animation Rigging -----
     // --------------------------------------------------
@@ -75,7 +96,6 @@ public class Player_Animation : MonoBehaviour
     private static readonly int PoseHash = Animator.StringToHash("Pose");
 
 
-
     // --------------------------------------------------
     // ----- Unity Event -----
     // --------------------------------------------------
@@ -89,11 +109,17 @@ public class Player_Animation : MonoBehaviour
             Debug.LogError("[Error] PlayerCharacterBody Not Found!");
         }
 
+        // 初期化
+        if (_body != null)
+        {
+            _currentRotationX = _body.transform.localEulerAngles.x;
+            _currentRotationY = 0.0f;
+        }
+
         if (_rightArmIK != null)
         {
             _rightArmIK.weight = 0.0f;
         }
-
         if (_leftArmIK != null)
         {
             _leftArmIK.weight = 0.0f;
@@ -102,6 +128,9 @@ public class Player_Animation : MonoBehaviour
     private void Update()
     {
         float dt = Time.deltaTime;
+
+        // ----- NearMiss Rotation -----
+        UpdateNearMissRotation(dt);
 
         // ----- Wall IK Target -----
         UpdateWallIKTarget();
@@ -122,11 +151,38 @@ public class Player_Animation : MonoBehaviour
         {
             _rightArmIK.weight = Mathf.MoveTowards(_rightArmIK.weight, _rightIKTargetWeight, _ikBlendSpeed * dt);
         }
-
         if (_leftArmIK != null)
         {
             _leftArmIK.weight = Mathf.MoveTowards(_leftArmIK.weight, _leftIKTargetWeight, _ikBlendSpeed * dt);
         }
+    }
+
+    // --------------------------------------------------
+    // ----- Update NearMiss Rotation -----
+    // --------------------------------------------------
+    private void UpdateNearMissRotation(float dt)
+    {
+        if (!_isNearMissRotating)
+        {
+            return;
+        }
+
+        // ----- 時間更新 -----
+        _nearMissRotationElapsed += dt;
+        float t = Mathf.Clamp01(_nearMissRotationElapsed / _nearMissRotationDuration);
+
+        // ----- 回転角度 -----
+        float angle = _nearMissRotationCurve.Evaluate(t) * 360.0f;
+        _nearMissRotationAngle = angle * _nearMissRotationDirection;
+
+        // ----- 終了判定 -----
+        if (t >= 1.0f)
+        {
+            _nearMissRotationAngle = 0.0f;
+            _isNearMissRotating = false;
+        }
+
+        ApplyBodyRotation();
     }
 
     // --------------------------------------------------
@@ -179,15 +235,53 @@ public class Player_Animation : MonoBehaviour
     {
         input = Mathf.Clamp01(input);
 
-        float rotationX = Mathf.Lerp(90.0f, 180.0f, input);
+        float targetRotationX = Mathf.Lerp(90.0f, 180.0f, input);
 
-        Quaternion targetRotation = Quaternion.Euler(rotationX, 0.0f, 0.0f);
+        _currentRotationX = Mathf.MoveTowardsAngle(_currentRotationX, targetRotationX, _bodyRotationSpeed * Time.deltaTime);
 
-        _body.transform.localRotation = Quaternion.RotateTowards(_body.transform.localRotation, targetRotation, _bodyRotationSpeed * Time.deltaTime);
+        ApplyBodyRotation();
+    }
+    public void TiltTo(float input)
+    {
+        input = Mathf.Clamp(input, -1.0f, 1.0f);
+
+        float targetRotationY = input * _maxTiltAngle;
+
+        float smoothTime = Mathf.Abs(input) > 0.01f ? _tiltSmoothTime : _tiltReturnSmoothTime;
+
+        _currentRotationY = Mathf.SmoothDamp(_currentRotationY, targetRotationY, ref _tiltVelocity, smoothTime);
+
+        ApplyBodyRotation();
     }
     public void SetPose(float pose)
     {
         _animator.SetFloat(PoseHash, Mathf.Clamp01(pose));
+    }
+    public void PlayNearMissRotation(Vector3 escapeDirection)
+    {
+        // ----- 回避方向をローカル座標へ変換 -----
+        Vector3 localDirection = transform.InverseTransformDirection(escapeDirection);
+
+        // TiltToと同じ方向に回転
+        _nearMissRotationDirection = localDirection.x >= 0.0f ? -1.0f : 1.0f;
+
+        // ----- 初期化 -----
+        _nearMissRotationElapsed = 0.0f;
+        _nearMissRotationAngle = 0.0f;
+        _isNearMissRotating = true;
+    }
+
+    // --------------------------------------------------
+    // ----- ApplyBodyRotation -----
+    // --------------------------------------------------
+    private void ApplyBodyRotation()
+    {
+        Quaternion rotationX = Quaternion.Euler(_currentRotationX, 0.0f, 0.0f);
+        Quaternion rotationY = Quaternion.Euler(0.0f, _currentRotationY, 0.0f);
+
+        Quaternion nearMissRotation = Quaternion.Euler(0.0f, _nearMissRotationAngle, 0.0f);
+
+        _body.transform.localRotation = rotationX * rotationY * nearMissRotation;
     }
 
     // --------------------------------------------------

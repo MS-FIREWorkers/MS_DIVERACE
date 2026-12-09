@@ -103,6 +103,7 @@ public class PlayerState_Damage : PlayerState_Base
                 _controller.Movement.ApplyMovement(slideDisplacement);
 
                 _controller.Animation.RotateTo(postureInput);
+                _controller.Animation.TiltTo(-moveInput.x);
                 _controller.Animation.SetPose(postureInput);
 
                 CheckDamageExit();
@@ -134,6 +135,7 @@ public class PlayerState_Damage : PlayerState_Base
 
         // ----- Animation -----
         _controller.Animation.RotateTo(postureInput);
+        _controller.Animation.TiltTo(-moveInput.x);
         _controller.Animation.SetPose(postureInput);
 
         // ----- Damage終了判定 -----

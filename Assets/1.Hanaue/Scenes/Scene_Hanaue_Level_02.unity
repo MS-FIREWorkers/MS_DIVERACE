@@ -10667,6 +10667,52 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 8.6472, y: 16.87864, z: 1}
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!1 &624028125
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 624028126}
+  - component: {fileID: 624028127}
+  m_Layer: 0
+  m_Name: PostEffectMnaager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &624028126
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 624028125}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: -0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &624028127
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 624028125}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aaee7194dc0edf743b161c9acaa08a03, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PostEffectManager
+  _sourceSettings: {fileID: 11400000, guid: 06e68621e2bd63c41937fe7ae9883b3a, type: 2}
+  _isPersistent: 0
 --- !u!1 &631143882
 GameObject:
   m_ObjectHideFlags: 0
@@ -20488,7 +20534,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!114 &1301359782
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -26517,7 +26563,9 @@ MonoBehaviour:
   _initialSePoolSize: 8
   _maxSePoolSize: 24
   _libraries:
-  - {fileID: 11400000, guid: 0a379443dec733043937772b28fcb11c, type: 2}
+  - {fileID: 11400000, guid: 3580f23e895aa1e4e959fd8ab1158113, type: 2}
+  - {fileID: 11400000, guid: 4781a77550dd39b40b01c7e4a53ddeb7, type: 2}
+  - {fileID: 11400000, guid: fa0bf6404f636d1498b15411d78f534e, type: 2}
 --- !u!4 &1682427295
 Transform:
   m_ObjectHideFlags: 0
@@ -31927,7 +31975,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &1999912219
 Transform:
   m_ObjectHideFlags: 0
@@ -36484,6 +36532,42 @@ PrefabInstance:
       propertyPath: m_Name
       value: PlayerCharacter_Root
       objectReference: {fileID: 0}
+    - target: {fileID: 4765561155538953414, guid: 85f64af5c6fb8184e9afb42688ccde81, type: 3}
+      propertyPath: _nearMissRotationDuration
+      value: 0.4
+      objectReference: {fileID: 0}
+    - target: {fileID: 4765561155538953414, guid: 85f64af5c6fb8184e9afb42688ccde81, type: 3}
+      propertyPath: _nearMissRotationCurve.m_Curve.Array.data[0].inSlope
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 4765561155538953414, guid: 85f64af5c6fb8184e9afb42688ccde81, type: 3}
+      propertyPath: _nearMissRotationCurve.m_Curve.Array.data[1].inSlope
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4765561155538953414, guid: 85f64af5c6fb8184e9afb42688ccde81, type: 3}
+      propertyPath: _nearMissRotationCurve.m_Curve.Array.data[0].outSlope
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 4765561155538953414, guid: 85f64af5c6fb8184e9afb42688ccde81, type: 3}
+      propertyPath: _nearMissRotationCurve.m_Curve.Array.data[1].outSlope
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5739119695878372246, guid: 85f64af5c6fb8184e9afb42688ccde81, type: 3}
+      propertyPath: _maxAssistMargin
+      value: 0.75
+      objectReference: {fileID: 0}
+    - target: {fileID: 5739119695878372246, guid: 85f64af5c6fb8184e9afb42688ccde81, type: 3}
+      propertyPath: _minAssistMargin
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 5739119695878372246, guid: 85f64af5c6fb8184e9afb42688ccde81, type: 3}
+      propertyPath: _maxAssistFallSpeed
+      value: 110
+      objectReference: {fileID: 0}
+    - target: {fileID: 5739119695878372246, guid: 85f64af5c6fb8184e9afb42688ccde81, type: 3}
+      propertyPath: _minAssistFallSpeed
+      value: 60
+      objectReference: {fileID: 0}
     - target: {fileID: 8925642637377856025, guid: 85f64af5c6fb8184e9afb42688ccde81, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -36539,6 +36623,7 @@ SceneRoots:
   - {fileID: 1473493593}
   - {fileID: 1682427295}
   - {fileID: 1415918355}
+  - {fileID: 624028126}
   - {fileID: 31938658}
   - {fileID: 1835563974}
   - {fileID: 1301359783}
