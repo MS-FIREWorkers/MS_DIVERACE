@@ -60,9 +60,6 @@ public class PlayerState_FreeFall : PlayerState_Base
                 }
             }
 
-            // イベント発火
-            _controller.NotifyObstacleCollision(impactInfo.ImpactType);
-
             // ----- BarrierSlop -----
             if (impactInfo.ImpactType == PlayerImpactType.BarrierSlope)
             {
@@ -89,7 +86,7 @@ public class PlayerState_FreeFall : PlayerState_Base
             {
                 PlayerState_WallSide wallSideState = _controller.StateMachine.StateWallSide;
 
-                if (wallSideState.CanEnter(impactInfo))
+                if (wallSideState.CanEnter(impactInfo) && wallSideState.CheckWallInput(impactInfo.Normal))
                 {
                     _controller.Movement.CancelBoost();
 
@@ -102,6 +99,9 @@ public class PlayerState_FreeFall : PlayerState_Base
             // ----- Damage -----
             _controller.Movement.CancelBoost();
 
+            // イベント発火
+            _controller.NotifyObstacleCollision(impactInfo.ImpactType);
+
             _controller.StateMachine.StateDamage.SetImpactInfo(impactInfo);
             _controller.StateMachine.ChangeState(_controller.StateMachine.StateDamage);
             
@@ -113,7 +113,7 @@ public class PlayerState_FreeFall : PlayerState_Base
         {
             PlayerState_WallSide wallSideState = _controller.StateMachine.StateWallSide;
 
-            if (wallSideState.CanEnter(wallImpactInfo))
+            if (wallSideState.CanEnter(wallImpactInfo) && wallSideState.CheckWallInput(wallImpactInfo.Normal))
             {
                 // 壁面情報を渡す
                 wallSideState.SetImpactInfo(wallImpactInfo);

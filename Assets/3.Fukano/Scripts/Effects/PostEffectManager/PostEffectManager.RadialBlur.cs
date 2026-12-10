@@ -1,4 +1,4 @@
-// ==================================================
+﻿// ==================================================
 // File: PostEffectManager.RadialBlur.cs
 // Created: 2026/11/11
 // Author: Fukano
@@ -98,7 +98,26 @@ public partial class PostEffectManager
         manager.StopRadialBlurByIdInternal(effectId);
     }
 
+    // ----- Play Continuous Radial Blur -----
+    public static bool PlayRadialBlurContinuous(string effectId, Vector2 center, float intensity = 0.0f, float innerRadius = 0.1f, float outerRadius = 1.0f, int sampleCount = 12, float falloff = 0.15f)
+    {
+        if (!TryGetManager(out PostEffectManager manager))
+            return false;
 
+        return manager.StartRadialBlurContinuousInternal(effectId, intensity, center, innerRadius, outerRadius, sampleCount, falloff);
+    }
+
+    // ----- Set Radial Blur Intensity -----
+    public static bool SetRadialBlurIntensity(string effectId, float intensity)
+    {
+        if (!TryGetManager(out PostEffectManager manager))
+            return false;
+
+        if (manager._runtimeController == null)
+            return false;
+
+        return manager._runtimeController.SetIntensity<RadialBlurEffect>(effectId, intensity);
+    }
 
     // ==================================================
     // Radial Blur Effect Control
@@ -203,5 +222,24 @@ public partial class PostEffectManager
         _runtimeController?.Stop<RadialBlurEffect>(effectId);
     }
 
+    // ----- Start Continuous Radial Blur -----
+    private bool StartRadialBlurContinuousInternal(string effectId, float intensity, Vector2 center, float innerRadius, float outerRadius, int sampleCount, float falloff)
+    {
+        RadialBlurEffect sourceEffect = GetEffectInternal<RadialBlurEffect>();
 
+        if (sourceEffect == null || _runtimeController == null)
+            return false;
+
+        return _runtimeController.PlayContinuous(
+            effectId, sourceEffect, Mathf.Clamp01(intensity),
+            effect =>
+            {
+                effect.SetRadialBlurParameters(center, innerRadius, outerRadius, sampleCount, falloff);
+            },
+            (effect, value) =>
+            {
+                effect.SetIntensity(value);
+            }
+        );
+    }
 }

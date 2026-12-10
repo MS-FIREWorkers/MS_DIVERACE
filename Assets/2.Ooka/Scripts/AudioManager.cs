@@ -12,7 +12,7 @@ using UnityEngine.Audio;
 // ・音の設定はAudioData（ScriptableObject）で管理する
 // ・AudioIdとAudioDataの対応はAudioLibrary（ScriptableObject）で一元管理する
 // ・BGMはAudioSourceを2つ使い、フェードアウト・フェードインで切り替える
-// ・SEはAudioSourceのプールから再生する
+// ・SEはAudioSourceのプールから再生する（ループするSEも再生でき、フェードイン・フェードアウトに対応する）
 // ・シーンをまたいで常駐する（DontDestroyOnLoad）。シーンには1つだけ配置すること
 //
 // 使い方：
@@ -20,11 +20,15 @@ using UnityEngine.Audio;
 //   AudioManager.Instance.StopBGM(fadeOutTime: 1f);
 //   AudioManager.Instance.PlaySE(seData);
 //   AudioManager.Instance.PlaySEAt(seData, position);
+//   AudioManager.Instance.StopSE(seData);                     // AudioDataに設定したフェードアウト時間で停止
+//   AudioManager.Instance.StopSE(seData, fadeOutTime: 0.5f);  // フェードアウト時間を指定して停止
+//   AudioManager.Instance.StopAllSE();                        // 再生中のすべてのSEを停止
 //
 // AudioIdで指定する場合：
 //   AudioManager.Instance.PlayBGM(AudioId.BgmTest, fadeOutTime: 1f, fadeInTime: 1f);
 //   AudioManager.Instance.PlaySE(AudioId.PlayerJump);
 //   AudioManager.Instance.PlaySEAt(AudioId.PlayerJump, position);
+//   AudioManager.Instance.StopSE(AudioId.PlayerJump);
 
 [DefaultExecutionOrder(-100)] // ManagedAudioSourceなど、他のスクリプトのAwakeより先に初期化する
 public class AudioManager : MonoBehaviour
@@ -65,7 +69,7 @@ public class AudioManager : MonoBehaviour
     [Tooltip("起動時に用意するAudioSourceの数")]
     [SerializeField, Min(1)] private int _initialSePoolSize = 8;
 
-    [Tooltip("同時に再生できるSEの上限。超えた場合は古いSEから上書きする")]
+    [Tooltip("同時に再生できるSEの上限。超えた場合は古いSEから上書きする（ループ中のSEは、できるだけ上書きしない）")]
     [SerializeField, Min(1)] private int _maxSePoolSize = 24;
 
     [Header("AudioLibrary")]
@@ -90,7 +94,16 @@ public class AudioManager : MonoBehaviour
     private readonly BgmChannel[] _bgmChannels = new BgmChannel[2];
     private int _activeBgmIndex;
 
-    private readonly List<AudioSource> _sePool = new List<AudioSource>();
+    // SE 1つ分の再生状態（プール内のAudioSourceごとに1つ使用する）
+    private class SeChannel
+    {
+        public AudioSource _source;
+        public AudioData _data;       // 再生中のAudioData（再生していなければnull）
+        public bool _isFadingOut;     // フェードアウトして停止している最中かどうか
+        public Coroutine _fade;
+    }
+
+    private readonly List<SeChannel> _sePool = new List<SeChannel>();
     private int _seOverwriteIndex;
 
     // AudioIdとAudioDataの対応表（起動時にAudioLibraryから作成する）
@@ -220,7 +233,7 @@ public class AudioManager : MonoBehaviour
     {
         for (int i = 0; i < _initialSePoolSize; i++)
         {
-            CreateSeSource();
+            CreateSeChannel();
         }
     }
 
@@ -445,12 +458,14 @@ public class AudioManager : MonoBehaviour
     // ==================================================
 
     // SEを2Dで再生する（UIの音など、位置に関係ない音）
+    // ループするSEの場合、すでに同じSEが再生中なら何もしない
     public void PlaySE(AudioData data)
     {
         PlaySEInternal(data, false, Vector3.zero);
     }
 
-    // SEを指定した位置から3Dで再生する（ワンショット用。ループするSEは対象外）
+    // SEを指定した位置から3Dで再生する
+    // ループするSEの場合は、呼び出すたびに別のSEとして再生する（StopSEで、同じSEをすべて停止する）
     public void PlaySEAt(AudioData data, Vector3 position)
     {
         PlaySEInternal(data, true, position);
@@ -474,6 +489,59 @@ public class AudioManager : MonoBehaviour
         }
     }
 
+    // 再生中のSEを停止する。同じSEが複数再生中の場合は、すべて停止する
+    //
+    // fadeOutTime：フェードアウト時間（秒）。省略した場合は、AudioDataに設定したフェードアウト時間を使用する
+    //              0以下の場合は、フェードアウトせずに即座に停止する
+    public void StopSE(AudioData data, float? fadeOutTime = null)
+    {
+        if (data == null)
+        {
+            Debug.LogWarning("AudioDataがnullです。");
+            return;
+        }
+
+        float duration = fadeOutTime ?? data.FadeOutTime;
+
+        foreach (SeChannel channel in _sePool)
+        {
+            // 同じAudioDataを再生中のものだけを対象にする
+            if (channel._data != data || !channel._source.isPlaying)
+            {
+                continue;
+            }
+
+            StopSeChannel(channel, duration);
+        }
+    }
+
+    // AudioIdで指定してSEを停止する（引数の意味はStopSE(AudioData)と同じ）
+    public void StopSE(AudioId id, float? fadeOutTime = null)
+    {
+        if (TryGetAudioData(id, out AudioData data))
+        {
+            StopSE(data, fadeOutTime);
+        }
+    }
+
+    // 再生中のすべてのSEを停止する（BGMは対象外）
+    //
+    // fadeOutTime：フェードアウト時間（秒）。省略した場合は、それぞれのAudioDataに設定したフェードアウト時間を使用する
+    //              0以下の場合は、フェードアウトせずに即座に停止する
+    public void StopAllSE(float? fadeOutTime = null)
+    {
+        foreach (SeChannel channel in _sePool)
+        {
+            // 再生中のものだけを対象にする
+            if (channel._data == null || !channel._source.isPlaying)
+            {
+                continue;
+            }
+
+            StopSeChannel(channel, fadeOutTime ?? channel._data.FadeOutTime);
+        }
+    }
+
     // SEを再生する共通処理
     private void PlaySEInternal(AudioData data, bool is3D, Vector3 position)
     {
@@ -487,19 +555,21 @@ public class AudioManager : MonoBehaviour
             Debug.LogWarning($"{data.name} のChannelがSEではありません。SEグループで再生します。", data);
         }
 
-        if (data.Loop)
+        // 2Dのループ音は、すでに再生中なら重ねて再生しない
+        if (data.Loop && !is3D && IsPlayingSE(data))
         {
-            Debug.LogWarning(
-                $"{data.name} はループ設定ですが、プール再生のSEはループしません。" +
-                "ループする音は、シーン上のAudioSourceにApplyToを使ってください。",
-                data);
+            return;
         }
 
-        AudioSource source = GetSeSource();
+        SeChannel channel = GetSeChannel();
+
+        // 前の再生やフェードの状態を残さないように、初期状態に戻してから使用する
+        ResetSeChannel(channel);
+
+        AudioSource source = channel._source;
 
         data.ApplyTo(source);
         source.outputAudioMixerGroup = _seGroup;
-        source.loop = false;
 
         if (is3D)
         {
@@ -512,11 +582,113 @@ public class AudioManager : MonoBehaviour
             source.spatialBlend = 0f;
         }
 
+        channel._data = data;
+
+        // フェードインが設定されている場合は、音量0から基準音量まで、時間をかけて上げる
+        if (data.FadeInTime > 0f)
+        {
+            source.volume = 0f;
+            channel._fade = StartCoroutine(SeFadeInRoutine(channel, data.Volume, data.FadeInTime));
+        }
+
         source.Play();
     }
 
+    // 指定したSEが再生中（フェードアウト中を除く）かどうかを返す
+    private bool IsPlayingSE(AudioData data)
+    {
+        foreach (SeChannel channel in _sePool)
+        {
+            if (channel._data == data && channel._source.isPlaying && !channel._isFadingOut)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    // SEチャンネルを、指定した時間のフェードアウトで停止する
+    // durationが0以下の場合は、フェードアウトせずに即座に停止する
+    private void StopSeChannel(SeChannel channel, float duration)
+    {
+        // フェードアウトなしの場合は、即座に停止する
+        if (duration <= 0f)
+        {
+            ResetSeChannel(channel);
+            return;
+        }
+
+        // すでにフェードアウト中のものは、そのまま続ける
+        if (channel._isFadingOut)
+        {
+            return;
+        }
+
+        // フェードイン中の場合は、フェードインを中断して、現在の音量からフェードアウトする
+        if (channel._fade != null)
+        {
+            StopCoroutine(channel._fade);
+        }
+
+        channel._isFadingOut = true;
+        channel._fade = StartCoroutine(SeFadeOutRoutine(channel, duration));
+    }
+
+    // SEをフェードインさせる（音量を0から目標の音量まで上げる）
+    private IEnumerator SeFadeInRoutine(SeChannel channel, float targetVolume, float duration)
+    {
+        channel._source.volume = 0f;
+        float elapsed = 0f;
+
+        // Time.timeScaleの影響を受けないようにunscaledを使用する
+        while (elapsed < duration)
+        {
+            yield return null;
+
+            elapsed += Time.unscaledDeltaTime;
+            channel._source.volume = Mathf.Lerp(0f, targetVolume, elapsed / duration);
+        }
+
+        channel._source.volume = targetVolume;
+        channel._fade = null;
+    }
+
+    // SEをフェードアウトして停止する
+    private IEnumerator SeFadeOutRoutine(SeChannel channel, float duration)
+    {
+        float startVolume = channel._source.volume;
+        float elapsed = 0f;
+
+        // Time.timeScaleの影響を受けないようにunscaledを使用する
+        while (elapsed < duration)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            channel._source.volume = Mathf.Lerp(startVolume, 0f, elapsed / duration);
+
+            yield return null;
+        }
+
+        channel._fade = null;
+        ResetSeChannel(channel);
+    }
+
+    // SEチャンネルの再生とフェードを停止して、初期状態に戻す
+    private void ResetSeChannel(SeChannel channel)
+    {
+        if (channel._fade != null)
+        {
+            StopCoroutine(channel._fade);
+            channel._fade = null;
+        }
+
+        channel._source.Stop();
+        channel._data = null;
+        channel._isFadingOut = false;
+    }
+
     // SE用のAudioSourceを生成してプールに追加する
-    private AudioSource CreateSeSource()
+    private SeChannel CreateSeChannel()
     {
         GameObject child = new GameObject($"SE_Source_{_sePool.Count}");
         child.transform.SetParent(transform);
@@ -525,31 +697,47 @@ public class AudioManager : MonoBehaviour
         source.playOnAwake = false;
         source.outputAudioMixerGroup = _seGroup;
 
-        _sePool.Add(source);
-        return source;
+        SeChannel channel = new SeChannel { _source = source };
+        _sePool.Add(channel);
+
+        return channel;
     }
 
-    // 再生していないAudioSourceを返す
+    // 再生していないSEチャンネルを返す
     // 空きがなければプールを増やし、上限に達していれば古いSEを上書きする
-    private AudioSource GetSeSource()
+    // ループ中のSEは、他に上書きできるSEがある限り上書きしない
+    private SeChannel GetSeChannel()
     {
-        foreach (AudioSource source in _sePool)
+        foreach (SeChannel channel in _sePool)
         {
-            if (!source.isPlaying)
+            if (!channel._source.isPlaying)
             {
-                return source;
+                return channel;
             }
         }
 
         if (_sePool.Count < _maxSePoolSize)
         {
-            return CreateSeSource();
+            return CreateSeChannel();
         }
 
-        AudioSource overwritten = _sePool[_seOverwriteIndex];
+        // ループ中でない（またはフェードアウト中の）SEを、古い順に探して上書きする
+        for (int i = 0; i < _sePool.Count; i++)
+        {
+            int index = (_seOverwriteIndex + i) % _sePool.Count;
+            SeChannel candidate = _sePool[index];
+
+            if (!candidate._source.loop || candidate._isFadingOut)
+            {
+                _seOverwriteIndex = (index + 1) % _sePool.Count;
+                return candidate;
+            }
+        }
+
+        // すべてループ中の場合は、古い順に上書きする
+        SeChannel overwritten = _sePool[_seOverwriteIndex];
         _seOverwriteIndex = (_seOverwriteIndex + 1) % _sePool.Count;
 
-        overwritten.Stop();
         return overwritten;
     }
 

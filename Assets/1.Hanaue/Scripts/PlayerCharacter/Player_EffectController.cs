@@ -52,6 +52,31 @@ public class Player_EffectController : MonoBehaviour
     [SerializeField] private CameraShake_Data _nearMissSuccessShakeData;
 
     // --------------------------------------------------
+    // ----- RadialBlur -----
+    // --------------------------------------------------
+    [Header("RadialBlur_FreeFall")]
+    [SerializeField] private float _blurMinSpeed = 30.0f;
+    [SerializeField] private float _blurMaxSpeed = 100.0f;
+    [SerializeField, Range(0.0f, 1.0f)] private float _blurMaxIntensity = 0.15f;
+
+    [SerializeField] private Vector2 _blurCenter = new Vector2(0.5f, 0.5f);
+    [SerializeField] private float _blurInnerRadius = 0.1f;
+    [SerializeField] private float _blurOuterRadius = 1.0f;
+    [SerializeField] private int _blurSampleCount = 12;
+    [SerializeField] private float _blurFalloff = 0.15f;
+
+    private const string FallBlurId = "FallBlur";
+    private bool _isFallBlurPlaying;
+
+    // --------------------------------------------------
+    // ----- AirEffects -----
+    // --------------------------------------------------
+    [Header("Speed Lines")]
+    [SerializeField] private Effect_SpeedLines _speedLines;
+    [Header("Air Cone")]
+    [SerializeField] private Effect_AirCone _airCone;
+
+    // --------------------------------------------------
     // ----- UnityEvents -----
     // --------------------------------------------------
     private void Awake()
@@ -59,6 +84,11 @@ public class Player_EffectController : MonoBehaviour
         _characterController = GetComponent<Player_CharacterController>();
         _cameraController = FindFirstObjectByType<Camera_Controller>();
         _hapticManager = FindFirstObjectByType<HapticsManager>();
+        _speedLines = GetComponentInChildren<Effect_SpeedLines>(); 
+        if (_airCone == null)
+        {
+            _airCone = GetComponentInChildren<Effect_AirCone>(true);
+        }
     }
     private void Start()
     {
@@ -69,8 +99,8 @@ public class Player_EffectController : MonoBehaviour
                                   60000,                      // 2. Hold：最大強度を維持するフレーム数
                                   30,                         // 3. Fade Out：強度を下げるフレーム数
                                   Color.darkGray,             // 4. Fog Color：霧の色
-                                  5.0f,                       // 5. Start Distance：霧の開始距離
-                                  200.0f,                     // 6. End Distance：霧の終了距離（Linear）
+                                  50.0f,                       // 5. Start Distance：霧の開始距離
+                                  1000.0f,                     // 6. End Distance：霧の終了距離（Linear）
                                   0.03f,                      // 7. Density：指数系モードで使う密度
                                   0.8f,                       // 8. Intensity：最大強度（0～1）
                                   FogEffect.FogMode.Linear    // 9. Fog Mode：Linear / Exp / Exp2
@@ -82,9 +112,11 @@ public class Player_EffectController : MonoBehaviour
         _characterController.OnObstacleCollision += HandleObstacleCollision;
         _characterController.OnWallSlideStarted += HandleWallSlideStarted;
         _characterController.OnWallSlideEnded += HandleWallSlideEnded;
+        _characterController.OnWallSlideBonus += HandleWallSlideBonus;
         _characterController.OnNearMissStarted += HandleNearMissStarted;
         _characterController.OnNearMissSucceeded += HandleNearMissSucceeded;
         _characterController.OnNearMissFailed += HandleNearMissFailed;
+
     }
     private void OnDisable()
     {
@@ -92,11 +124,19 @@ public class Player_EffectController : MonoBehaviour
         _characterController.OnObstacleCollision -= HandleObstacleCollision;
         _characterController.OnWallSlideStarted -= HandleWallSlideStarted;
         _characterController.OnWallSlideEnded -= HandleWallSlideEnded;
+        _characterController.OnWallSlideBonus -= HandleWallSlideBonus;
         _characterController.OnNearMissStarted -= HandleNearMissStarted;
         _characterController.OnNearMissSucceeded -= HandleNearMissSucceeded;
         _characterController.OnNearMissFailed -= HandleNearMissFailed;
 
         _isWallSliding = false;
+
+        // ----- RadialBlur -----
+        if (_isFallBlurPlaying)
+        {
+            PostEffectManager.StopRadialBlur(FallBlurId);
+            _isFallBlurPlaying = false;
+        }
     }
     private void Update()
     {
@@ -144,12 +184,42 @@ public class Player_EffectController : MonoBehaviour
         // 微弱なコントローラー振動
         _hapticManager?.SetFalling(ratio);
 
+        // ----- RadialBlur -----
+        if (_isFallBlurPlaying)
+        {
+            float blurRatio = Mathf.InverseLerp(_blurMinSpeed, _blurMaxSpeed, fallSpeed);
+            float blurIntensity = Mathf.Lerp(0.0f, _blurMaxIntensity, blurRatio);
+
+            PostEffectManager.SetRadialBlurIntensity(FallBlurId, blurIntensity);
+        }
+
+        // ----- SpeedLines -----
+        UpdateSpeedLines(fallSpeed);
+        UpdateAirCone(fallSpeed);
     }
     private void UpdateWallSlideEffect()
     {
         // 壁滑り中のカメラシェイク
         // 壁滑り中のループSE
         // 壁滑り中のコントローラー振動
+    }
+    private void UpdateSpeedLines(float fallSpeed)
+    {
+        if (_speedLines == null)
+        {
+            return;
+        }
+
+        _speedLines.UpdateEffect(fallSpeed);
+    }
+    private void UpdateAirCone(float fallSpeed)
+    {
+        if (_airCone == null)
+        {
+            return;
+        }
+
+        _airCone.UpdateEffect(fallSpeed, Time.deltaTime);
     }
 
     // --------------------------------------------------
@@ -203,20 +273,28 @@ public class Player_EffectController : MonoBehaviour
         _wallSideShakeHandle = _cameraController.PlayShake(_wallSideShakeData, CameraShakePlayMode.Additive);
         //_wallSideShakeHandle?.SetIntensity(_minFallIntensity);
 
-        AudioManager.Instance.PlaySE(AudioId.Cheers);
         Debug.Log("[Effect] WallSlideStarted");
     }
     private void HandleWallSlideEnded()
     {
         _isWallSliding = false;
 
+
+        Debug.Log("[Effect] WallSlideEnded");
+    }
+    private void HandleWallSlideBonus(float bonusSpeed)
+    {
         // ----- CameraShake -----
         _cameraController.StopShake(_wallSideShakeHandle);
         _wallSideShakeHandle = null;
 
         _cameraController.PlayShake(_wallSideExitShakeData); // 加速演出
 
-        Debug.Log("[Effect] WallSlideEnded");
+        // SE
+        AudioManager.Instance.PlaySE(AudioId.Cheers);
+
+        // SE
+        // コントローラー振動
     }
     // --------------------------------------------------
     // ----- NearMiss Handles -----
@@ -256,12 +334,19 @@ public class Player_EffectController : MonoBehaviour
     {
         _isFreeFalling = true;
 
-        if (_fallShakeHandle != null)
+        // ----- CameraShake -----
+        if (_fallShakeHandle == null)
         {
-            return;
+            _fallShakeHandle = _cameraController.PlayShake(_fallShakeData);
+            _fallShakeHandle?.SetIntensity(_minFallIntensity);
         }
-        _fallShakeHandle = _cameraController.PlayShake(_fallShakeData);
-        _fallShakeHandle?.SetIntensity(_minFallIntensity);
+
+        // ----- RadialBlur -----
+
+        if (!_isFallBlurPlaying)
+        {
+            _isFallBlurPlaying = PostEffectManager.PlayRadialBlurContinuous(FallBlurId, _blurCenter, 0.0f, _blurInnerRadius, _blurOuterRadius, _blurSampleCount, _blurFalloff);
+        }
 
         //AudioManager.Instance.PlaySE(AudioId.FallingWind);
     }
@@ -273,6 +358,15 @@ public class Player_EffectController : MonoBehaviour
 
         // SEを止めたい
         //AudioManager.Instance.PlaySE(AudioId.FallingWind);
+
+        // ----- RadialBlur -----
+        if (_isFallBlurPlaying)
+        {
+            PostEffectManager.StopRadialBlur(FallBlurId);
+            _isFallBlurPlaying = false;
+        }
+        UpdateSpeedLines(0.0f);
+        UpdateAirCone(0.0f);
     }
 
 }
