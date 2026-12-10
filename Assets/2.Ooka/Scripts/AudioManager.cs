@@ -12,7 +12,7 @@ using UnityEngine.Audio;
 // ・音の設定はAudioData（ScriptableObject）で管理する
 // ・AudioIdとAudioDataの対応はAudioLibrary（ScriptableObject）で一元管理する
 // ・BGMはAudioSourceを2つ使い、フェードアウト・フェードインで切り替える
-// ・SEはAudioSourceのプールから再生する（ループするSEも再生でき、フェードアウトで停止できる）
+// ・SEはAudioSourceのプールから再生する（ループするSEも再生でき、フェードイン・フェードアウトに対応する）
 // ・シーンをまたいで常駐する（DontDestroyOnLoad）。シーンには1つだけ配置すること
 //
 // 使い方：
@@ -583,6 +583,14 @@ public class AudioManager : MonoBehaviour
         }
 
         channel._data = data;
+
+        // フェードインが設定されている場合は、音量0から基準音量まで、時間をかけて上げる
+        if (data.FadeInTime > 0f)
+        {
+            source.volume = 0f;
+            channel._fade = StartCoroutine(SeFadeInRoutine(channel, data.Volume, data.FadeInTime));
+        }
+
         source.Play();
     }
 
@@ -617,8 +625,33 @@ public class AudioManager : MonoBehaviour
             return;
         }
 
+        // フェードイン中の場合は、フェードインを中断して、現在の音量からフェードアウトする
+        if (channel._fade != null)
+        {
+            StopCoroutine(channel._fade);
+        }
+
         channel._isFadingOut = true;
         channel._fade = StartCoroutine(SeFadeOutRoutine(channel, duration));
+    }
+
+    // SEをフェードインさせる（音量を0から目標の音量まで上げる）
+    private IEnumerator SeFadeInRoutine(SeChannel channel, float targetVolume, float duration)
+    {
+        channel._source.volume = 0f;
+        float elapsed = 0f;
+
+        // Time.timeScaleの影響を受けないようにunscaledを使用する
+        while (elapsed < duration)
+        {
+            yield return null;
+
+            elapsed += Time.unscaledDeltaTime;
+            channel._source.volume = Mathf.Lerp(0f, targetVolume, elapsed / duration);
+        }
+
+        channel._source.volume = targetVolume;
+        channel._fade = null;
     }
 
     // SEをフェードアウトして停止する
