@@ -5,6 +5,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.InputSystem;
+using UnityEngine.UI;
 
 [DefaultExecutionOrder(1000)]
 [DisallowMultipleComponent]
@@ -18,9 +19,13 @@ public class TutorialStepManager : MonoBehaviour
 
     private enum TutorialPhase
     {
-        WaitingForPlayer,
+        Waiting,
         Introduction,
+        StageBriefing,
         PlayingStage,
+        TransitionDrop,
+        TransitionRise,
+        FinalBriefing,
         Finished
     }
 
@@ -34,25 +39,31 @@ public class TutorialStepManager : MonoBehaviour
     [Serializable]
     public class TutorialStage
     {
-        public string title = "";
+        public string title;
 
         [TextArea(3, 12)]
-        public string description = "";
+        public string description;
 
-        public CompletionCondition completionCondition =
-            CompletionCondition.Manual;
+        public CompletionCondition completionCondition;
     }
 
     // ==========================================
     // References
     // ==========================================
 
-    [Header("Player References")]
+    [Header("Player")]
     [SerializeField]
     private Player_CharacterController player;
 
     [SerializeField]
     private PlayerInput playerInput;
+
+    [SerializeField]
+    private BoxCollider playerBodyCollider;
+
+    [Header("Arena")]
+    [SerializeField]
+    private BoxCollider floorCollider;
 
     [Header("Tutorial UI")]
     [SerializeField]
@@ -69,6 +80,9 @@ public class TutorialStepManager : MonoBehaviour
 
     [SerializeField]
     private TMP_Text hintText;
+
+    [SerializeField]
+    private TMP_FontAsset japaneseFont;
 
     // ==========================================
     // Introduction
@@ -115,7 +129,9 @@ public class TutorialStepManager : MonoBehaviour
         new TutorialStage
         {
             title = "次の練習",
-            description = "",
+            description =
+                "次の練習を開始します。\n" +
+                "Enterキーを押してください。",
             completionCondition =
                 CompletionCondition.Manual
         }
@@ -139,50 +155,75 @@ public class TutorialStepManager : MonoBehaviour
     [SerializeField, Min(0.05f)]
     private float requiredHoldSeconds = 0.2f;
 
+    // ==========================================
+    // Transition Settings
+    // ==========================================
+
+    [Header("Stage Transition")]
+    [SerializeField, Min(1f)]
+    private float transitionDropSpeed = 240f;
+
+    [SerializeField, Min(0.1f)]
+    private float transitionRiseDuration = 1.5f;
+
+    [SerializeField, Min(0.01f)]
+    private float groundClearance = 0.08f;
+
+    [SerializeField]
+    private bool returnToOriginalXZ = true;
+
     [Header("Events")]
     [SerializeField]
     private UnityEvent onTutorialFinished =
         new UnityEvent();
 
     // ==========================================
-    // Runtime
+    // Runtime References
     // ==========================================
 
     private Player_Movement movement;
     private InputActionMap playerActionMap;
+    private InputAction moveAction;
 
-    private readonly List<InputAction> originallyEnabledActions =
-        new List<InputAction>();
+    private readonly Dictionary<InputAction, bool>
+        originalActionStates =
+            new Dictionary<InputAction, bool>();
 
-    private TutorialPhase currentPhase =
-        TutorialPhase.WaitingForPlayer;
+    private GameObject generatedCanvas;
+
+    // ==========================================
+    // Runtime State
+    // ==========================================
+
+    private TutorialPhase phase = TutorialPhase.Waiting;
 
     private bool initialized;
-    private bool actionSnapshotTaken;
+    private bool positionLocked;
     private bool pausedByTutorial;
-    private bool uiWarningShown;
+    private bool hasOriginalPosition;
+
+    private Vector3 originalPosition;
+    private Vector3 lockedPosition;
+
+    private int pageIndex;
+    private int stageIndex = -1;
 
     private float nextSearchTime;
-    private int introductionPageIndex;
-    private int currentStageIndex = -1;
 
     // ==========================================
-    // Position Lock
+    // Transition State
     // ==========================================
 
-    private Vector3 heldPosition;
-    private bool hasHeldPosition;
-    private bool holdPositionActive;
+    private Vector3 riseStart;
+    private Vector3 riseTarget;
+    private float riseElapsed;
 
     // ==========================================
     // Direction Progress
     // ==========================================
 
-    private readonly bool[] completedDirections =
-        new bool[4];
-
-    private readonly float[] heldDirectionTimes =
-        new float[4];
+    private readonly bool[] directionsDone = new bool[4];
+    private readonly float[] directionTimers = new float[4];
 
     // ==========================================
     // Unity Events
@@ -190,8 +231,12 @@ public class TutorialStepManager : MonoBehaviour
 
     private void Awake()
     {
-        // Stop the player as early as possible.
-        FindPlayerAndFreeze();
+        FindReferences();
+
+        if (player != null)
+        {
+            FreezePlayer();
+        }
     }
 
     private void Start()
@@ -205,16 +250,14 @@ public class TutorialStepManager : MonoBehaviour
         {
             if (Time.unscaledTime >= nextSearchTime)
             {
-                nextSearchTime =
-                    Time.unscaledTime + 0.5f;
-
+                nextSearchTime = Time.unscaledTime + 0.5f;
                 TryInitialize();
             }
 
             return;
         }
 
-        if (currentPhase == TutorialPhase.Introduction)
+        if (phase == TutorialPhase.Introduction)
         {
             if (WasPressed(continueKey))
             {
@@ -224,7 +267,27 @@ public class TutorialStepManager : MonoBehaviour
             return;
         }
 
-        if (currentPhase != TutorialPhase.PlayingStage)
+        if (phase == TutorialPhase.StageBriefing)
+        {
+            if (WasPressed(continueKey))
+            {
+                BeginStage(stageIndex);
+            }
+
+            return;
+        }
+
+        if (phase == TutorialPhase.FinalBriefing)
+        {
+            if (WasPressed(continueKey))
+            {
+                FinishTutorial();
+            }
+
+            return;
+        }
+
+        if (phase != TutorialPhase.PlayingStage)
         {
             return;
         }
@@ -240,80 +303,93 @@ public class TutorialStepManager : MonoBehaviour
         if (stage == null)
             return;
 
-        switch (stage.completionCondition)
+        if (stage.completionCondition ==
+            CompletionCondition.MoveFourDirections &&
+            player.CurrentControllerMode == ControllerMode.Manual)
         {
-            case CompletionCondition.MoveFourDirections:
-
-                if (player.CurrentControllerMode ==
-                    ControllerMode.Manual)
-                {
-                    UpdateFourDirections();
-                }
-
-                break;
-
-            case CompletionCondition.Manual:
-
-                // Wait for an external completion event.
-                break;
+            UpdateMovementProgress();
         }
     }
 
     private void LateUpdate()
     {
-        // Keep the player frozen even if UI initialization
-        // has not finished yet.
-        if (!holdPositionActive)
+        if (!initialized || player == null)
             return;
 
-        if (player == null)
+        switch (phase)
         {
-            FindPlayerAndFreeze();
+            case TutorialPhase.Introduction:
+            case TutorialPhase.StageBriefing:
+            case TutorialPhase.FinalBriefing:
 
-            if (player == null)
-                return;
-        }
+                MaintainFrozenPlayer();
+                break;
 
-        // Prevent the player state machine from moving.
-        if (player.CurrentControllerMode !=
-            ControllerMode.Cutscene)
-        {
-            player.PausePlay();
-        }
+            case TutorialPhase.TransitionDrop:
 
-        if (movement != null)
-        {
-            movement.CancelBoost();
-            movement.SetVelocity(Vector3.zero);
-        }
+                UpdateTransitionDrop();
+                break;
 
-        // Prevent movement by other scripts.
-        if (hasHeldPosition)
-        {
-            player.transform.position = heldPosition;
-            Physics.SyncTransforms();
+            case TutorialPhase.TransitionRise:
+
+                UpdateTransitionRise();
+                break;
         }
     }
 
     private void OnDisable()
     {
+        positionLocked = false;
+
         RestorePlayerActions();
 
-        holdPositionActive = false;
-
-        if (player != null && pausedByTutorial)
+        if (pausedByTutorial && player != null)
         {
+            if (movement != null)
+            {
+                movement.SetVelocity(Vector3.zero);
+            }
+
             player.StartPlay();
         }
 
         pausedByTutorial = false;
     }
 
+    private void OnDestroy()
+    {
+        if (generatedCanvas != null)
+        {
+            Destroy(generatedCanvas);
+        }
+    }
+
     // ==========================================
     // Initialization
     // ==========================================
 
-    private void FindPlayerAndFreeze()
+    private void TryInitialize()
+    {
+        if (initialized)
+            return;
+
+        FindReferences();
+
+        if (player == null || movement == null)
+            return;
+
+        RepairLegacyStages();
+        EnsureUI();
+        FindInputActions();
+
+        initialized = true;
+
+        BeginIntroduction();
+
+        Debug.Log("[Tutorial] Initialized.", this);
+    }
+
+    private void FindReferences()
     {
         if (player == null)
         {
@@ -322,110 +398,115 @@ public class TutorialStepManager : MonoBehaviour
                 <Player_CharacterController>();
         }
 
-        if (player == null)
-            return;
-
-        if (movement == null)
+        if (player != null)
         {
             movement = player.Movement;
-        }
 
-        if (playerInput == null)
-        {
-            playerInput =
-                player.GetComponent<PlayerInput>();
+            if (!hasOriginalPosition)
+            {
+                originalPosition = player.transform.position;
+                hasOriginalPosition = true;
+            }
 
             if (playerInput == null)
             {
-                playerInput =
-                    player.GetComponentInChildren
-                    <PlayerInput>(true);
+                playerInput = player.GetComponent<PlayerInput>();
+
+                if (playerInput == null)
+                {
+                    playerInput =
+                        player.GetComponentInChildren
+                        <PlayerInput>(true);
+                }
+            }
+
+            if (playerBodyCollider == null)
+            {
+                foreach (BoxCollider col in
+                         player.GetComponentsInChildren
+                         <BoxCollider>(true))
+                {
+                    if (col.name == "Collider_Body")
+                    {
+                        playerBodyCollider = col;
+                        break;
+                    }
+                }
             }
         }
 
-        if (!hasHeldPosition)
+        if (floorCollider == null)
         {
-            heldPosition = player.transform.position;
+            TutorialBounceFloor floorScript =
+                FindFirstObjectByType<TutorialBounceFloor>();
 
-            hasHeldPosition = true;
-            holdPositionActive = true;
-
-            PausePlayer();
-
-            if (movement != null)
+            if (floorScript != null)
             {
-                movement.CancelBoost();
-                movement.SetVelocity(Vector3.zero);
+                floorCollider =
+                    floorScript.GetComponent<BoxCollider>();
+            }
+        }
+
+        if (floorCollider == null)
+        {
+            GameObject floorObject = GameObject.Find("Floor");
+
+            if (floorObject == null)
+            {
+                floorObject = GameObject.Find("BounceFloor");
             }
 
-            Debug.Log(
-                "[Tutorial] Initial position captured: " +
-                heldPosition,
-                this
-            );
+            if (floorObject != null)
+            {
+                floorCollider =
+                    floorObject.GetComponent<BoxCollider>();
+            }
         }
     }
 
-    private void TryInitialize()
+    private void RepairLegacyStages()
     {
-        if (initialized)
-            return;
+        bool reset =
+            stages == null ||
+            stages.Length == 0 ||
+            stages[0] == null;
 
-        FindPlayerAndFreeze();
-
-        if (player == null || movement == null)
-            return;
-
-        if (playerInput == null ||
-            playerInput.actions == null)
+        if (!reset)
         {
-            return;
+            reset =
+                string.IsNullOrWhiteSpace(stages[0].title) &&
+                stages[0].completionCondition ==
+                CompletionCondition.Manual;
         }
 
-        if (tutorialPanel == null ||
-            titleText == null ||
-            descriptionText == null)
+        if (!reset)
+            return;
+
+        stages = new TutorialStage[]
         {
-            if (!uiWarningShown)
+            new TutorialStage
             {
-                Debug.LogWarning(
-                    "[Tutorial] UI references are missing. " +
-                    "The player remains frozen.",
-                    this
-                );
-
-                uiWarningShown = true;
-            }
-
-            return;
-        }
-
-        playerActionMap =
-            playerInput.actions.FindActionMap(
-                "PalyerCharacterControll",
-                false
-            );
-
-        if (playerActionMap == null)
-        {
-            if (!uiWarningShown)
+                title = "基本移動",
+                description =
+                    "W・A・S・Dキーで前後左右に移動してください。",
+                completionCondition =
+                    CompletionCondition.MoveFourDirections
+            },
+            new TutorialStage
             {
-                Debug.LogWarning(
-                    "[Tutorial] Player ActionMap not found.",
-                    this
-                );
-
-                uiWarningShown = true;
+                title = "次の練習",
+                description =
+                    "次の練習を開始します。\n" +
+                    "Enterキーを押してください。",
+                completionCondition =
+                    CompletionCondition.Manual
             }
+        };
 
-            return;
-        }
-
-        SnapshotPlayerActions();
-
-        initialized = true;
-
-        BeginIntroduction();
+        Debug.LogWarning(
+            "[Tutorial] Legacy stage data repaired.",
+            this
+        );
     }
 
     // ==========================================
@@ -441,15 +522,13 @@ public class TutorialStepManager : MonoBehaviour
         pausedByTutorial = true;
     }
 
-    private void FreezePlayerAtCurrentPosition()
+    private void FreezePlayer()
     {
         if (player == null)
             return;
 
-        heldPosition = player.transform.position;
-
-        hasHeldPosition = true;
-        holdPositionActive = true;
+        lockedPosition = player.transform.position;
+        positionLocked = true;
 
         PausePlayer();
 
@@ -460,13 +539,24 @@ public class TutorialStepManager : MonoBehaviour
         }
     }
 
-    private void ResumePlayer()
+    private void MaintainFrozenPlayer()
     {
-        if (player == null)
+        if (!positionLocked)
             return;
 
-        // Release the position lock.
-        holdPositionActive = false;
+        PausePlayer();
+
+        movement.CancelBoost();
+        movement.SetVelocity(Vector3.zero);
+
+        player.transform.position = lockedPosition;
+
+        Physics.SyncTransforms();
+    }
+
+    private void ResumePlayer()
+    {
+        positionLocked = false;
 
         if (player.StateMachine != null &&
             player.StateMachine.StateFreeFall != null)
@@ -483,73 +573,73 @@ public class TutorialStepManager : MonoBehaviour
     }
 
     // ==========================================
-    // Action Control
+    // Input Actions
     // ==========================================
 
-    private void SnapshotPlayerActions()
+    private bool FindInputActions()
     {
-        if (actionSnapshotTaken ||
-            playerActionMap == null)
+        if (playerInput == null || playerInput.actions == null)
         {
-            return;
+            Debug.LogError(
+                "[Tutorial] PlayerInput not found.",
+                this
+            );
+
+            return false;
         }
 
-        originallyEnabledActions.Clear();
+        moveAction =
+            playerInput.actions.FindAction("Move", false);
 
-        foreach (InputAction action in
-                 playerActionMap.actions)
+        if (moveAction == null)
         {
-            if (action.enabled)
+            Debug.LogError(
+                "[Tutorial] Move action not found.",
+                this
+            );
+
+            return false;
+        }
+
+        playerActionMap = moveAction.actionMap;
+
+        if (originalActionStates.Count == 0)
+        {
+            foreach (InputAction action in playerActionMap.actions)
             {
-                originallyEnabledActions.Add(action);
+                originalActionStates[action] = action.enabled;
             }
         }
 
-        actionSnapshotTaken = true;
+        return true;
     }
 
-    private void SetMovementOnly(bool allowMove)
+    private void SetMovementOnly(bool allowMovement)
     {
         if (playerActionMap == null)
             return;
 
-        foreach (InputAction action in
-                 playerActionMap.actions)
+        foreach (InputAction action in playerActionMap.actions)
         {
-            if (allowMove && action.name == "Move")
-            {
+            bool allowed =
+                allowMovement && action.name == "Move";
+
+            if (allowed)
                 action.Enable();
-            }
             else
-            {
                 action.Disable();
-            }
         }
     }
 
     private void RestorePlayerActions()
     {
-        if (!actionSnapshotTaken ||
-            playerActionMap == null)
+        foreach (var pair in originalActionStates)
         {
-            return;
-        }
-
-        foreach (InputAction action in
-                 playerActionMap.actions)
-        {
-            if (originallyEnabledActions.Contains(action))
-            {
-                action.Enable();
-            }
+            if (pair.Value)
+                pair.Key.Enable();
             else
-            {
-                action.Disable();
-            }
+                pair.Key.Disable();
         }
-
-        originallyEnabledActions.Clear();
-        actionSnapshotTaken = false;
     }
 
     // ==========================================
@@ -558,36 +648,31 @@ public class TutorialStepManager : MonoBehaviour
 
     private void BeginIntroduction()
     {
-        currentPhase = TutorialPhase.Introduction;
+        phase = TutorialPhase.Introduction;
+        pageIndex = 0;
 
-        introductionPageIndex = 0;
-
-        FreezePlayerAtCurrentPosition();
+        FreezePlayer();
         SetMovementOnly(false);
 
         tutorialPanel.SetActive(true);
 
         RefreshUI();
 
-        Debug.Log(
-            "[Tutorial] Introduction started. " +
-            "Player position locked.",
-            this
-        );
+        Debug.Log("[Tutorial] Introduction started.", this);
     }
 
     public void NextIntroductionPage()
     {
-        if (currentPhase != TutorialPhase.Introduction)
+        if (phase != TutorialPhase.Introduction)
             return;
 
         int count = introductionPages == null
             ? 0
             : introductionPages.Length;
 
-        if (introductionPageIndex + 1 < count)
+        if (pageIndex + 1 < count)
         {
-            introductionPageIndex++;
+            pageIndex++;
             RefreshUI();
         }
         else
@@ -597,39 +682,40 @@ public class TutorialStepManager : MonoBehaviour
     }
 
     // ==========================================
-    // Stage Control
+    // Stage Management
     // ==========================================
 
     private TutorialStage GetCurrentStage()
     {
         if (stages == null ||
-            currentStageIndex < 0 ||
-            currentStageIndex >= stages.Length)
+            stageIndex < 0 ||
+            stageIndex >= stages.Length)
         {
             return null;
         }
 
-        return stages[currentStageIndex];
+        return stages[stageIndex];
     }
 
     private void BeginStage(int index)
     {
         if (stages == null || index >= stages.Length)
         {
-            FinishTutorial();
+            BeginFinalBriefing();
             return;
         }
 
-        currentStageIndex = index;
-        currentPhase = TutorialPhase.PlayingStage;
+        stageIndex = index;
+        phase = TutorialPhase.PlayingStage;
 
-        ResetMovementProgress();
+        Array.Clear(directionsDone, 0, directionsDone.Length);
+        Array.Clear(directionTimers, 0, directionTimers.Length);
 
         TutorialStage stage = GetCurrentStage();
 
         if (stage == null)
         {
-            AdvanceStage();
+            CompleteCurrentStage();
             return;
         }
 
@@ -637,95 +723,91 @@ public class TutorialStepManager : MonoBehaviour
         {
             case CompletionCondition.MoveFourDirections:
 
-                StartMovementStage();
+                if (moveAction == null && !FindInputActions())
+                {
+                    FreezePlayer();
+
+                    Debug.LogError(
+                        "[Tutorial] Move action unavailable.",
+                        this
+                    );
+
+                    break;
+                }
+
+                movement.CancelBoost();
+                movement.SetVelocity(Vector3.zero);
+
+                SetMovementOnly(true);
+                ResumePlayer();
+
                 break;
 
             case CompletionCondition.Manual:
 
-                StartManualStage();
+                SetMovementOnly(false);
+                FreezePlayer();
+
                 break;
         }
 
         RefreshUI();
-    }
-
-    private void StartMovementStage()
-    {
-        movement.CancelBoost();
-        movement.SetVelocity(Vector3.zero);
-
-        // Allow only the Move action.
-        SetMovementOnly(true);
-
-        // Release the player into normal free fall.
-        ResumePlayer();
 
         Debug.Log(
-            "[Tutorial] Movement stage started. " +
-            "Player released.",
+            "[Tutorial] Stage started: " + stageIndex,
             this
         );
     }
 
-    private void StartManualStage()
+    private void BeginStageBriefing(int index)
     {
+        if (stages == null || index >= stages.Length)
+        {
+            BeginFinalBriefing();
+            return;
+        }
+
+        stageIndex = index;
+        phase = TutorialPhase.StageBriefing;
+
         SetMovementOnly(false);
+        FreezePlayer();
 
-        FreezePlayerAtCurrentPosition();
+        RefreshUI();
 
         Debug.Log(
-            "[Tutorial] Manual stage started. " +
-            "Player frozen.",
+            "[Tutorial] Stage briefing: " + index,
             this
         );
     }
 
     // ==========================================
-    // Movement Progress
+    // Movement Completion
     // ==========================================
 
-    private void ResetMovementProgress()
+    private void UpdateMovementProgress()
     {
-        Array.Clear(
-            completedDirections,
-            0,
-            completedDirections.Length
-        );
-
-        Array.Clear(
-            heldDirectionTimes,
-            0,
-            heldDirectionTimes.Length
-        );
-    }
-
-    private void UpdateFourDirections()
-    {
-        if (player.InputHandler == null)
+        if (moveAction == null || !moveAction.enabled)
             return;
 
-        Vector2 input = player.InputHandler.MoveInput;
+        Vector2 input = moveAction.ReadValue<Vector2>();
 
         bool changed = false;
 
-        changed |= UpdateDirection(
-            0,
-            input.y > inputThreshold
+        changed |= CheckDirection(
+            0, input.y > inputThreshold
         );
 
-        changed |= UpdateDirection(
-            1,
-            input.x < -inputThreshold
+        changed |= CheckDirection(
+            1, input.x < -inputThreshold
         );
 
-        changed |= UpdateDirection(
-            2,
-            input.y < -inputThreshold
+        changed |= CheckDirection(
+            2, input.y < -inputThreshold
         );
 
-        changed |= UpdateDirection(
-            3,
-            input.x > inputThreshold
+        changed |= CheckDirection(
+            3, input.x > inputThreshold
         );
 
         if (changed)
@@ -733,35 +815,33 @@ public class TutorialStepManager : MonoBehaviour
             RefreshUI();
         }
 
-        if (AreAllDirectionsCompleted())
+        foreach (bool done in directionsDone)
         {
-            CompleteCurrentStage();
+            if (!done)
+                return;
         }
+
+        CompleteCurrentStage();
     }
 
-    private bool UpdateDirection(
-        int index,
-        bool pressed)
+    private bool CheckDirection(int index, bool pressed)
     {
-        if (completedDirections[index])
+        if (directionsDone[index])
             return false;
 
         if (pressed)
         {
-            heldDirectionTimes[index] += Time.deltaTime;
+            directionTimers[index] += Time.deltaTime;
         }
         else
         {
-            heldDirectionTimes[index] = 0f;
+            directionTimers[index] = 0f;
         }
 
-        if (heldDirectionTimes[index] <
-            requiredHoldSeconds)
-        {
+        if (directionTimers[index] < requiredHoldSeconds)
             return false;
-        }
 
-        completedDirections[index] = true;
+        directionsDone[index] = true;
 
         Debug.Log(
             "[Tutorial] Direction completed: " + index,
@@ -771,53 +851,223 @@ public class TutorialStepManager : MonoBehaviour
         return true;
     }
 
-    private bool AreAllDirectionsCompleted()
-    {
-        foreach (bool completed in completedDirections)
-        {
-            if (!completed)
-                return false;
-        }
-
-        return true;
-    }
-
     // ==========================================
-    // Completion
+    // Stage Completion
     // ==========================================
 
     public void CompleteCurrentStage()
     {
-        if (currentPhase != TutorialPhase.PlayingStage)
+        if (phase != TutorialPhase.PlayingStage)
             return;
 
-        AdvanceStage();
+        BeginStageTransition();
     }
 
     public void SkipCurrentStage()
     {
-        if (currentPhase != TutorialPhase.PlayingStage)
+        if (phase != TutorialPhase.PlayingStage)
             return;
 
         Debug.Log(
-            "[Tutorial] Stage skipped: " +
-            currentStageIndex,
+            "[Tutorial] Stage skipped: " + stageIndex,
             this
         );
 
-        AdvanceStage();
+        BeginStageTransition();
     }
 
-    private void AdvanceStage()
+    // ==========================================
+    // Transition: Fast Drop
+    // ==========================================
+
+    private void BeginStageTransition()
     {
-        BeginStage(currentStageIndex + 1);
+        if (floorCollider == null)
+        {
+            FindReferences();
+        }
+
+        if (floorCollider == null || !floorCollider.enabled)
+        {
+            Debug.LogError(
+                "[Tutorial] Floor Collider not found.",
+                this
+            );
+
+            return;
+        }
+
+        phase = TutorialPhase.TransitionDrop;
+        positionLocked = false;
+
+        SetMovementOnly(false);
+        PausePlayer();
+
+        movement.CancelBoost();
+        movement.SetVelocity(Vector3.zero);
+
+        RefreshUI();
+
+        Debug.Log(
+            "[Tutorial] Fast drop started.",
+            this
+        );
+    }
+
+    private void UpdateTransitionDrop()
+    {
+        if (Time.deltaTime <= 0f)
+            return;
+
+        PausePlayer();
+        movement.CancelBoost();
+
+        Vector3 oldPosition = player.transform.position;
+
+        Vector3 newPosition = oldPosition;
+
+        newPosition.y -=
+            transitionDropSpeed * Time.deltaTime;
+
+        player.transform.position = newPosition;
+
+        Vector3 velocity =
+            (newPosition - oldPosition) / Time.deltaTime;
+
+        movement.SetVelocity(velocity);
+
+        Physics.SyncTransforms();
+
+        float floorTop = floorCollider.bounds.max.y;
+
+        float playerBottom =
+            playerBodyCollider != null
+            ? playerBodyCollider.bounds.min.y
+            : player.transform.position.y;
+
+        if (playerBottom <= floorTop)
+        {
+            BeginTransitionRise(floorTop, playerBottom);
+        }
+    }
+
+    // ==========================================
+    // Transition: Rise
+    // ==========================================
+
+    private void BeginTransitionRise(
+        float floorTop,
+        float playerBottom)
+    {
+        Vector3 position = player.transform.position;
+
+        position.y +=
+            floorTop + groundClearance - playerBottom;
+
+        player.transform.position = position;
+
+        riseStart = position;
+        riseTarget = originalPosition;
+
+        if (!returnToOriginalXZ)
+        {
+            riseTarget.x = riseStart.x;
+            riseTarget.z = riseStart.z;
+        }
+
+        riseElapsed = 0f;
+
+        movement.CancelBoost();
+        movement.SetVelocity(Vector3.zero);
+
+        phase = TutorialPhase.TransitionRise;
+
+        Physics.SyncTransforms();
+
+        Debug.Log(
+            "[Tutorial] Floor reached. Rising to start.",
+            this
+        );
+    }
+
+    private void UpdateTransitionRise()
+    {
+        float dt = Time.deltaTime;
+
+        if (dt <= 0f)
+            return;
+
+        PausePlayer();
+        movement.CancelBoost();
+
+        riseElapsed += dt;
+
+        float t = Mathf.Clamp01(
+            riseElapsed /
+            Mathf.Max(0.1f, transitionRiseDuration)
+        );
+
+        // Fast takeoff with a smooth slowdown near the top.
+        float easedT =
+            Mathf.Sin(t * Mathf.PI * 0.5f);
+
+        Vector3 oldPosition = player.transform.position;
+
+        Vector3 newPosition = Vector3.Lerp(
+            riseStart,
+            riseTarget,
+            easedT
+        );
+
+        player.transform.position = newPosition;
+
+        movement.SetVelocity(
+            (newPosition - oldPosition) / dt
+        );
+
+        Physics.SyncTransforms();
+
+        if (t >= 1f)
+        {
+            FinishStageTransition();
+        }
+    }
+
+    private void FinishStageTransition()
+    {
+        player.transform.position = riseTarget;
+
+        movement.CancelBoost();
+        movement.SetVelocity(Vector3.zero);
+
+        Physics.SyncTransforms();
+
+        Debug.Log(
+            "[Tutorial] Returned to original position.",
+            this
+        );
+
+        BeginStageBriefing(stageIndex + 1);
+    }
+
+    // ==========================================
+    // Final Briefing
+    // ==========================================
+
+    private void BeginFinalBriefing()
+    {
+        phase = TutorialPhase.FinalBriefing;
+
+        SetMovementOnly(false);
+        FreezePlayer();
+
+        RefreshUI();
     }
 
     private void FinishTutorial()
     {
-        currentPhase = TutorialPhase.Finished;
-
-        holdPositionActive = false;
+        phase = TutorialPhase.Finished;
+        positionLocked = false;
 
         RestorePlayerActions();
         ResumePlayer();
@@ -829,65 +1079,258 @@ public class TutorialStepManager : MonoBehaviour
 
         onTutorialFinished.Invoke();
 
+        Debug.Log("[Tutorial] Tutorial finished.", this);
+    }
+
+    // ==========================================
+    // UI Initialization
+    // ==========================================
+
+    private void EnsureUI()
+    {
+        if (tutorialPanel == null)
+        {
+            tutorialPanel = GameObject.Find("TutorialPanel");
+        }
+
+        if (tutorialPanel != null)
+        {
+            foreach (TMP_Text text in
+                     tutorialPanel.GetComponentsInChildren
+                     <TMP_Text>(true))
+            {
+                if (text.name == "TitleText" && titleText == null)
+                    titleText = text;
+
+                if (text.name == "DescriptionText" &&
+                    descriptionText == null)
+                    descriptionText = text;
+
+                if (text.name == "ProgressText" &&
+                    progressText == null)
+                    progressText = text;
+
+                if (text.name == "HintText" && hintText == null)
+                    hintText = text;
+            }
+        }
+
+        if (tutorialPanel == null ||
+            titleText == null ||
+            descriptionText == null ||
+            progressText == null ||
+            hintText == null)
+        {
+            CreateDefaultUI();
+        }
+
+        ApplyFont();
+    }
+
+    private void CreateDefaultUI()
+    {
+        generatedCanvas = new GameObject(
+            "Tutorial_AutoCanvas",
+            typeof(RectTransform),
+            typeof(Canvas),
+            typeof(CanvasScaler)
+        );
+
+        Canvas canvas = generatedCanvas.GetComponent<Canvas>();
+
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        canvas.overrideSorting = true;
+        canvas.sortingOrder = 1000;
+
+        CanvasScaler scaler =
+            generatedCanvas.GetComponent<CanvasScaler>();
+
+        scaler.uiScaleMode =
+            CanvasScaler.ScaleMode.ScaleWithScreenSize;
+
+        scaler.referenceResolution =
+            new Vector2(1920f, 1080f);
+
+        GameObject panelObject = new GameObject(
+            "TutorialPanel_Auto",
+            typeof(RectTransform),
+            typeof(Image)
+        );
+
+        panelObject.transform.SetParent(
+            generatedCanvas.transform,
+            false
+        );
+
+        RectTransform panel =
+            panelObject.GetComponent<RectTransform>();
+
+        panel.anchorMin = new Vector2(0.5f, 1f);
+        panel.anchorMax = new Vector2(0.5f, 1f);
+        panel.pivot = new Vector2(0.5f, 1f);
+
+        panel.anchoredPosition = new Vector2(0f, -30f);
+        panel.sizeDelta = new Vector2(1100f, 290f);
+
+        Image background = panelObject.GetComponent<Image>();
+
+        background.color =
+            new Color(0.03f, 0.08f, 0.14f, 0.92f);
+
+        background.raycastTarget = false;
+
+        tutorialPanel = panelObject;
+
+        titleText = CreateText(
+            panel, "TitleText", -20f, 45f, 33f
+        );
+
+        descriptionText = CreateText(
+            panel, "DescriptionText", -82f, 105f, 26f
+        );
+
+        progressText = CreateText(
+            panel, "ProgressText", -193f, 42f, 23f
+        );
+
+        hintText = CreateText(
+            panel, "HintText", -247f, 28f, 19f
+        );
+
         Debug.Log(
-            "[Tutorial] Tutorial finished.",
+            "[Tutorial] Automatic UI created.",
             this
         );
     }
 
+    private TMP_Text CreateText(
+        RectTransform parent,
+        string objectName,
+        float y,
+        float height,
+        float fontSize)
+    {
+        GameObject obj = new GameObject(
+            objectName,
+            typeof(RectTransform),
+            typeof(TextMeshProUGUI)
+        );
+
+        obj.transform.SetParent(parent, false);
+
+        RectTransform rect =
+            obj.GetComponent<RectTransform>();
+
+        rect.anchorMin = new Vector2(0.5f, 1f);
+        rect.anchorMax = new Vector2(0.5f, 1f);
+        rect.pivot = new Vector2(0.5f, 1f);
+
+        rect.anchoredPosition = new Vector2(0f, y);
+        rect.sizeDelta = new Vector2(1020f, height);
+
+        TextMeshProUGUI text =
+            obj.GetComponent<TextMeshProUGUI>();
+
+        text.fontSize = fontSize;
+        text.color = Color.white;
+        text.alignment = TextAlignmentOptions.Center;
+        text.raycastTarget = false;
+
+        if (japaneseFont != null)
+        {
+            text.font = japaneseFont;
+        }
+
+        return text;
+    }
+
+    private void ApplyFont()
+    {
+        if (japaneseFont == null)
+        {
+            Debug.LogWarning(
+                "[Tutorial] Japanese TMP font is not assigned.",
+                this
+            );
+
+            return;
+        }
+
+        titleText.font = japaneseFont;
+        descriptionText.font = japaneseFont;
+        progressText.font = japaneseFont;
+        hintText.font = japaneseFont;
+    }
+
     // ==========================================
-    // UI
+    // UI Refresh
     // ==========================================
 
     private void RefreshUI()
     {
-        if (currentPhase == TutorialPhase.Introduction)
-        {
-            RefreshIntroductionUI();
-        }
-        else if (currentPhase == TutorialPhase.PlayingStage)
-        {
-            RefreshStageUI();
-        }
-    }
+        if (titleText == null || descriptionText == null)
+            return;
 
-    private void RefreshIntroductionUI()
-    {
-        titleText.text = introductionTitle;
-
-        int count = introductionPages == null
-            ? 0
-            : introductionPages.Length;
-
-        if (count > 0 &&
-            introductionPageIndex < count &&
-            introductionPages[introductionPageIndex] != null)
+        if (phase == TutorialPhase.Introduction)
         {
+            titleText.text = introductionTitle;
+
+            int count = introductionPages == null
+                ? 0
+                : introductionPages.Length;
+
             descriptionText.text =
-                introductionPages[introductionPageIndex].text
-                ?? "";
-        }
-        else
-        {
-            descriptionText.text = "";
-        }
-
-        if (progressText != null)
-        {
-            progressText.text = count > 0
-                ? $"{introductionPageIndex + 1} / {count}"
+                count > 0 &&
+                pageIndex < count &&
+                introductionPages[pageIndex] != null
+                ? introductionPages[pageIndex].text ?? ""
                 : "";
+
+            if (progressText != null)
+            {
+                progressText.text =
+                    count > 0
+                    ? $"PAGE {pageIndex + 1} / {count}"
+                    : "";
+            }
+
+            if (hintText != null)
+                hintText.text = "ENTER : NEXT";
+
+            return;
         }
 
-        if (hintText != null)
+        if (phase == TutorialPhase.TransitionDrop ||
+            phase == TutorialPhase.TransitionRise)
         {
-            hintText.text =
-                $"{continueKey}：次へ";
-        }
-    }
+            titleText.text = "TUTORIAL";
+            descriptionText.text =
+                "次の練習の準備をしています。";
 
-    private void RefreshStageUI()
-    {
+            if (progressText != null)
+                progressText.text = "";
+
+            if (hintText != null)
+                hintText.text = "";
+
+            return;
+        }
+
+        if (phase == TutorialPhase.FinalBriefing)
+        {
+            titleText.text = "チュートリアル完了";
+            descriptionText.text =
+                "すべての練習が終了しました。";
+
+            if (progressText != null)
+                progressText.text = "";
+
+            if (hintText != null)
+                hintText.text = "ENTER : FINISH";
+
+            return;
+        }
+
         TutorialStage stage = GetCurrentStage();
 
         if (stage == null)
@@ -898,14 +1341,15 @@ public class TutorialStepManager : MonoBehaviour
 
         if (progressText != null)
         {
-            if (stage.completionCondition ==
+            if (phase == TutorialPhase.PlayingStage &&
+                stage.completionCondition ==
                 CompletionCondition.MoveFourDirections)
             {
                 progressText.text =
-                    $"W：{GetDirectionStatus(0)}    " +
-                    $"A：{GetDirectionStatus(1)}\n" +
-                    $"S：{GetDirectionStatus(2)}    " +
-                    $"D：{GetDirectionStatus(3)}";
+                    $"W: {DirectionStatus(0)}   " +
+                    $"A: {DirectionStatus(1)}   " +
+                    $"S: {DirectionStatus(2)}   " +
+                    $"D: {DirectionStatus(3)}";
             }
             else
             {
@@ -916,15 +1360,17 @@ public class TutorialStepManager : MonoBehaviour
         if (hintText != null)
         {
             hintText.text =
-                $"{skipKey}：スキップ";
+                phase == TutorialPhase.StageBriefing
+                ? "ENTER : START"
+                : "TAB : SKIP";
         }
     }
 
-    private string GetDirectionStatus(int index)
+    private string DirectionStatus(int index)
     {
-        return completedDirections[index]
-            ? "<color=#70E5B3>完了</color>"
-            : "未完了";
+        return directionsDone[index]
+            ? "<color=#70E5B3>OK</color>"
+            : "--";
     }
 
     // ==========================================
@@ -938,6 +1384,15 @@ public class TutorialStepManager : MonoBehaviour
         if (keyboard == null)
             return false;
 
-        return keyboard[key].wasPressedThisFrame;
+        if (keyboard[key].wasPressedThisFrame)
+            return true;
+
+        if (key == Key.Enter &&
+            keyboard.numpadEnterKey.wasPressedThisFrame)
+        {
+            return true;
+        }
+
+        return false;
     }
 }
