@@ -61,10 +61,15 @@ public class PlayerState_WallSide : PlayerState_Base
     // ----- Wall Contact -----
     // --------------------------------------------------
     private readonly float _targetWallGap = 0.02f; // WallSide中に維持したい壁との距離
-    private readonly float _maxWallGap = 1.5f; // 壁がどこまで離れたらWallSideを終了するか
+    private readonly float _maxWallGap = 5.5f; // 壁がどこまで離れたらWallSideを終了するか
+    private readonly float _wallGapCorrectionSpeed = 10.0f;
 
     private Collider _wallCollider;
     private Vector3 _wallNormal;
+
+    // ----- WallSide Input Condition -----
+    private readonly bool _requireWallInput = true;
+    private readonly float _minWallInputDot = 0.3f;
 
     public Vector3 WallNormal => _wallNormal;
 
@@ -155,7 +160,7 @@ public class PlayerState_WallSide : PlayerState_Base
         }
 
         // ----- 壁面接触確認 -----
-        if (!UpdateWallContact())
+        if (!UpdateWallContact(true))
         {
             LeaveWall(WallSideExitType.Edge);
             return;
@@ -188,7 +193,7 @@ public class PlayerState_WallSide : PlayerState_Base
         _controller.Movement.ApplyMovement(displacement);
 
         // ----- 移動後の接触確認 -----
-        if (!UpdateWallContact())
+        if (!UpdateWallContact(false))
         {
             LeaveWall(WallSideExitType.Edge);
             return;
@@ -228,7 +233,8 @@ public class PlayerState_WallSide : PlayerState_Base
     public bool CanEnter(PlayerImpactInfo impactInfo)
     {
         // 側面衝突以外は不可 // 別の場所で判定しているので無視
-        if (impactInfo.ImpactType != PlayerImpactType.Side)
+        if (impactInfo.ImpactType != PlayerImpactType.Side &&
+            impactInfo.ImpactType != PlayerImpactType.None)
         {
             return false;
         }
@@ -276,6 +282,31 @@ public class PlayerState_WallSide : PlayerState_Base
         return true;
     }
 
+    public bool CheckWallInput(Vector3 wallNormal)
+    {
+        if (!_requireWallInput)
+        {
+            return true;
+        }
+
+        Vector2 moveInput = _controller.InputHandler.MoveInput;
+
+        // 入力方向をワールド方向に変換
+        Vector3 inputDirection = _controller.transform.right * moveInput.x +
+                                 _controller.transform.forward * moveInput.y;
+        inputDirection.y = 0.0f;
+        if (inputDirection.sqrMagnitude <= Mathf.Epsilon)
+        {
+            return false;
+        }
+        inputDirection.Normalize();
+
+        // 壁に向かう方向は法線の反対
+        float inputDot = Vector3.Dot(inputDirection, -wallNormal.normalized);
+
+        return inputDot >= _minWallInputDot;
+    }
+
     // --------------------------------------------------
     // ----- Align Rotation To Wall -----
     // 進入時の左右関係を維持してYaw角度を補正
@@ -302,15 +333,17 @@ public class PlayerState_WallSide : PlayerState_Base
     // ----- Update Wall Contact -----
     // 接触判定を行い、壁との距離を補正
     // --------------------------------------------------
-    private bool UpdateWallContact()
+    private bool UpdateWallContact(bool correctPosition)
     {
         bool isContact = _controller.CollisionDetector.CheckWallContact(_wallCollider, _wallNormal, _maxWallGap, out float gap);
         if (!isContact)
         {
             return false;
         }
-
-        _controller.Movement.CorrectWallGap(_wallNormal, gap, _targetWallGap);
+        if (correctPosition)
+        {
+            _controller.Movement.CorrectWallGap(_wallNormal, gap, _targetWallGap, _wallGapCorrectionSpeed, Time.deltaTime);
+        }
 
         return true;
     }

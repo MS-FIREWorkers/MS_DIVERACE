@@ -204,7 +204,7 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 1.5, y: 1.5, z: 0.5}
+  m_Size: {x: 6, y: 1.5, z: 0.5}
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &2371744582393145482
 GameObject:
@@ -439,6 +439,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Player_Animation
   _body: {fileID: 7198596760684363699}
+  _poseBlendSpeed: 2
   _bodyRotationSpeed: 180
   _maxTiltAngle: 30
   _tiltSmoothTime: 0.15
@@ -468,6 +469,8 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+  _sideDamageRotationAngle: 35
+  _sideDamageReturnSmoothTime: 1
   _rightArmIK: {fileID: 7523596412427677245}
   _leftArmIK: {fileID: 1776131364002178053}
   _ikBlendSpeed: 5
