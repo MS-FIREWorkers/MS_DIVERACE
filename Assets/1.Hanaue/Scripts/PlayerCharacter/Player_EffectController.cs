@@ -68,6 +68,13 @@ public class Player_EffectController : MonoBehaviour
     private const string FallBlurId = "FallBlur";
     private bool _isFallBlurPlaying;
 
+    // --------------------------------------------------
+    // ----- AirEffects -----
+    // --------------------------------------------------
+    [Header("Speed Lines")]
+    [SerializeField] private Effect_SpeedLines _speedLines;
+    [Header("Air Cone")]
+    [SerializeField] private Effect_AirCone _airCone;
 
     // --------------------------------------------------
     // ----- UnityEvents -----
@@ -77,6 +84,11 @@ public class Player_EffectController : MonoBehaviour
         _characterController = GetComponent<Player_CharacterController>();
         _cameraController = FindFirstObjectByType<Camera_Controller>();
         _hapticManager = FindFirstObjectByType<HapticsManager>();
+        _speedLines = GetComponentInChildren<Effect_SpeedLines>(); 
+        if (_airCone == null)
+        {
+            _airCone = GetComponentInChildren<Effect_AirCone>(true);
+        }
     }
     private void Start()
     {
@@ -87,8 +99,8 @@ public class Player_EffectController : MonoBehaviour
                                   60000,                      // 2. Hold：最大強度を維持するフレーム数
                                   30,                         // 3. Fade Out：強度を下げるフレーム数
                                   Color.darkGray,             // 4. Fog Color：霧の色
-                                  5.0f,                       // 5. Start Distance：霧の開始距離
-                                  200.0f,                     // 6. End Distance：霧の終了距離（Linear）
+                                  50.0f,                       // 5. Start Distance：霧の開始距離
+                                  1000.0f,                     // 6. End Distance：霧の終了距離（Linear）
                                   0.03f,                      // 7. Density：指数系モードで使う密度
                                   0.8f,                       // 8. Intensity：最大強度（0～1）
                                   FogEffect.FogMode.Linear    // 9. Fog Mode：Linear / Exp / Exp2
@@ -177,12 +189,34 @@ public class Player_EffectController : MonoBehaviour
 
             PostEffectManager.SetRadialBlurIntensity(FallBlurId, blurIntensity);
         }
+
+        // ----- SpeedLines -----
+        UpdateSpeedLines(fallSpeed);
+        UpdateAirCone(fallSpeed);
     }
     private void UpdateWallSlideEffect()
     {
         // 壁滑り中のカメラシェイク
         // 壁滑り中のループSE
         // 壁滑り中のコントローラー振動
+    }
+    private void UpdateSpeedLines(float fallSpeed)
+    {
+        if (_speedLines == null)
+        {
+            return;
+        }
+
+        _speedLines.UpdateEffect(fallSpeed);
+    }
+    private void UpdateAirCone(float fallSpeed)
+    {
+        if (_airCone == null)
+        {
+            return;
+        }
+
+        _airCone.UpdateEffect(fallSpeed, Time.deltaTime);
     }
 
     // --------------------------------------------------
@@ -320,6 +354,8 @@ public class Player_EffectController : MonoBehaviour
             PostEffectManager.StopRadialBlur(FallBlurId);
             _isFallBlurPlaying = false;
         }
+        UpdateSpeedLines(0.0f);
+        UpdateAirCone(0.0f);
     }
 
 }
