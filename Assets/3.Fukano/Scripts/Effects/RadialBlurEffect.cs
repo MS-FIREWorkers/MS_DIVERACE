@@ -24,8 +24,8 @@ public class RadialBlurEffect : CustomPostEffect
 
     [Header("Radial Blur Settings")]
 
-    [Tooltip("ブラーの強度")]
-    [SerializeField, Range(0.0f, 1.0f)]
+    [Tooltip("ブラーの強度と方向。正は中心から外、負は外から中心、0は無効。")]
+    [SerializeField, Range(-1.0f, 1.0f)]
     private float _intensity = 0.3f;
 
     [Tooltip("ブラーの中心座標")]
@@ -65,7 +65,7 @@ public class RadialBlurEffect : CustomPostEffect
 
     public override bool IsActive()
     {
-        return base.IsActive() && _intensity > 0.0f;
+        return base.IsActive() && Mathf.Abs(_intensity) > 0.0f;
     }
 
     // ----- Material Setup -----
@@ -130,6 +130,7 @@ public class RadialBlurEffect : CustomPostEffect
 
     public void SetIntensity(float intensity)
     {
-        _intensity = Mathf.Clamp01(intensity);
+        // 符号は方向として保持する。時間指定・連続指定のどちらからも負値を受け付ける。
+        _intensity = Mathf.Clamp(intensity, -1.0f, 1.0f);
     }
 }

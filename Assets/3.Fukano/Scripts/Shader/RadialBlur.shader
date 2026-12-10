@@ -9,7 +9,7 @@ Shader "MS41/PostProcess/RadialBlur"
 {
     Properties
     {
-        _BlurIntensity("Blur Intensity", Range(0, 1)) = 0.3
+        _BlurIntensity("Blur Intensity (+Outward / -Inward)", Range(-1, 1)) = 0.3
         _BlurCenter("Blur Center", Vector) = (0.5, 0.5, 0, 0)
         _InnerRadius("Inner Radius", Range(0, 1)) = 0.1
         _OuterRadius("Outer Radius", Range(0, 2)) = 1.0
@@ -76,8 +76,8 @@ Shader "MS41/PostProcess/RadialBlur"
             float mask = saturate(innerFade * outerFade);
             float blurAmount = _BlurIntensity * mask;
 
-            // 強度0の場合は元画像を返す
-            if (blurAmount <= 0.0001)
+            // 符号は方向に使い、強度の大きさが0に近い場合だけ処理を省く。
+            if (abs(blurAmount) <= 0.0001)
             {
                 return SAMPLE_TEXTURE2D_X(
                     _BlitTexture,
@@ -88,7 +88,7 @@ Shader "MS41/PostProcess/RadialBlur"
             half4 accumulatedColor = 0;
             int sampleCount = clamp(_SampleCount, 4, 32);
 
-            // 中心方向にサンプリング
+            // 正値は内側を採って像を外へ伸ばす。負値は外側を採って像を中心へ伸ばす。
             [loop]
             for (int i = 0; i < sampleCount; i++)
             {
