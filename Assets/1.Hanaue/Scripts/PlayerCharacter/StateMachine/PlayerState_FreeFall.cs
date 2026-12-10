@@ -86,7 +86,7 @@ public class PlayerState_FreeFall : PlayerState_Base
             {
                 PlayerState_WallSide wallSideState = _controller.StateMachine.StateWallSide;
 
-                if (wallSideState.CanEnter(impactInfo))
+                if (wallSideState.CanEnter(impactInfo) && wallSideState.CheckWallInput(impactInfo.Normal))
                 {
                     _controller.Movement.CancelBoost();
 
@@ -113,7 +113,7 @@ public class PlayerState_FreeFall : PlayerState_Base
         {
             PlayerState_WallSide wallSideState = _controller.StateMachine.StateWallSide;
 
-            if (wallSideState.CanEnter(wallImpactInfo))
+            if (wallSideState.CanEnter(wallImpactInfo) && wallSideState.CheckWallInput(wallImpactInfo.Normal))
             {
                 // 壁面情報を渡す
                 wallSideState.SetImpactInfo(wallImpactInfo);

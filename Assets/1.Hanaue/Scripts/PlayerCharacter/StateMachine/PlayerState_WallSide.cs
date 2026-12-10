@@ -61,11 +61,15 @@ public class PlayerState_WallSide : PlayerState_Base
     // ----- Wall Contact -----
     // --------------------------------------------------
     private readonly float _targetWallGap = 0.02f; // WallSide中に維持したい壁との距離
-    private readonly float _maxWallGap = 1.5f; // 壁がどこまで離れたらWallSideを終了するか
-    private readonly float _wallGapCorrectionSpeed = 4.0f;
+    private readonly float _maxWallGap = 5.5f; // 壁がどこまで離れたらWallSideを終了するか
+    private readonly float _wallGapCorrectionSpeed = 10.0f;
 
     private Collider _wallCollider;
     private Vector3 _wallNormal;
+
+    // ----- WallSide Input Condition -----
+    private readonly bool _requireWallInput = true;
+    private readonly float _minWallInputDot = 0.3f;
 
     public Vector3 WallNormal => _wallNormal;
 
@@ -156,7 +160,7 @@ public class PlayerState_WallSide : PlayerState_Base
         }
 
         // ----- 壁面接触確認 -----
-        if (!UpdateWallContact(false))
+        if (!UpdateWallContact(true))
         {
             LeaveWall(WallSideExitType.Edge);
             return;
@@ -276,6 +280,31 @@ public class PlayerState_WallSide : PlayerState_Base
         }
 
         return true;
+    }
+
+    public bool CheckWallInput(Vector3 wallNormal)
+    {
+        if (!_requireWallInput)
+        {
+            return true;
+        }
+
+        Vector2 moveInput = _controller.InputHandler.MoveInput;
+
+        // 入力方向をワールド方向に変換
+        Vector3 inputDirection = _controller.transform.right * moveInput.x +
+                                 _controller.transform.forward * moveInput.y;
+        inputDirection.y = 0.0f;
+        if (inputDirection.sqrMagnitude <= Mathf.Epsilon)
+        {
+            return false;
+        }
+        inputDirection.Normalize();
+
+        // 壁に向かう方向は法線の反対
+        float inputDot = Vector3.Dot(inputDirection, -wallNormal.normalized);
+
+        return inputDot >= _minWallInputDot;
     }
 
     // --------------------------------------------------
