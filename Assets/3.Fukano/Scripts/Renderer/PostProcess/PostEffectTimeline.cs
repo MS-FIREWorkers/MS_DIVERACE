@@ -3,7 +3,7 @@
 // File: PostEffectTimeline.cs
 // Created: 2026/11/11
 // Author: Fukano
-// Summary: ポストエフェクト共通のフレーム単位Fade制御
+// Summary: Time.deltaTimeを使用した秒単位の共通Fade制御
 // ==================================================
 
 using System;
@@ -23,9 +23,9 @@ public static class PostEffectTimeline
     // ----- Play Timeline -----
 
     public static IEnumerator Play(
-        int fadeInFrames,
-        int holdFrames,
-        int fadeOutFrames,
+        float fadeInSeconds,
+        float holdSeconds,
+        float fadeOutSeconds,
         float maximumIntensity,
         Action<float> applyIntensity)
     {
@@ -37,39 +37,21 @@ public static class PostEffectTimeline
             yield break;
         }
 
-        fadeInFrames = Mathf.Max(0, fadeInFrames);
-        holdFrames = Mathf.Max(0, holdFrames);
-        fadeOutFrames = Mathf.Max(0, fadeOutFrames);
+        fadeInSeconds = Math.Max(0f, fadeInSeconds);
+        holdSeconds = Math.Max(0f, holdSeconds);
+        fadeOutSeconds = Math.Max(0f, fadeOutSeconds);
+        double totalSeconds = (double)fadeInSeconds + holdSeconds + fadeOutSeconds;
+        double elapsedSeconds = 0;
 
-        // ----- Fade In -----
-
-        for (int frame = 1; frame <= fadeInFrames; frame++)
-        {
-            float t = (float)frame / fadeInFrames;
-            applyIntensity(maximumIntensity * t);
-            yield return null;
-        }
-
-        // ----- Hold -----
-
-        applyIntensity(maximumIntensity);
-
-        for (int frame = 0; frame < holdFrames; frame++)
+        // 開始時点の値を適用。Fade Inが0なら即座に最大強度から始める。
+        applyIntensity(PostEffectEnvelope.Evaluate(0, fadeInSeconds, holdSeconds, fadeOutSeconds, maximumIntensity));
+        while (elapsedSeconds < totalSeconds)
         {
             yield return null;
+            // 実際に経過したゲーム内秒数を加算。timeScaleが0なら演出も停止する。
+            elapsedSeconds = Math.Min(totalSeconds, elapsedSeconds + Math.Max(0f, Time.deltaTime));
+            applyIntensity(PostEffectEnvelope.Evaluate(elapsedSeconds, fadeInSeconds, holdSeconds, fadeOutSeconds, maximumIntensity));
         }
-
-        // ----- Fade Out -----
-
-        for (int frame = 1; frame <= fadeOutFrames; frame++)
-        {
-            float t = (float)frame / fadeOutFrames;
-            applyIntensity(maximumIntensity * (1.0f - t));
-            yield return null;
-        }
-
-        // ----- Complete -----
-
         applyIntensity(0.0f);
     }
 }

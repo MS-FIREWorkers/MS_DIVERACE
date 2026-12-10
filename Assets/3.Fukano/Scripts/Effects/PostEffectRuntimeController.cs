@@ -1,4 +1,4 @@
-﻿
+
 // ==================================================
 // File: PostEffectRuntimeController.cs
 // Created: 2026/11/11
@@ -93,9 +93,9 @@ public sealed class PostEffectRuntimeController
     public bool Play<T>(
         string effectId,
         T sourceEffect,
-        int fadeInFrames,
-        int holdFrames,
-        int fadeOutFrames,
+        float fadeInSeconds,
+        float holdSeconds,
+        float fadeOutSeconds,
         float maximumIntensity,
         Action<T> setupParameters,
         Action<T, float> applyIntensity)
@@ -157,15 +157,20 @@ public sealed class PostEffectRuntimeController
 
         // ----- Start Timeline -----
 
-        // Coroutineは最初のyieldまで同期実行されるため、
-        // ハンドル登録前に完了しないよう初回を遅延させる。
+        // 全区間0秒なら同期的に片付ける。それ以外はTimelineが必ずyieldするので、
+        // 登録用に1フレーム待つ必要はなく、機種ごとの開始遅延も増やさない。
+        if (fadeInSeconds <= 0f && holdSeconds <= 0f && fadeOutSeconds <= 0f)
+        {
+            Cleanup(key, record);
+            return true;
+        }
         record.Coroutine = _coroutineOwner.StartCoroutine(
             RunTimeline(
                 key,
                 record,
-                fadeInFrames,
-                holdFrames,
-                fadeOutFrames,
+                fadeInSeconds,
+                holdSeconds,
+                fadeOutSeconds,
                 maximumIntensity,
                 value => applyIntensity(effect, value)
             )
@@ -240,19 +245,16 @@ public sealed class PostEffectRuntimeController
     private IEnumerator RunTimeline(
         EffectKey key,
         EffectRecord record,
-        int fadeInFrames,
-        int holdFrames,
-        int fadeOutFrames,
+        float fadeInSeconds,
+        float holdSeconds,
+        float fadeOutSeconds,
         float maximumIntensity,
         Action<float> applyIntensity)
     {
-        // StartCoroutineの同期実行区間を抜ける。
-        yield return null;
-
         yield return PostEffectTimeline.Play(
-            fadeInFrames,
-            holdFrames,
-            fadeOutFrames,
+            fadeInSeconds,
+            holdSeconds,
+            fadeOutSeconds,
             maximumIntensity,
             applyIntensity
         );

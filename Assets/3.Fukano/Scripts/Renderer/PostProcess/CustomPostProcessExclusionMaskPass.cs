@@ -6,6 +6,7 @@
 // ==================================================
 
 using UnityEngine;
+using System.Collections.Generic;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.RenderGraphModule;
 using UnityEngine.Rendering.RenderGraphModule.Util;
@@ -35,6 +36,9 @@ public static class CustomPostProcessExclusionMaskPass
     private class PassData
     {
         public RendererListHandle rendererList;
+        public readonly List<Renderer> remappedRenderers = new();
+        public readonly List<(Renderer renderer, int submesh)> remappedDraws = new();
+        public Material material;
     }
 
     // ==================================================
@@ -115,6 +119,22 @@ public static class CustomPostProcessExclusionMaskPass
         using (var builder = renderGraph.AddRasterRenderPass<PassData>("MS41 Exclusion Mask", out PassData passData))
         {
             passData.rendererList = rendererList;
+            passData.material = maskMaterial;
+            passData.remappedRenderers.Clear();
+            passData.remappedDraws.Clear();
+            SkyshaftCharacterView.CollectRemappedExcludedRenderers(cameraData.camera, excludedLayers.value, passData.remappedRenderers);
+            var materials = new List<Material>();
+            foreach (var target in passData.remappedRenderers)
+            {
+                Mesh mesh = target is SkinnedMeshRenderer skinned ? skinned.sharedMesh :
+                    target is MeshRenderer && target.TryGetComponent<MeshFilter>(out var filter) ? filter.sharedMesh : null;
+                if (mesh == null || target.shadowCastingMode == ShadowCastingMode.ShadowsOnly) continue;
+                target.GetSharedMaterials(materials);
+                int count = Mathf.Min(mesh.subMeshCount, materials.Count);
+                for (int i = 0; i < count; i++)
+                    if (materials[i] != null && materials[i].renderQueue <= 2500)
+                        passData.remappedDraws.Add((target, i));
+            }
             builder.UseRendererList(rendererList);
 
             builder.SetRenderAttachment(
@@ -134,6 +154,9 @@ public static class CustomPostProcessExclusionMaskPass
                     context.cmd.DrawRendererList(
                         data.rendererList
                     );
+                    // キャラ用カメラの一時レイヤー変更に左右されず、元の除外設定を維持する。
+                    foreach (var draw in data.remappedDraws)
+                        context.cmd.DrawRenderer(draw.renderer, data.material, draw.submesh, 0);
                 }
             );
         }

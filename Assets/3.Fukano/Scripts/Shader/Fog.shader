@@ -42,6 +42,9 @@
              #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
              #include "Packages/com.unity.render-pipelines.core/Runtime/Utilities/Blit.hlsl"
              #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
+             TEXTURE2D_X_FLOAT(_MS41EffectDepthTexture);
+             TEXTURE2D_X_FLOAT(_MS41SceneDepthFallback);
+             float _MS41HasSceneDepthFallback;
 
              CBUFFER_START(UnityPerMaterial)
                  float _FogMode;
@@ -114,7 +117,17 @@
                  );
 
                  // 深度テクスチャ
-                 float rawDepth = SampleSceneDepth(uv);
+                 float2 depthUV = UnityStereoTransformScreenSpaceTex(uv);
+                 float rawDepth = SAMPLE_TEXTURE2D_X_LOD(_MS41EffectDepthTexture, sampler_PointClamp, depthUV, 0).r;
+
+                 // キャラ自身の深度を優先。背景がクリアされている画素だけ元カメラの深度を使う。
+                 #if UNITY_REVERSED_Z
+                     bool missingDepth = rawDepth <= 0.00001;
+                 #else
+                     bool missingDepth = rawDepth >= 0.99999;
+                 #endif
+                 if (missingDepth && _MS41HasSceneDepthFallback > 0.5)
+                     rawDepth = SAMPLE_TEXTURE2D_X_LOD(_MS41SceneDepthFallback, sampler_PointClamp, depthUV, 0).r;
 
                  // 深度のない背景はFog対象外
                  #if UNITY_REVERSED_Z

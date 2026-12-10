@@ -15,6 +15,8 @@ public sealed class OutlineTarget : MonoBehaviour
     private static readonly HashSet<OutlineTarget> ActiveTargets = new();
 
     [SerializeField] private bool _enableOutline = true;
+    [Tooltip("このTransformと子階層のRendererをまとめ、画面上の外周だけに線を出します。キャラ全体の親を指定すると、材質や部品の境界へ線が出るのを防げます。未指定時はUse Parent As Targetに従います。")]
+    [SerializeField] private Transform _targetRoot;
 
     [Tooltip("子として配置するPrefab向け。親とその子階層のRendererを対象にします。")]
     [SerializeField] private bool _useParentAsTarget;
@@ -31,7 +33,9 @@ public sealed class OutlineTarget : MonoBehaviour
     internal static IEnumerable<OutlineTarget> RegisteredTargets => ActiveTargets;
     internal static bool HasActiveTargets => ActiveTargets.Count != 0;
     internal int WidthPixels => Mathf.Clamp(_widthPixels, 1, 8);
-    internal Transform TargetRoot => _useParentAsTarget ? transform.parent : transform;
+    internal Transform TargetRoot => _targetRoot != null
+        ? _targetRoot
+        : (_useParentAsTarget ? transform.parent : transform);
 
     internal static bool HasWideTargets()
     {

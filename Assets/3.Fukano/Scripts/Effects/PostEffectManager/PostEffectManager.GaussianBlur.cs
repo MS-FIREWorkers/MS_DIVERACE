@@ -18,9 +18,9 @@ public partial class PostEffectManager
     // ==================================================
 
     public static void PlayGaussianBlur(
-        int fadeInFrames,
-        int holdFrames,
-        int fadeOutFrames,
+        float fadeInSeconds,
+        float holdSeconds,
+        float fadeOutSeconds,
         float blurRadius,
         float blurStrength,
         int iterations = 1)
@@ -29,9 +29,9 @@ public partial class PostEffectManager
             return;
 
         manager.StartGaussianBlurEffectInternal(
-            fadeInFrames,
-            holdFrames,
-            fadeOutFrames,
+            fadeInSeconds,
+            holdSeconds,
+            fadeOutSeconds,
             blurRadius,
             blurStrength,
             iterations
@@ -55,9 +55,9 @@ public partial class PostEffectManager
 
     public static void PlayGaussianBlur(
         string effectId,
-        int fadeInFrames,
-        int holdFrames,
-        int fadeOutFrames,
+        float fadeInSeconds,
+        float holdSeconds,
+        float fadeOutSeconds,
         float blurRadius,
         float blurStrength,
         int iterations = 1)
@@ -67,9 +67,9 @@ public partial class PostEffectManager
 
         manager.StartGaussianBlurByIdInternal(
             effectId,
-            fadeInFrames,
-            holdFrames,
-            fadeOutFrames,
+            fadeInSeconds,
+            holdSeconds,
+            fadeOutSeconds,
             blurRadius,
             blurStrength,
             iterations
@@ -94,18 +94,18 @@ public partial class PostEffectManager
     // ----- Start Default Gaussian Blur -----
 
     private void StartGaussianBlurEffectInternal(
-        int fadeInFrames,
-        int holdFrames,
-        int fadeOutFrames,
+        float fadeInSeconds,
+        float holdSeconds,
+        float fadeOutSeconds,
         float blurRadius,
         float blurStrength,
         int iterations)
     {
         StartGaussianBlurByIdInternal(
             DefaultGaussianBlurId,
-            fadeInFrames,
-            holdFrames,
-            fadeOutFrames,
+            fadeInSeconds,
+            holdSeconds,
+            fadeOutSeconds,
             blurRadius,
             blurStrength,
             iterations
@@ -129,9 +129,9 @@ public partial class PostEffectManager
 
     private void StartGaussianBlurByIdInternal(
         string effectId,
-        int fadeInFrames,
-        int holdFrames,
-        int fadeOutFrames,
+        float fadeInSeconds,
+        float holdSeconds,
+        float fadeOutSeconds,
         float blurRadius,
         float blurStrength,
         int iterations)
@@ -149,9 +149,9 @@ public partial class PostEffectManager
         _runtimeController.Play(
             effectId,
             sourceEffect,
-            fadeInFrames,
-            holdFrames,
-            fadeOutFrames,
+            fadeInSeconds,
+            holdSeconds,
+            fadeOutSeconds,
             Mathf.Clamp01(blurStrength),
 
             // ----- Setup Parameters -----

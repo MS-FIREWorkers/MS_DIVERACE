@@ -18,9 +18,9 @@ public partial class PostEffectManager
     // ==================================================
 
     public static void PlayLensDistortion(
-        int fadeInFrames,
-        int holdFrames,
-        int fadeOutFrames,
+        float fadeInSeconds,
+        float holdSeconds,
+        float fadeOutSeconds,
         float intensity,
         Vector2 center,
         float scale = 1.0f,
@@ -33,9 +33,9 @@ public partial class PostEffectManager
             return;
 
         manager.StartLensDistortionEffectInternal(
-            fadeInFrames,
-            holdFrames,
-            fadeOutFrames,
+            fadeInSeconds,
+            holdSeconds,
+            fadeOutSeconds,
             intensity,
             center,
             scale,
@@ -63,9 +63,9 @@ public partial class PostEffectManager
 
     public static void PlayLensDistortion(
         string effectId,
-        int fadeInFrames,
-        int holdFrames,
-        int fadeOutFrames,
+        float fadeInSeconds,
+        float holdSeconds,
+        float fadeOutSeconds,
         float intensity,
         Vector2 center,
         float scale = 1.0f,
@@ -80,9 +80,9 @@ public partial class PostEffectManager
 
         manager.StartLensDistortionByIdInternal(
             effectId,
-            fadeInFrames,
-            holdFrames,
-            fadeOutFrames,
+            fadeInSeconds,
+            holdSeconds,
+            fadeOutSeconds,
             intensity,
             center,
             scale,
@@ -111,9 +111,9 @@ public partial class PostEffectManager
     // ----- Start Default Lens Distortion -----
 
     private void StartLensDistortionEffectInternal(
-        int fadeInFrames,
-        int holdFrames,
-        int fadeOutFrames,
+        float fadeInSeconds,
+        float holdSeconds,
+        float fadeOutSeconds,
         float intensity,
         Vector2 center,
         float scale,
@@ -124,9 +124,9 @@ public partial class PostEffectManager
     {
         StartLensDistortionByIdInternal(
             DefaultLensDistortionId,
-            fadeInFrames,
-            holdFrames,
-            fadeOutFrames,
+            fadeInSeconds,
+            holdSeconds,
+            fadeOutSeconds,
             intensity,
             center,
             scale,
@@ -154,9 +154,9 @@ public partial class PostEffectManager
 
     private void StartLensDistortionByIdInternal(
         string effectId,
-        int fadeInFrames,
-        int holdFrames,
-        int fadeOutFrames,
+        float fadeInSeconds,
+        float holdSeconds,
+        float fadeOutSeconds,
         float intensity,
         Vector2 center,
         float scale,
@@ -178,9 +178,9 @@ public partial class PostEffectManager
         _runtimeController.Play(
             effectId,
             sourceEffect,
-            fadeInFrames,
-            holdFrames,
-            fadeOutFrames,
+            fadeInSeconds,
+            holdSeconds,
+            fadeOutSeconds,
             Mathf.Clamp(intensity, -1.0f, 1.0f),
 
             // ----- Setup Parameters -----
