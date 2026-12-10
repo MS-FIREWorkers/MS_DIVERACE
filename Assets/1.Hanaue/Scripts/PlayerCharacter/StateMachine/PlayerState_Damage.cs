@@ -28,6 +28,16 @@ public class PlayerState_Damage : PlayerState_Base
     // --------------------------------------------------
     private Vector3 _additionalVelocity = Vector3.zero;
 
+    // --------------------------------------------------
+    // ----- DamageRotate Parameters -----
+    // --------------------------------------------------
+    private float _topDamageRotationSpeedMultiplier = 2.0f;
+
+    // --------------------------------------------------
+    // ----- Collision Ignore Parameter -----
+    // --------------------------------------------------
+    private Vector3 _impactColliderPosition;
+    private readonly float _colliderMoveThreshold = 0.001f;
 
     // --------------------------------------------------
     // ----- Constructor -----
@@ -50,6 +60,7 @@ public class PlayerState_Damage : PlayerState_Base
             case PlayerImpactType.Top:
                 //Debug.Log("Top");
                 CalculateVelocityOnTop();
+                _controller.Animation.PlayTopDamage();
                 break;
             case PlayerImpactType.TopEdge:
                 //Debug.Log("TopEdge");
@@ -59,6 +70,7 @@ public class PlayerState_Damage : PlayerState_Base
             case PlayerImpactType.BarrierSide:
                 //Debug.Log("Side");
                 CalculateVelocityOnSide();
+                _controller.Animation.PlaySideDamage(_impactInfo.Normal);
                 break;
         }
 
@@ -134,9 +146,7 @@ public class PlayerState_Damage : PlayerState_Base
         _controller.Movement.ApplyMovement(displace);
 
         // ----- Animation -----
-        _controller.Animation.RotateTo(postureInput);
-        _controller.Animation.TiltTo(-moveInput.x);
-        _controller.Animation.SetPose(postureInput);
+        UpdateAnimation(postureInput, moveInput);
 
         // ----- Damage終了判定 -----
         CheckDamageExit();
@@ -155,6 +165,12 @@ public class PlayerState_Damage : PlayerState_Base
     {
         _impactInfo = impactInfo;
         _additionalVelocity = additionalVelocity;
+
+        // 衝突時の障害物の座標を保存
+        if (impactInfo.Collider != null)
+        {
+            _impactColliderPosition = impactInfo.Collider.transform.position;
+        }
     }
 
     // --------------------------------------------------
@@ -245,6 +261,22 @@ public class PlayerState_Damage : PlayerState_Base
         }
     }
 
+    private void UpdateAnimation(float postureInput, Vector2 moveInput)
+    {
+        if (_impactInfo.ImpactType == PlayerImpactType.Top)
+        {
+            _controller.Animation.RotateTo(0.0f, _topDamageRotationSpeedMultiplier);
+            _controller.Animation.TiltTo(0.0f);
+            _controller.Animation.SetPose(0.0f);
+        }
+        else
+        {
+            _controller.Animation.RotateTo(postureInput);
+            _controller.Animation.TiltTo(-moveInput.x);
+            _controller.Animation.SetPose(postureInput);
+        }
+    }
+
     // --------------------------------------------------
     // ----- Check Damage Exit -----
     // --------------------------------------------------
@@ -271,12 +303,28 @@ public class PlayerState_Damage : PlayerState_Base
     // --------------------------------------------------
     private Collider GetIgnoreCollider()
     {
+        Collider target = _impactInfo.Collider;
+        if (target == null)
+        {
+            return null;
+        }
+
+        // バリアは無視しない
         if (_impactInfo.ImpactType == PlayerImpactType.BarrierSide ||
             _impactInfo.ImpactType == PlayerImpactType.BarrierSlope)
         {
             return null;
         }
 
-        return _impactInfo.Collider;
+        // 衝突時からの座標変化量
+        Vector3 positionDifference = target.transform.position - _impactColliderPosition;
+        // 座標が変化していない場合は除外しない
+        if (positionDifference.sqrMagnitude <= _colliderMoveThreshold * _colliderMoveThreshold)
+        {
+            return null;
+        }
+
+        // 座標が変化している場合は除外
+        return target;
     }
 }

@@ -14,6 +14,14 @@ public class Player_Animation : MonoBehaviour
     [SerializeField] private GameObject _body;
 
     // --------------------------------------------------
+    // ----- Pose -----
+    // --------------------------------------------------
+    [Header("Pose Blend")]
+    [SerializeField, Min(0.0f)] private float _poseBlendSpeed = 2.0f;
+
+    private float _currentPose;
+
+    // --------------------------------------------------
     // ----- BodyRotation -----
     // --------------------------------------------------
     [Header("Body Rotation")]
@@ -28,6 +36,10 @@ public class Player_Animation : MonoBehaviour
     [SerializeField, Min(0.01f)] private float _nearMissRotationDuration = 0.4f;
     [SerializeField] private AnimationCurve _nearMissRotationCurve = AnimationCurve.EaseInOut(0.0f, 0.0f, 1.0f, 1.0f);
 
+    [Header("Side Damage Rotation")]
+    [SerializeField, Min(0.0f)] private float _sideDamageRotationAngle = 35.0f;
+    [SerializeField, Min(0.001f)] private float _sideDamageReturnSmoothTime = 0.25f;
+
     // --------------------------------------------------
     // ----- BodyRotation Runtime -----
     // --------------------------------------------------
@@ -39,6 +51,9 @@ public class Player_Animation : MonoBehaviour
     private float _nearMissRotationElapsed;
     private float _nearMissRotationAngle;
     private float _nearMissRotationDirection;
+
+    private float _currentSideDamageRotation;
+    private float _sideDamageRotationVelocity;
 
     // --------------------------------------------------
     // ----- Animation Rigging -----
@@ -94,6 +109,7 @@ public class Player_Animation : MonoBehaviour
     // --------------------------------------------------
     private Animator _animator;
     private static readonly int PoseHash = Animator.StringToHash("Pose");
+    private static readonly int TopDamageHash = Animator.StringToHash("TopDamage");
 
 
     // --------------------------------------------------
@@ -131,6 +147,9 @@ public class Player_Animation : MonoBehaviour
 
         // ----- NearMiss Rotation -----
         UpdateNearMissRotation(dt);
+
+        // ----- Side Damage Rotation -----
+        UpdateSideDamageRotation(dt);
 
         // ----- Wall IK Target -----
         UpdateWallIKTarget();
@@ -227,17 +246,27 @@ public class Player_Animation : MonoBehaviour
         target.position = targetPosition;
     }
 
+    // --------------------------------------------------
+    // ----- UpdateSideDamageRotation -----
+    // --------------------------------------------------
+    private void UpdateSideDamageRotation(float dt)
+    {
+        _currentSideDamageRotation = Mathf.SmoothDamp(_currentSideDamageRotation, 0.0f, ref _sideDamageRotationVelocity, _sideDamageReturnSmoothTime, Mathf.Infinity, dt);
+
+        ApplyBodyRotation();
+    }
 
     // --------------------------------------------------
     // ----- Public Event -----
     // --------------------------------------------------
-    public void RotateTo(float input)
+    public void RotateTo(float input, float speedMultiplier = 1.0f)
     {
         input = Mathf.Clamp01(input);
 
         float targetRotationX = Mathf.Lerp(90.0f, 180.0f, input);
+        float rotationSpeed = _bodyRotationSpeed * speedMultiplier;
 
-        _currentRotationX = Mathf.MoveTowardsAngle(_currentRotationX, targetRotationX, _bodyRotationSpeed * Time.deltaTime);
+        _currentRotationX = Mathf.MoveTowardsAngle(_currentRotationX, targetRotationX, rotationSpeed * Time.deltaTime);
 
         ApplyBodyRotation();
     }
@@ -253,9 +282,14 @@ public class Player_Animation : MonoBehaviour
 
         ApplyBodyRotation();
     }
-    public void SetPose(float pose)
+    public void SetPose(float pose, float speedMultiplier = 1.0f)
     {
-        _animator.SetFloat(PoseHash, Mathf.Clamp01(pose));
+        pose = Mathf.Clamp01(pose);
+
+        float blendSpeed = _poseBlendSpeed * speedMultiplier;
+        _currentPose = Mathf.MoveTowards(_currentPose, pose, blendSpeed * Time.deltaTime);
+
+        _animator.SetFloat(PoseHash, _currentPose);
     }
     public void PlayNearMissRotation(Vector3 escapeDirection)
     {
@@ -270,6 +304,21 @@ public class Player_Animation : MonoBehaviour
         _nearMissRotationAngle = 0.0f;
         _isNearMissRotating = true;
     }
+    public void PlayTopDamage()
+    {
+        _animator.SetTrigger(TopDamageHash);
+    }
+    public void PlaySideDamage(Vector3 normal)
+    {
+        // ----- 衝突法線をローカル座標へ変換 -----
+        Vector3 localNormal = transform.InverseTransformDirection(normal);
+
+        // ----- 衝突方向に応じて回転 -----
+        _currentSideDamageRotation = -localNormal.x * _sideDamageRotationAngle;
+        _sideDamageRotationVelocity = 0.0f;
+
+        ApplyBodyRotation();
+    }
 
     // --------------------------------------------------
     // ----- ApplyBodyRotation -----
@@ -280,8 +329,9 @@ public class Player_Animation : MonoBehaviour
         Quaternion rotationY = Quaternion.Euler(0.0f, _currentRotationY, 0.0f);
 
         Quaternion nearMissRotation = Quaternion.Euler(0.0f, _nearMissRotationAngle, 0.0f);
+        Quaternion sideDamageRotation = Quaternion.Euler(0.0f, _currentSideDamageRotation, 0.0f);
 
-        _body.transform.localRotation = rotationX * rotationY * nearMissRotation;
+        _body.transform.localRotation = rotationX * rotationY * nearMissRotation * sideDamageRotation;
     }
 
     // --------------------------------------------------
