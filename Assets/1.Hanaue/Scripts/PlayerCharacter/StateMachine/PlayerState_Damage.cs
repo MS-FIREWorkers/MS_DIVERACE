@@ -28,6 +28,10 @@ public class PlayerState_Damage : PlayerState_Base
     // --------------------------------------------------
     private Vector3 _additionalVelocity = Vector3.zero;
 
+    // --------------------------------------------------
+    // ----- DamageRotate Parameters -----
+    // --------------------------------------------------
+    private float _topDamageRotationSpeedMultiplier = 2.0f;
 
     // --------------------------------------------------
     // ----- Constructor -----
@@ -50,6 +54,7 @@ public class PlayerState_Damage : PlayerState_Base
             case PlayerImpactType.Top:
                 //Debug.Log("Top");
                 CalculateVelocityOnTop();
+                _controller.Animation.PlayTopDamage();
                 break;
             case PlayerImpactType.TopEdge:
                 //Debug.Log("TopEdge");
@@ -59,6 +64,7 @@ public class PlayerState_Damage : PlayerState_Base
             case PlayerImpactType.BarrierSide:
                 //Debug.Log("Side");
                 CalculateVelocityOnSide();
+                _controller.Animation.PlaySideDamage(_impactInfo.Normal);
                 break;
         }
 
@@ -134,9 +140,7 @@ public class PlayerState_Damage : PlayerState_Base
         _controller.Movement.ApplyMovement(displace);
 
         // ----- Animation -----
-        _controller.Animation.RotateTo(postureInput);
-        _controller.Animation.TiltTo(-moveInput.x);
-        _controller.Animation.SetPose(postureInput);
+        UpdateAnimation(postureInput, moveInput);
 
         // ----- Damage終了判定 -----
         CheckDamageExit();
@@ -242,6 +246,22 @@ public class PlayerState_Damage : PlayerState_Base
         if (_elapsedTime > _damageDuration)
         {
             _controller.StateMachine.ChangeState(_controller.StateMachine.StateFreeFall);
+        }
+    }
+
+    private void UpdateAnimation(float postureInput, Vector2 moveInput)
+    {
+        if (_impactInfo.ImpactType == PlayerImpactType.Top)
+        {
+            _controller.Animation.RotateTo(0.0f, _topDamageRotationSpeedMultiplier);
+            _controller.Animation.TiltTo(0.0f);
+            _controller.Animation.SetPose(0.0f);
+        }
+        else
+        {
+            _controller.Animation.RotateTo(postureInput);
+            _controller.Animation.TiltTo(-moveInput.x);
+            _controller.Animation.SetPose(postureInput);
         }
     }
 
