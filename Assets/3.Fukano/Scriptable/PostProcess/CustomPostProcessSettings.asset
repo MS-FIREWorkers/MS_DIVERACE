@@ -19,7 +19,7 @@ MonoBehaviour:
     effect: {fileID: 11400000, guid: b82fd7eeb8f209d498e29d3b7b04f146, type: 2}
   - isEnabled: 0
     effect: {fileID: 11400000, guid: 61ed10317e2d972448683ca3f2d9650e, type: 2}
-  - isEnabled: 0
+  - isEnabled: 1
     effect: {fileID: 11400000, guid: 172a4d966ffe86e4a9859fc56cdd9a07, type: 2}
   - isEnabled: 0
     effect: {fileID: 11400000, guid: 2f6b3a56bd2db714da2045cdd91751f2, type: 2}

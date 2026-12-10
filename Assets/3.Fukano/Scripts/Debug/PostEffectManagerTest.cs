@@ -243,8 +243,8 @@ public class PostEffectManagerTest : MonoBehaviour
         [SerializeField, Min(0)]
         public float radialFadeOutSeconds = 0.5f;
 
-        [Tooltip("ラジアルブラーの最大強度")]
-        [SerializeField, Range(0.0f, 1.0f)]
+        [Tooltip("ラジアルブラーの最大強度。正は中心から外、負は外から中心へ伸びます。")]
+        [SerializeField, Range(-1.0f, 1.0f)]
         public float radialIntensity = 0.7f;
 
         [Tooltip("ブラーの中心座標")]

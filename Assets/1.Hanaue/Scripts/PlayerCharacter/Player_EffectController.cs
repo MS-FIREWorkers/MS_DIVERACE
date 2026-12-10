@@ -57,7 +57,8 @@ public class Player_EffectController : MonoBehaviour
     [Header("RadialBlur_FreeFall")]
     [SerializeField] private float _blurMinSpeed = 30.0f;
     [SerializeField] private float _blurMaxSpeed = 100.0f;
-    [SerializeField, Range(0.0f, 1.0f)] private float _blurMaxIntensity = 0.15f;
+    [Tooltip("落下ブラーの最大強度。正は中心から外、負は外から中心へ伸びます。")]
+    [SerializeField, Range(-1.0f, 1.0f)] private float _blurMaxIntensity = 0.15f;
 
     [SerializeField] private Vector2 _blurCenter = new Vector2(0.5f, 0.5f);
     [SerializeField] private float _blurInnerRadius = 0.1f;

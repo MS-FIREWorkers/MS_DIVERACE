@@ -17,6 +17,7 @@ public partial class PostEffectManager
     // Static Public API
     // ==================================================
 
+    // intensity：正は中心から外へ、負は外から中心へ。時間指定は秒。
     public static void PlayRadialBlur(
         float fadeInSeconds,
         float holdSeconds,
@@ -191,7 +192,7 @@ public partial class PostEffectManager
             fadeInSeconds,
             holdSeconds,
             fadeOutSeconds,
-            Mathf.Clamp01(intensity),
+            Mathf.Clamp(intensity, -1.0f, 1.0f),
 
             // ----- Setup Parameters -----
 
@@ -231,7 +232,7 @@ public partial class PostEffectManager
             return false;
 
         return _runtimeController.PlayContinuous(
-            effectId, sourceEffect, Mathf.Clamp01(intensity),
+            effectId, sourceEffect, Mathf.Clamp(intensity, -1.0f, 1.0f),
             effect =>
             {
                 effect.SetRadialBlurParameters(center, innerRadius, outerRadius, sampleCount, falloff);
