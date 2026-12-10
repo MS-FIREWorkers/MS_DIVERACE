@@ -16,12 +16,16 @@ public sealed class SkyshaftPrototypeEditor : Editor
 
         serializedObject.ApplyModifiedProperties();
         EditorGUILayout.HelpBox("Player Tag・Camera Tagでの取得を優先します。取得できない場合、Character・View Cameraの手動指定を使います。入口の発動判定はPlayer Tagで行います。", MessageType.Info);
+        EditorGUILayout.HelpBox("Playback Mode：Timedは従来の時間制御。Start And End Triggersは開始判定から終了判定まで白さを維持します（Holdは未使用）。Background Modeで従来の白い板とキャラ・UI専用描画を切り替えます。新描画方式はPlayモードで確認してください。", MessageType.Info);
+        EditorGUILayout.HelpBox("Preserve Post EffectsをONにすると、Volume・自作ポストエフェクトを一度だけ適用し、Fog用の背景深度も維持します。白さから色が戻る速さはFade Out、各エフェクトの強度変化はそれぞれの残り時間で決まります。", MessageType.Info);
  
         using (new EditorGUI.DisabledScope(!Application.isPlaying))
         {
             // 時間経過による演出の再生は、Playモード中だけ受け付ける。
             if (GUILayout.Button("Play Whiteout")) 
                 ((SkyshaftPrototype)target).PlayWhiteout();
+            if (GUILayout.Button("End Whiteout (Two Triggers)"))
+                ((SkyshaftPrototype)target).EndWhiteout();
         }
 
         if (GUILayout.Button("Reset Preview"))
@@ -54,6 +58,6 @@ public sealed class SkyshaftEntranceTriggerEditor : Editor
         tag.stringValue = EditorGUILayout.TagField(new GUIContent("Player Tag", "Playerの親に付けるタグ。子Colliderからも判別します。"), tag.stringValue);
 
         serializedObject.ApplyModifiedProperties();
-        EditorGUILayout.HelpBox("Playerの直接指定は不要です。指定タグを持つ本人または子の3D Colliderが範囲に入ると発動します。BoxColliderのCenter・Size・Edit Colliderで範囲を調整してください。", MessageType.Info);
+        EditorGUILayout.HelpBox("ActionをStart／Endに分けた2つの判定を使用できます。TimedではEnd判定を無視します。開始は緑、終了は水色で範囲を表示します。BoxColliderのCenter・Size・Edit Colliderで調整してください。", MessageType.Info);
     }
 }

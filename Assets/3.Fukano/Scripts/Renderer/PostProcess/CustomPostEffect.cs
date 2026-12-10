@@ -167,6 +167,12 @@ public abstract class CustomPostEffect : ScriptableObject
     }
 
     // ----- Runtime Control -----
+    // 背景深度を失うOverlay向け。既存Effectは従来の仮想メソッドへ転送して互換性を保つ。
+    public virtual TextureHandle RecordEffect(RenderGraph renderGraph, TextureHandle source,
+        TextureHandle depth, TextureHandle sceneDepthFallback, RenderTextureDescriptor descriptor, int effectIndex)
+    {
+        return RecordEffect(renderGraph, source, depth, descriptor, effectIndex);
+    }
 
     public virtual void SetEnabled(bool isEnabled)
     {

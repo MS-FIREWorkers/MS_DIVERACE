@@ -14,6 +14,9 @@ public sealed class SkyshaftEntranceTrigger : MonoBehaviour
     [Tooltip("有効なら一度だけ発動。無効なら範囲を完全に出てから再進入すると再発動")]
     public bool triggerOnce = true;
 
+    [Tooltip("Start：開始判定。End：2判定モードの終了判定。TimedモードではEnd判定を無視します。")]
+    public SkyshaftTriggerAction action;
+
     // 手足など複数のColliderが入っても、同じ進入で何度も再生しない。
     readonly HashSet<Collider> overlapping = new HashSet<Collider>();
     bool activated;
@@ -76,6 +79,13 @@ public sealed class SkyshaftEntranceTrigger : MonoBehaviour
         if (!overlapping.Add(other) || overlapping.Count != 1)
             return;
 
+        if (action == SkyshaftTriggerAction.End)
+        {
+            // 開始済みの2判定モードだけを終了。開始前に触れても開始扱いにはしない。
+            effect.EndWhiteout();
+            return;
+        }
+
         if ((triggerOnce && activated) || effect.IsPlaying)
             return;
 
@@ -114,9 +124,10 @@ public sealed class SkyshaftEntranceTrigger : MonoBehaviour
         var previousMatrix = Gizmos.matrix;
         var previousColor = Gizmos.color;
         Gizmos.matrix = transform.localToWorldMatrix;
-        Gizmos.color = new Color(0.2f, 1f, 0.5f, 0.15f);
+        var color = action == SkyshaftTriggerAction.Start ? Color.green : Color.cyan;
+        Gizmos.color = new Color(color.r, color.g, color.b, 0.15f);
         Gizmos.DrawCube(box.center, box.size);
-        Gizmos.color = Color.green;
+        Gizmos.color = color;
         Gizmos.DrawWireCube(box.center, box.size);
         Gizmos.matrix = previousMatrix;
         Gizmos.color = previousColor;

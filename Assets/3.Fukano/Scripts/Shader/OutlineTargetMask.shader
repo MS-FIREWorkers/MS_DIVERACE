@@ -3,6 +3,7 @@ Shader "Hidden/MS41/OutlineTargetMask"
     Properties
     {
         _WidthCoverage("Width Coverage", Vector) = (0, 1, 0, 0)
+        [Enum(UnityEngine.Rendering.CompareFunction)] _ZTest("Depth Test", Float) = 4
     }
 
     SubShader
@@ -13,7 +14,7 @@ Shader "Hidden/MS41/OutlineTargetMask"
         {
             Cull Off
             ZWrite Off
-            ZTest LEqual
+            ZTest [_ZTest]
             Blend One One
             BlendOp Max
 

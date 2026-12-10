@@ -18,9 +18,9 @@ public partial class PostEffectManager
     // ==================================================
 
     public static void PlayOverlay(
-        int fadeInFrames,
-        int holdFrames,
-        int fadeOutFrames,
+        float fadeInSeconds,
+        float holdSeconds,
+        float fadeOutSeconds,
         Color overlayColor,
         float intensity,
         OverlayEffect.BlendMode blendMode =
@@ -30,9 +30,9 @@ public partial class PostEffectManager
             return;
 
         manager.StartOverlayEffectInternal(
-            fadeInFrames,
-            holdFrames,
-            fadeOutFrames,
+            fadeInSeconds,
+            holdSeconds,
+            fadeOutSeconds,
             overlayColor,
             intensity,
             blendMode
@@ -41,9 +41,9 @@ public partial class PostEffectManager
 
     public static void PlayOverlay(
         string effectId,
-        int fadeInFrames,
-        int holdFrames,
-        int fadeOutFrames,
+        float fadeInSeconds,
+        float holdSeconds,
+        float fadeOutSeconds,
         Color overlayColor,
         float intensity,
         OverlayEffect.BlendMode blendMode =
@@ -54,9 +54,9 @@ public partial class PostEffectManager
 
         manager.StartOverlayByIdInternal(
             effectId,
-            fadeInFrames,
-            holdFrames,
-            fadeOutFrames,
+            fadeInSeconds,
+            holdSeconds,
+            fadeOutSeconds,
             overlayColor,
             intensity,
             blendMode
@@ -94,18 +94,18 @@ public partial class PostEffectManager
     // ==================================================
 
     private void StartOverlayEffectInternal(
-        int fadeInFrames,
-        int holdFrames,
-        int fadeOutFrames,
+        float fadeInSeconds,
+        float holdSeconds,
+        float fadeOutSeconds,
         Color overlayColor,
         float intensity,
         OverlayEffect.BlendMode blendMode)
     {
         StartOverlayByIdInternal(
             DefaultOverlayId,
-            fadeInFrames,
-            holdFrames,
-            fadeOutFrames,
+            fadeInSeconds,
+            holdSeconds,
+            fadeOutSeconds,
             overlayColor,
             intensity,
             blendMode
@@ -114,9 +114,9 @@ public partial class PostEffectManager
 
     private void StartOverlayByIdInternal(
         string effectId,
-        int fadeInFrames,
-        int holdFrames,
-        int fadeOutFrames,
+        float fadeInSeconds,
+        float holdSeconds,
+        float fadeOutSeconds,
         Color overlayColor,
         float intensity,
         OverlayEffect.BlendMode blendMode)
@@ -130,9 +130,9 @@ public partial class PostEffectManager
         _runtimeController.Play(
             effectId,
             sourceEffect,
-            fadeInFrames,
-            holdFrames,
-            fadeOutFrames,
+            fadeInSeconds,
+            holdSeconds,
+            fadeOutSeconds,
             Mathf.Clamp01(intensity),
 
             // ----- Setup Parameters -----

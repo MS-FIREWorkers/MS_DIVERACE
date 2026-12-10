@@ -30,12 +30,13 @@ public class CustomPostProcessFeature : ScriptableRendererFeature
     // ----- Rendering Settings -----
 
     [Header("Rendering Settings")]
-    [Tooltip("ポストプロセスの実行タイミング")]
+    [Tooltip("ポストプロセスの実行タイミング。最終Blit以降の指定は、アウトラインの最終合成直前に制限します。")]
     [SerializeField]
     private RenderPassEvent _renderPassEvent =
         RenderPassEvent.BeforeRenderingPostProcessing;
 
     private CustomPostProcessPass _postProcessPass;
+    private SkyshaftSceneDepthPass _sceneDepthPass;
 
     // ----- Exclusion Settings -----
 
@@ -83,9 +84,12 @@ public class CustomPostProcessFeature : ScriptableRendererFeature
     public override void Create()
     {
         _postProcessPass = new CustomPostProcessPass();
+        _sceneDepthPass = new SkyshaftSceneDepthPass();
+        // 最終OverlayでもBackBufferを直接読まず、RenderGraph用の入力テクスチャを確保する。
+        _postProcessPass.requiresIntermediateTexture = true;
 
         _postProcessPass.renderPassEvent =
-            _renderPassEvent;
+            (RenderPassEvent)Mathf.Min((int)_renderPassEvent, (int)RenderPassEvent.AfterRendering - 2);
     }
 
     public override void AddRenderPasses(
@@ -111,10 +115,26 @@ public class CustomPostProcessFeature : ScriptableRendererFeature
         if (!activeSettings.HasActiveEffects())
             return;
 
+        // 元のカメラでは色のエフェクトを実行せず、Fogに必要な背景深度だけを保存する。
+        if (SkyshaftCharacterView.ShouldCaptureSceneDepth(renderingData.cameraData.camera))
+        {
+            foreach (var entry in activeSettings.Effects)
+            {
+                if (entry != null && entry.isEnabled && entry.effect != null &&
+                    entry.effect.IsActive() && entry.effect.RequiresDepth)
+                {
+                    renderer.EnqueuePass(_sceneDepthPass);
+                    break;
+                }
+            }
+        }
+        if (!SkyshaftCharacterView.ShouldRenderCustomPostEffects(renderingData.cameraData.camera))
+            return;
+
         // ----- Setup Render Pass -----
 
         _postProcessPass.renderPassEvent =
-            _renderPassEvent;
+            (RenderPassEvent)Mathf.Min((int)_renderPassEvent, (int)RenderPassEvent.AfterRendering - 2);
 
         _postProcessPass.Setup(
             activeSettings,
@@ -164,6 +184,7 @@ public class CustomPostProcessFeature : ScriptableRendererFeature
     protected override void Dispose(bool disposing)
     {
         _postProcessPass = null;
+        _sceneDepthPass = null;
     }
 
     // ==================================================

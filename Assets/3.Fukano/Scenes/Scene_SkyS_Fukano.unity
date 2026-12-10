@@ -316,6 +316,22 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 77170002, guid: 19922bb4c19ba5d498d5f7ed51ef6330, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 77170002, guid: 19922bb4c19ba5d498d5f7ed51ef6330, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -1
+      objectReference: {fileID: 0}
+    - target: {fileID: 77170003, guid: 19922bb4c19ba5d498d5f7ed51ef6330, type: 3}
+      propertyPath: m_Size.x
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 77170003, guid: 19922bb4c19ba5d498d5f7ed51ef6330, type: 3}
+      propertyPath: m_Size.y
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 1911754545629725343, guid: 19922bb4c19ba5d498d5f7ed51ef6330, type: 3}
       propertyPath: m_LocalPosition.x
       value: -8
@@ -357,12 +373,28 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2666978322542925706, guid: 19922bb4c19ba5d498d5f7ed51ef6330, type: 3}
+      propertyPath: m_Size.x
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2666978322542925706, guid: 19922bb4c19ba5d498d5f7ed51ef6330, type: 3}
+      propertyPath: m_Size.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2666978322542925706, guid: 19922bb4c19ba5d498d5f7ed51ef6330, type: 3}
       propertyPath: m_Size.z
-      value: 10
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 2666978322542925706, guid: 19922bb4c19ba5d498d5f7ed51ef6330, type: 3}
       propertyPath: m_Center.z
-      value: 6
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4165364190517079648, guid: 19922bb4c19ba5d498d5f7ed51ef6330, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 7421922024620246662, guid: 19922bb4c19ba5d498d5f7ed51ef6330, type: 3}
+      propertyPath: playbackMode
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 7421922024620246662, guid: 19922bb4c19ba5d498d5f7ed51ef6330, type: 3}
       propertyPath: depthRayCount
@@ -479,9 +511,20 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonMaterialConverter
   _toonShader: {fileID: 4800000, guid: 93ff70d1f64eae84a88f1424d5bf7541, type: 3}
+  _targetRoot: {fileID: 0}
   _enableOutline: 1
+  _outlineOnly: 0
+  _outlineMode: 0
+  _silhouetteWidthPixels: 2
   _outlineColor: {r: 0, g: 0, b: 0, a: 1}
   _outlineWidth: 0.001
+  _overrideShadowSettings: 0
+  _shadowColor: {r: 0.3, g: 0.3, b: 0.4, a: 1}
+  _shadowThreshold: 0.3
+  _lightThreshold: 0.6
+  _overrideSpecularSettings: 0
+  _specularStrength: 0.25
+  _specularSmoothness: 0.6
   _records: []
   _materialEntries:
   - original: {fileID: -3954252153447468787, guid: 79b0c476dc50f1d448e37fa51a19c71b, type: 3}
@@ -521,9 +564,20 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonMaterialConverter
   _toonShader: {fileID: 4800000, guid: fa895772effd46147b8bd552c5cfab49, type: 3}
+  _targetRoot: {fileID: 0}
   _enableOutline: 1
+  _outlineOnly: 0
+  _outlineMode: 0
+  _silhouetteWidthPixels: 2
   _outlineColor: {r: 1, g: 0, b: 0, a: 1}
   _outlineWidth: 0.108
+  _overrideShadowSettings: 0
+  _shadowColor: {r: 0.3, g: 0.3, b: 0.4, a: 1}
+  _shadowThreshold: 0.3
+  _lightThreshold: 0.6
+  _overrideSpecularSettings: 0
+  _specularStrength: 0.25
+  _specularSmoothness: 0.6
   _records:
   - renderer: {fileID: 342656050}
     originalMaterials:
@@ -1605,9 +1659,20 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonMaterialConverter
   _toonShader: {fileID: 4800000, guid: 1935f721add8a4a47ace7ba48a14df25, type: 3}
+  _targetRoot: {fileID: 0}
   _enableOutline: 1
+  _outlineOnly: 0
+  _outlineMode: 0
+  _silhouetteWidthPixels: 2
   _outlineColor: {r: 0, g: 0, b: 0, a: 1}
   _outlineWidth: 0.04
+  _overrideShadowSettings: 0
+  _shadowColor: {r: 0.3, g: 0.3, b: 0.4, a: 1}
+  _shadowThreshold: 0.3
+  _lightThreshold: 0.6
+  _overrideSpecularSettings: 0
+  _specularStrength: 0.25
+  _specularSmoothness: 0.6
   _records: []
   _materialEntries:
   - original: {fileID: 2100000, guid: aaddffe38381a60428eb1aeab1ba8b85, type: 2}
@@ -1738,9 +1803,20 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonMaterialConverter
   _toonShader: {fileID: 4800000, guid: 1935f721add8a4a47ace7ba48a14df25, type: 3}
+  _targetRoot: {fileID: 0}
   _enableOutline: 1
+  _outlineOnly: 0
+  _outlineMode: 0
+  _silhouetteWidthPixels: 2
   _outlineColor: {r: 0, g: 0, b: 0, a: 1}
   _outlineWidth: 0.05
+  _overrideShadowSettings: 0
+  _shadowColor: {r: 0.3, g: 0.3, b: 0.4, a: 1}
+  _shadowThreshold: 0.3
+  _lightThreshold: 0.6
+  _overrideSpecularSettings: 0
+  _specularStrength: 0.25
+  _specularSmoothness: 0.6
   _records: []
   _materialEntries:
   - original: {fileID: 2100000, guid: 31321ba15b8f8eb4c954353edc038b1d, type: 2}

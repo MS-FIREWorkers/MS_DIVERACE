@@ -18,9 +18,9 @@ public partial class PostEffectManager
     // ==================================================
 
     public static void PlayFog(
-        int fadeInFrames,
-        int holdFrames,
-        int fadeOutFrames,
+        float fadeInSeconds,
+        float holdSeconds,
+        float fadeOutSeconds,
         Color fogColor,
         float startDistance,
         float endDistance,
@@ -32,9 +32,9 @@ public partial class PostEffectManager
             return;
 
         manager.StartFogEffectInternal(
-            fadeInFrames,
-            holdFrames,
-            fadeOutFrames,
+            fadeInSeconds,
+            holdSeconds,
+            fadeOutSeconds,
             fogColor,
             startDistance,
             endDistance,
@@ -61,9 +61,9 @@ public partial class PostEffectManager
 
     public static void PlayFog(
         string effectId,
-        int fadeInFrames,
-        int holdFrames,
-        int fadeOutFrames,
+        float fadeInSeconds,
+        float holdSeconds,
+        float fadeOutSeconds,
         Color fogColor,
         float startDistance,
         float endDistance,
@@ -76,9 +76,9 @@ public partial class PostEffectManager
 
         manager.StartFogByIdInternal(
             effectId,
-            fadeInFrames,
-            holdFrames,
-            fadeOutFrames,
+            fadeInSeconds,
+            holdSeconds,
+            fadeOutSeconds,
             fogColor,
             startDistance,
             endDistance,
@@ -106,9 +106,9 @@ public partial class PostEffectManager
     // ----- Start Default Fog -----
 
     private void StartFogEffectInternal(
-        int fadeInFrames,
-        int holdFrames,
-        int fadeOutFrames,
+        float fadeInSeconds,
+        float holdSeconds,
+        float fadeOutSeconds,
         Color fogColor,
         float fogStart,
         float fogEnd,
@@ -118,9 +118,9 @@ public partial class PostEffectManager
     {
         StartFogByIdInternal(
             DefaultFogId,
-            fadeInFrames,
-            holdFrames,
-            fadeOutFrames,
+            fadeInSeconds,
+            holdSeconds,
+            fadeOutSeconds,
             fogColor,
             fogStart,
             fogEnd,
@@ -146,9 +146,9 @@ public partial class PostEffectManager
 
     private void StartFogByIdInternal(
         string effectId,
-        int fadeInFrames,
-        int holdFrames,
-        int fadeOutFrames,
+        float fadeInSeconds,
+        float holdSeconds,
+        float fadeOutSeconds,
         Color fogColor,
         float fogStart,
         float fogEnd,
@@ -164,9 +164,9 @@ public partial class PostEffectManager
         _runtimeController.Play(
             effectId,
             sourceEffect,
-            fadeInFrames,
-            holdFrames,
-            fadeOutFrames,
+            fadeInSeconds,
+            holdSeconds,
+            fadeOutSeconds,
             Mathf.Clamp01(intensity),
 
             // ----- Setup Parameters -----

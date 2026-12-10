@@ -1,4 +1,4 @@
-﻿// ==================================================
+// ==================================================
 // File: PostEffectManager.RadialBlur.cs
 // Created: 2026/11/11
 // Author: Fukano
@@ -18,9 +18,9 @@ public partial class PostEffectManager
     // ==================================================
 
     public static void PlayRadialBlur(
-        int fadeInFrames,
-        int holdFrames,
-        int fadeOutFrames,
+        float fadeInSeconds,
+        float holdSeconds,
+        float fadeOutSeconds,
         float intensity,
         Vector2 center,
         float innerRadius = 0.1f,
@@ -32,9 +32,9 @@ public partial class PostEffectManager
             return;
 
         manager.StartRadialBlurEffectInternal(
-            fadeInFrames,
-            holdFrames,
-            fadeOutFrames,
+            fadeInSeconds,
+            holdSeconds,
+            fadeOutSeconds,
             intensity,
             center,
             innerRadius,
@@ -61,9 +61,9 @@ public partial class PostEffectManager
 
     public static void PlayRadialBlur(
         string effectId,
-        int fadeInFrames,
-        int holdFrames,
-        int fadeOutFrames,
+        float fadeInSeconds,
+        float holdSeconds,
+        float fadeOutSeconds,
         float intensity,
         Vector2 center,
         float innerRadius = 0.1f,
@@ -76,9 +76,9 @@ public partial class PostEffectManager
 
         manager.StartRadialBlurByIdInternal(
             effectId,
-            fadeInFrames,
-            holdFrames,
-            fadeOutFrames,
+            fadeInSeconds,
+            holdSeconds,
+            fadeOutSeconds,
             intensity,
             center,
             innerRadius,
@@ -126,9 +126,9 @@ public partial class PostEffectManager
     // ----- Start Default Radial Blur -----
 
     private void StartRadialBlurEffectInternal(
-        int fadeInFrames,
-        int holdFrames,
-        int fadeOutFrames,
+        float fadeInSeconds,
+        float holdSeconds,
+        float fadeOutSeconds,
         float intensity,
         Vector2 center,
         float innerRadius,
@@ -138,9 +138,9 @@ public partial class PostEffectManager
     {
         StartRadialBlurByIdInternal(
             DefaultRadialBlurId,
-            fadeInFrames,
-            holdFrames,
-            fadeOutFrames,
+            fadeInSeconds,
+            holdSeconds,
+            fadeOutSeconds,
             intensity,
             center,
             innerRadius,
@@ -166,9 +166,9 @@ public partial class PostEffectManager
 
     private void StartRadialBlurByIdInternal(
         string effectId,
-        int fadeInFrames,
-        int holdFrames,
-        int fadeOutFrames,
+        float fadeInSeconds,
+        float holdSeconds,
+        float fadeOutSeconds,
         float intensity,
         Vector2 center,
         float innerRadius,
@@ -188,9 +188,9 @@ public partial class PostEffectManager
         _runtimeController.Play(
             effectId,
             sourceEffect,
-            fadeInFrames,
-            holdFrames,
-            fadeOutFrames,
+            fadeInSeconds,
+            holdSeconds,
+            fadeOutSeconds,
             Mathf.Clamp01(intensity),
 
             // ----- Setup Parameters -----

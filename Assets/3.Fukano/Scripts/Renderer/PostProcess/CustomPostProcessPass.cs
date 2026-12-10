@@ -56,6 +56,11 @@ public class CustomPostProcessPass : ScriptableRenderPass
 
         TextureHandle source = resourceData.activeColorTexture;
         TextureHandle depth = resourceData.cameraDepthTexture;
+        var savedSceneDepth = SkyshaftCharacterView.GetSceneDepthFallback(cameraData.camera);
+        TextureHandle sceneDepthFallback = savedSceneDepth != null
+            ? renderGraph.ImportTexture(savedSceneDepth) : TextureHandle.nullHandle;
+        if (!depth.IsValid() && sceneDepthFallback.IsValid())
+            depth = sceneDepthFallback;
 
         if (!source.IsValid())
             return;
@@ -160,6 +165,7 @@ public class CustomPostProcessPass : ScriptableRenderPass
                 renderGraph,
                 source,
                 depth,
+                sceneDepthFallback,
                 descriptor,
                 effectIndex
             );

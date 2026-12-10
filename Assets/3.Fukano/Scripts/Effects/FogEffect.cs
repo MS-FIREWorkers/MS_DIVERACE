@@ -173,6 +173,12 @@ public class FogEffect : CustomPostEffect
         RenderTextureDescriptor descriptor,
         int effectIndex)
     {
+        return RecordEffect(renderGraph, source, depth, TextureHandle.nullHandle, descriptor, effectIndex);
+    }
+
+    public override TextureHandle RecordEffect(RenderGraph renderGraph, TextureHandle source,
+        TextureHandle depth, TextureHandle sceneDepthFallback, RenderTextureDescriptor descriptor, int effectIndex)
+    {
         if (!source.IsValid() || !depth.IsValid())
             return source;
 
@@ -187,6 +193,7 @@ public class FogEffect : CustomPostEffect
             renderGraph,
             source,
             depth,
+            sceneDepthFallback,
             descriptor,
             material,
             0,
