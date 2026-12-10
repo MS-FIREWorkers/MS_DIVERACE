@@ -207,6 +207,10 @@ public class PlayerState_WallSide : PlayerState_Base
         _controller.Animation.ClearWallIKContact();
         _controller.Animation.DisableArmIK();
 
+        // イベント発火
+        _controller.NotifyWallSlideEnded();
+
+
         Debug.Log("WallSide Exit");
     }
 
@@ -349,12 +353,14 @@ public class PlayerState_WallSide : PlayerState_Base
         if (exitType == WallSideExitType.Input || exitType == WallSideExitType.Edge)
         {
             float bonusSpeed = CalculateExitBonusSpeed();
-            _controller.Movement.ApplyImpulse(Vector3.down * bonusSpeed);
+            if (bonusSpeed > 0.0f)
+            {
+                _controller.Movement.ApplyImpulse(Vector3.down * bonusSpeed);
+
+                // イベント発火
+                _controller.NotifyWallSlideBonus(bonusSpeed);
+            }
         }
-
-
-        // イベント発火
-        _controller.NotifyWallSlideEnded();
 
         _controller.StateMachine.ChangeState(_controller.StateMachine.StateFreeFall);
     }
@@ -397,14 +403,7 @@ public class PlayerState_WallSide : PlayerState_Base
     // --------------------------------------------------
     private float CalculateExitBonusSpeed()
     {
-        if (_maxSlideTime <= 0.0f)
-        {
-            return _maxExitBonusSpeed;
-        }
-
-        float time = Mathf.Max(0.0f, _slideElapsedTime - _minSlideTime);
-        
-        float ratio = Mathf.Clamp01(time / _maxSlideTime - _minSlideTime);
+        float ratio = Mathf.InverseLerp(_minSlideTime, _maxSlideTime, _slideElapsedTime);
 
         return _maxExitBonusSpeed * ratio;
     }

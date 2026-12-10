@@ -52,11 +52,11 @@ public class Player_CharacterController : MonoBehaviour
     public event Action<PlayerImpactType> OnObstacleCollision;
     public event Action OnWallSlideStarted;
     public event Action OnWallSlideEnded;
+    public event Action<float> OnWallSlideBonus;
 
     public event Action<Vector3> OnNearMissStarted;
     public event Action OnNearMissSucceeded;
     public event Action OnNearMissFailed;
-
 
     // --------------------------------------------------
     // ----- Unity Events -----
@@ -126,16 +126,18 @@ public class Player_CharacterController : MonoBehaviour
     {
         OnWallSlideEnded?.Invoke();
     }
+    public void NotifyWallSlideBonus(float bonusSpeed)
+    {
+        OnWallSlideBonus?.Invoke(bonusSpeed);
+    }
     public void NotifyNearMissStarted(Vector3 escapeDirection)
     {
         OnNearMissStarted?.Invoke(escapeDirection);
     }
-
     public void NotifyNearMissSucceeded()
     {
         OnNearMissSucceeded?.Invoke();
     }
-
     public void NotifyNearMissFailed()
     {
         OnNearMissFailed?.Invoke();

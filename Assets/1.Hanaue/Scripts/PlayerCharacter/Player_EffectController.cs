@@ -112,9 +112,11 @@ public class Player_EffectController : MonoBehaviour
         _characterController.OnObstacleCollision += HandleObstacleCollision;
         _characterController.OnWallSlideStarted += HandleWallSlideStarted;
         _characterController.OnWallSlideEnded += HandleWallSlideEnded;
+        _characterController.OnWallSlideBonus += HandleWallSlideBonus;
         _characterController.OnNearMissStarted += HandleNearMissStarted;
         _characterController.OnNearMissSucceeded += HandleNearMissSucceeded;
         _characterController.OnNearMissFailed += HandleNearMissFailed;
+
     }
     private void OnDisable()
     {
@@ -122,6 +124,7 @@ public class Player_EffectController : MonoBehaviour
         _characterController.OnObstacleCollision -= HandleObstacleCollision;
         _characterController.OnWallSlideStarted -= HandleWallSlideStarted;
         _characterController.OnWallSlideEnded -= HandleWallSlideEnded;
+        _characterController.OnWallSlideBonus -= HandleWallSlideBonus;
         _characterController.OnNearMissStarted -= HandleNearMissStarted;
         _characterController.OnNearMissSucceeded -= HandleNearMissSucceeded;
         _characterController.OnNearMissFailed -= HandleNearMissFailed;
@@ -270,20 +273,28 @@ public class Player_EffectController : MonoBehaviour
         _wallSideShakeHandle = _cameraController.PlayShake(_wallSideShakeData, CameraShakePlayMode.Additive);
         //_wallSideShakeHandle?.SetIntensity(_minFallIntensity);
 
-        AudioManager.Instance.PlaySE(AudioId.Cheers);
         Debug.Log("[Effect] WallSlideStarted");
     }
     private void HandleWallSlideEnded()
     {
         _isWallSliding = false;
 
+
+        Debug.Log("[Effect] WallSlideEnded");
+    }
+    private void HandleWallSlideBonus(float bonusSpeed)
+    {
         // ----- CameraShake -----
         _cameraController.StopShake(_wallSideShakeHandle);
         _wallSideShakeHandle = null;
 
         _cameraController.PlayShake(_wallSideExitShakeData); // 加速演出
 
-        Debug.Log("[Effect] WallSlideEnded");
+        // SE
+        AudioManager.Instance.PlaySE(AudioId.Cheers);
+
+        // SE
+        // コントローラー振動
     }
     // --------------------------------------------------
     // ----- NearMiss Handles -----

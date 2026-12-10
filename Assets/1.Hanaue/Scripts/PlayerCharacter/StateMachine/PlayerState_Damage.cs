@@ -34,6 +34,12 @@ public class PlayerState_Damage : PlayerState_Base
     private float _topDamageRotationSpeedMultiplier = 2.0f;
 
     // --------------------------------------------------
+    // ----- Collision Ignore Parameter -----
+    // --------------------------------------------------
+    private Vector3 _impactColliderPosition;
+    private readonly float _colliderMoveThreshold = 0.001f;
+
+    // --------------------------------------------------
     // ----- Constructor -----
     // --------------------------------------------------
     public PlayerState_Damage(Player_CharacterController controller, PlayerMovement_ControlData controlData) : base(controller)
@@ -159,6 +165,12 @@ public class PlayerState_Damage : PlayerState_Base
     {
         _impactInfo = impactInfo;
         _additionalVelocity = additionalVelocity;
+
+        // 衝突時の障害物の座標を保存
+        if (impactInfo.Collider != null)
+        {
+            _impactColliderPosition = impactInfo.Collider.transform.position;
+        }
     }
 
     // --------------------------------------------------
@@ -291,12 +303,28 @@ public class PlayerState_Damage : PlayerState_Base
     // --------------------------------------------------
     private Collider GetIgnoreCollider()
     {
+        Collider target = _impactInfo.Collider;
+        if (target == null)
+        {
+            return null;
+        }
+
+        // バリアは無視しない
         if (_impactInfo.ImpactType == PlayerImpactType.BarrierSide ||
             _impactInfo.ImpactType == PlayerImpactType.BarrierSlope)
         {
             return null;
         }
 
-        return _impactInfo.Collider;
+        // 衝突時からの座標変化量
+        Vector3 positionDifference = target.transform.position - _impactColliderPosition;
+        // 座標が変化していない場合は除外しない
+        if (positionDifference.sqrMagnitude <= _colliderMoveThreshold * _colliderMoveThreshold)
+        {
+            return null;
+        }
+
+        // 座標が変化している場合は除外
+        return target;
     }
 }
