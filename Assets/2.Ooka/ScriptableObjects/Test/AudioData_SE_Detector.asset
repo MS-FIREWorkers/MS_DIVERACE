@@ -22,4 +22,5 @@ MonoBehaviour:
   _maxDistance: 50
   _rolloffMode: 0
   _dopplerLevel: 1
-  _fadeOutTime: 5
+  _fadeInTime: 7
+  _fadeOutTime: 7

@@ -12,7 +12,7 @@
 - AudioIdの自動生成（`AudioLibrary`の保存時に`AudioId.cs`を更新）
 - BGMのフェードアウト・フェードイン、クロスフェード
 - SEの2D再生・3D再生（ループするSEを含む）
-- SEのフェードアウト停止（クリップごとの時間設定）と、すべてのSEの一括停止
+- SEのフェードイン・フェードアウト停止（クリップごとの時間設定）と、すべてのSEの一括停止
 - AudioMixerによるMaster・BGM・SEの音量調整
 - シーン上の3D音源の制御（遮蔽、接近速度、落下速度）
 
@@ -22,7 +22,7 @@
 |---|---|
 | AudioManager（シングルトン、BGM・SE再生、Mixer音量） | 実装済み。本編にマージ済み |
 | AudioData・AudioLibrary・AudioId（自動生成） | 実装済み。本編にマージ済みで、使用できている |
-| SEのループ再生、`StopSE`、`StopAllSE` | 実装済み。`AudioManagerTester`のキー操作で確認する（10章）。本編での使用状況は未確認 |
+| SEのループ再生、フェードイン、`StopSE`、`StopAllSE` | 実装済み。`AudioManagerTester`のキー操作で確認する（10章）。本編での使用状況は未確認 |
 | ManagedAudioSource・3Dコントローラー | 実装済み。検証シーンで動作確認済み |
 
 「実装済み」はコードが存在することを示し、「本編で動作確認済み」を意味しません。
@@ -78,7 +78,7 @@ flowchart LR
 ### 2.3 音量の決まり方
 
 - **BGM**：`AudioData.Volume` × フェード係数（0～1）
-- **SE（AudioManagerから再生）**：`AudioData.Volume`（停止時のフェード中は0へ下がる）
+- **SE（AudioManagerから再生）**：`AudioData.Volume`（再生開始のフェードイン中は0から上がり、停止時のフェード中は0へ下がる）
 - **シーン上の音源**：`AudioData.Volume` × 各コントローラーの補正値（最終的な上限は1）
 
 いずれもAudioMixerの`BGM`または`SE`グループを通るため、プレイヤーの音量設定（Mixer）が最後に掛かります。フェードは、Mixerではなく`AudioSource.volume`で行うため、音量設定とは独立しています。
@@ -139,11 +139,12 @@ Projectウィンドウで右クリック → Create → Audio → AudioData で�
 | Min Distance / Max Distance | 3Dの減衰距離 |
 | Rolloff Mode | 3Dの減衰方式 |
 | Doppler Level | ドップラー効果の強さ（0～5） |
+| **Fade In Time** | `AudioManager`でSEを再生するときの、フェードイン時間（秒）。0の場合は、フェードインせずに、基準音量ですぐに再生する |
 | **Fade Out Time** | `StopSE`で停止するときの、フェードアウト時間（秒）。0の場合は、フェードアウトせずに即座に停止する |
 
 `ApplyTo(AudioSource)`で、AudioSourceに上記の設定を適用できます（再生は行いません）。出力先のMixerグループは、`AudioManager.Instance.GetMixerGroup(Channel)`で取得します。
 
-`Fade Out Time`は、SEの停止にだけ使用します。BGMのフェード時間は、`PlayBGM`・`StopBGM`の引数で指定します。既存のAudioDataは0のままなので、動作は変わりません。
+`Fade In Time`と`Fade Out Time`は、`AudioManager`から再生・停止するSEにだけ使用します。BGMのフェード時間は、`PlayBGM`・`StopBGM`の引数で指定します。シーン上の音源（`ManagedAudioSource`）には使用しません。既存のAudioDataは0のままなので、動作は変わりません。
 
 ## 5. AudioIdとAudioLibrary
 
@@ -240,6 +241,7 @@ Inspectorの設定項目は次のとおりです。
 - 上書きのとき、ループ中の音は、ほかに上書きできる音がある限り上書きしません。フェードアウト中の音は、上書きの対象です。
 - `PlaySE`は、AudioDataのSpatial Blendにかかわらず2D、`PlaySEAt`は3Dで再生します。
 - `Loop`がオンのAudioDataは、ループ再生されます。停止するまで鳴り続けます。
+- AudioDataの`Fade In Time`が0より大きい場合は、音量0から基準音量まで、その時間でフェードインして再生します。ループするSEと、1回だけ鳴るSEのどちらも対象です。
 - 2Dのループ音（`PlaySE`）は、同じ音がすでに再生中なら、重ねずに何もしません。
 - 3Dのループ音（`PlaySEAt`）は、呼び出すたびに別の音として再生します。
 - AudioDataのChannelが`SE`でない場合は、警告が出ますが、SEグループで再生されます。
@@ -249,9 +251,10 @@ Inspectorの設定項目は次のとおりです。
 - `StopSE`は、指定したAudioDataを再生中のSEを、すべて止めます。
 - フェードアウト時間を省略した場合は、AudioDataの`Fade Out Time`を使います。引数で指定した場合は、その時間を使います。0以下の場合は、フェードアウトせずに即座に止めます。
 - すでにフェードアウト中の音は、そのまま続きます（0以下を指定すると、その場で止まります）。
+- フェードイン中に停止した場合は、フェードインを中断し、その時点の音量からフェードアウトします。
 - `StopAllSE`は、再生中のすべてのSEを止めます。時間を省略した場合は、音ごとに、そのAudioDataの`Fade Out Time`を使います。
 - BGMと、シーン上の音源（`ManagedAudioSource`）は、`StopSE`・`StopAllSE`の対象外です。
-- フェードは`AudioSource.volume`で行い、`Time.unscaledDeltaTime`で進みます。
+- フェードイン・フェードアウトは、`AudioSource.volume`で行い、`Time.unscaledDeltaTime`で進みます。
 
 ### 6.5 Mixer音量
 
@@ -307,6 +310,8 @@ AudioManager.Instance.StopSE(AudioId.SE_FallingWind);                    // Audi
 AudioManager.Instance.StopSE(AudioId.SE_FallingWind, fadeOutTime: 0.5f); // 時間を指定
 AudioManager.Instance.StopAllSE();                                       // 再生中のすべてのSEを停止
 ```
+
+フェードインは、AudioDataの`Fade In Time`を設定するだけで、`PlaySE`・`PlaySEAt`の呼び出しは変わりません。
 
 AudioDataを直接渡す場合（`AudioLibrary`に登録しない音）：
 

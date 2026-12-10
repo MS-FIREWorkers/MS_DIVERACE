@@ -70,6 +70,9 @@ public class AudioData : ScriptableObject
     // ==================================================
 
     [Header("フェード設定")]
+    [Tooltip("AudioManagerでSEを再生するときの、フェードイン時間（秒）。0の場合は、フェードインせずに、基準音量ですぐに再生する")]
+    [SerializeField, Min(0f)] private float _fadeInTime = 0f;
+
     [Tooltip("AudioManager.StopSEで停止するときの、フェードアウト時間（秒）。0の場合は、フェードアウトせずに即座に停止する")]
     [SerializeField, Min(0f)] private float _fadeOutTime = 0f;
 
@@ -82,6 +85,7 @@ public class AudioData : ScriptableObject
     public AudioChannel Channel => _channel;
     public float Volume => _volume;
     public bool Loop => _loop;
+    public float FadeInTime => _fadeInTime;
     public float FadeOutTime => _fadeOutTime;
 
 
