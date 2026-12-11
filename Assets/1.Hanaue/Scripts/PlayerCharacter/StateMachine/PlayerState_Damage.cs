@@ -37,7 +37,9 @@ public class PlayerState_Damage : PlayerState_Base
     // ----- Collision Ignore Parameter -----
     // --------------------------------------------------
     private Vector3 _impactColliderPosition;
+    private Quaternion _impactColliderRotation;
     private readonly float _colliderMoveThreshold = 0.001f;
+    private readonly float _colliderRotateThreshold = 0.01f;
 
     // --------------------------------------------------
     // ----- Constructor -----
@@ -170,6 +172,7 @@ public class PlayerState_Damage : PlayerState_Base
         if (impactInfo.Collider != null)
         {
             _impactColliderPosition = impactInfo.Collider.transform.position;
+            _impactColliderRotation = impactInfo.Collider.transform.rotation;
         }
     }
 
@@ -316,10 +319,16 @@ public class PlayerState_Damage : PlayerState_Base
             return null;
         }
 
-        // 衝突時からの座標変化量
+        // ----- 座標変化の確認 -----
         Vector3 positionDifference = target.transform.position - _impactColliderPosition;
-        // 座標が変化していない場合は除外しない
-        if (positionDifference.sqrMagnitude <= _colliderMoveThreshold * _colliderMoveThreshold)
+        bool hasMoved = positionDifference.sqrMagnitude > _colliderMoveThreshold * _colliderMoveThreshold;
+
+        // ----- 回転変化の確認 -----
+        float rotationDifference = Quaternion.Angle(_impactColliderRotation, target.transform.rotation);
+        bool hasRotated = rotationDifference > _colliderRotateThreshold;
+
+        // 座標・回転のどちらも変化していない場合は除外しない
+        if (!hasMoved && !hasRotated)
         {
             return null;
         }
