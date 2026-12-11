@@ -94,6 +94,9 @@ MonoBehaviour:
   _wallLookAhead: 10
   _wallLookSideOffset: 0
   _wallBlendDuration: 0.4
+  _nearMissMoveMultiplier: 5
+  _nearMissMinDistance: 0
+  _nearMissMaxDistance: 2
   _showDebugGizmo: 1
   _debugDownVectorLength: 10
 --- !u!114 &7895591080237566909

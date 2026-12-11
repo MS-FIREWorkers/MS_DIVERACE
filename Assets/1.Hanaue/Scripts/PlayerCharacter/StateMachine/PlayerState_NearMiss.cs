@@ -115,6 +115,11 @@ public class PlayerState_NearMiss : PlayerState_Base
         // ----- 位置補正 -----
         _controller.Movement.ApplyMovement(displacement);
 
+        // ----- NearMiss移動量の通知 -----
+        Vector3 actualDisplacement = _controller.transform.position - currentPosition;
+        _controller.NotifyNearMissMoved(actualDisplacement);
+
+
         // ----- 終了判定 -----
         if ((_targetPosition - _controller.transform.position).sqrMagnitude <= 0.000001f)
         {

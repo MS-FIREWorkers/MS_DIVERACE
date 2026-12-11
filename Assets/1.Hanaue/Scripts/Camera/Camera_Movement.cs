@@ -97,6 +97,15 @@ public class Camera_Movement : MonoBehaviour
     [SerializeField] private float _wallBlendDuration = 0.4f;
 
     // --------------------------------------------------
+    // ----- NearMiss Camera -----
+    // --------------------------------------------------
+    [Header("NearMiss Camera")]
+    [SerializeField, Min(0.0f)] private float _nearMissMoveMultiplier = 2.00f;
+    [SerializeField, Min(0.0f)] private float _nearMissMinDistance = 0.0f;
+    [SerializeField, Min(0.0f)] private float _nearMissMaxDistance = 1.0f;
+
+
+    // --------------------------------------------------
     // ----- Debug -----
     // --------------------------------------------------
     [Header("Debug")]
@@ -121,6 +130,9 @@ public class Camera_Movement : MonoBehaviour
     private Vector3 _lastWallNormal;
     private Vector3 _lastWallForward;
     private bool _wasWallSide;
+
+    private bool _applyNearMissMovement;
+    private float _currentNearMissMoveMultiplier = 1.0f;
 
     // --------------------------------------------------
     // ----- Unity Events -----
@@ -462,7 +474,86 @@ public class Camera_Movement : MonoBehaviour
 
         _wasWallSide = false;
 
+        // ----- NearMiss -----
+        _applyNearMissMovement = false;
+        _currentNearMissMoveMultiplier = 1.0f;
+
         // ----- FOV -----
         CurrentBaseFov = CalculateBaseFov(_fovFallSpeed);
     }
+
+    // --------------------------------------------------
+    // ----- Start NearMiss Move -----
+    // --------------------------------------------------
+    public void StartNearMissMove(Vector3 playerPosition, Vector3 escapeDirection)
+    {
+        _applyNearMissMovement = true;
+        _currentNearMissMoveMultiplier = 1.0f;
+
+        // ----- カメラからプレイヤーへの方向 -----
+        Vector3 cameraToPlayer = playerPosition - _cameraTransform.position;
+        cameraToPlayer.y = 0.0f;
+
+        // ----- 回避方向 -----
+        escapeDirection.y = 0.0f;
+
+        // ----- 水平距離 -----
+        float distance = cameraToPlayer.magnitude;
+
+        // ----- ゼロベクトルの確認 -----
+        if (distance < 0.0001f ||
+            escapeDirection.sqrMagnitude < 0.000001f)
+        {
+            return;
+        }
+
+        // ----- 正規化 -----
+        cameraToPlayer /= distance;
+        escapeDirection.Normalize();
+
+        // ----- 方向補正係数 -----
+        float dot = Vector3.Dot(cameraToPlayer, escapeDirection);
+        float directionRatio = Mathf.Clamp01((dot + 1.0f) * 0.5f);
+
+        // ----- 距離補正係数 -----
+        float distanceRatio = Mathf.InverseLerp(_nearMissMinDistance, _nearMissMaxDistance, distance);
+
+        // ----- 最終補正係数 -----
+        float ratio = directionRatio * distanceRatio;
+
+        // ----- 最終移動倍率 -----
+        _currentNearMissMoveMultiplier = Mathf.Lerp(1.0f, _nearMissMoveMultiplier, ratio);
+
+    }
+    // --------------------------------------------------
+    // ----- Apply NearMiss Displacement -----
+    // --------------------------------------------------
+    public void ApplyNearMissDisplacement(Vector3 displacement)
+    {
+        if (!_applyNearMissMovement)
+        {
+            return;
+        }
+
+        // ----- 水平移動量 -----
+        displacement.y = 0.0f;
+
+        // ----- カメラ移動量 -----
+        Vector3 cameraDisplacement = displacement * _currentNearMissMoveMultiplier;
+
+        // ----- カメラ移動 -----
+        _cameraTransform.position += cameraDisplacement;
+
+        // ----- FollowPivotの同期 -----
+        _followPivotPosition += cameraDisplacement;
+    }
+    // --------------------------------------------------
+    // ----- Stop NearMiss Move -----
+    // --------------------------------------------------
+    public void StopNearMissMove()
+    {
+        _applyNearMissMovement = false;
+        _currentNearMissMoveMultiplier = 1.0f;
+    }
+
 }
