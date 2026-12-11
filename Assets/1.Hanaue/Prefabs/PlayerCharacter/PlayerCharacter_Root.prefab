@@ -409,10 +409,10 @@ MonoBehaviour:
   _topEdgeGrazeMargin: 0.1
   _barrierSlopeNormalThreshold: 0.05
   _nearMissEscapeMargin: 0.3
-  _minAssistFallSpeed: 60
-  _maxAssistFallSpeed: 110
-  _minAssistMargin: 0.5
-  _maxAssistMargin: 0.75
+  _minAssistFallSpeed: 0
+  _maxAssistFallSpeed: 100
+  _minAssistMargin: 2
+  _maxAssistMargin: 3
 --- !u!114 &4280545058466580583
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1489,7 +1489,7 @@ ParticleSystem:
     serializedVersion: 6
     enabled: 1
     type: 4
-    angle: 20
+    angle: 0
     length: 5
     boxThickness: {x: 0, y: 0, z: 0}
     radiusThickness: 0.5
@@ -1694,7 +1694,7 @@ ParticleSystem:
     rateOverTime:
       serializedVersion: 2
       minMaxState: 0
-      scalar: 100
+      scalar: 150
       minScalar: 10
       maxCurve:
         serializedVersion: 2

@@ -55,9 +55,9 @@ public class Player_CollisionDetector : MonoBehaviour
     [Header("NearMiss Parameter")]
     [SerializeField, Min(0.0f)] private float _nearMissEscapeMargin = 0.3f; // ニアミス成立時に 
     [SerializeField, Min(0.0f)] private float _minAssistFallSpeed = 60.0f;     // 判定緩和が始まる落下速度
-    [SerializeField, Min(0.0f)] private float _maxAssistFallSpeed = 120.0f;    // 判定緩和が最大になる落下速度
-    [SerializeField, Min(0.0f)] private float _minAssistMargin = 0.0f;    // 最小許容距離
-    [SerializeField, Min(0.0f)] private float _maxAssistMargin = 0.5f;    // 最大許容距離
+    [SerializeField, Min(0.0f)] private float _maxAssistFallSpeed = 110.0f;    // 判定緩和が最大になる落下速度
+    [SerializeField, Min(0.0f)] private float _minAssistMargin = 0.5f;    // 最小許容距離
+    [SerializeField, Min(0.0f)] private float _maxAssistMargin = 0.75f;    // 最大許容距離
 
 
     // --------------------------------------------------

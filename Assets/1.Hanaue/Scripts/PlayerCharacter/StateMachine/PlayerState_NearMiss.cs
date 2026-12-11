@@ -11,7 +11,7 @@ public class PlayerState_NearMiss : PlayerState_Base
     // --------------------------------------------------
     // ----- Parameter -----
     // --------------------------------------------------
-    private float _escapeSpeed = 8.0f;
+    private float _escapeSpeed = 10.0f;
     private float _additionalFallSpeed = 10.0f;
 
     // --------------------------------------------------
