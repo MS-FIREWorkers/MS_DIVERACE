@@ -238,7 +238,7 @@ public class Player_EffectController : MonoBehaviour
         // PostEffect
         if (PostEffectManager.Instance != null)
         {
-            PostEffectManager.PlayRadialBlur(8, 30, 15, 0.2f, new Vector2(0.5f, 0.5f), 0.4f, 1.0f, 8, 0.2f);
+            PostEffectManager.PlayRadialBlur(0.1f, 0.5f, 0.2f, 0.2f, new Vector2(0.5f, 0.5f), 0.4f, 1.0f, 8, 0.2f);
         }
     }
     private void HandleObstacleCollision(PlayerImpactType collisionType)
@@ -317,7 +317,7 @@ public class Player_EffectController : MonoBehaviour
         // PostEffect
         if (PostEffectManager.Instance != null)
         {
-            PostEffectManager.PlayRadialBlur(8, 30, 15, 0.4f, new Vector2(0.5f, 0.5f), 0.2f, 1.0f, 8, 0.2f);
+            PostEffectManager.PlayRadialBlur(0.1f, 0.5f, 0.2f, 0.4f, new Vector2(0.5f, 0.5f), 0.2f, 1.0f, 8, 0.2f);
         }
     }
     private void HandleNearMissMoved(Vector3 displacement)
