@@ -3,7 +3,7 @@
     20261114  hanaue sho
 */
 
-Shader "Custom/ObstacleFilm"
+Shader "Custom/ObstacleFilm_NearMissRing"
 {
     // インスペクターに表示するパラメータ
     Properties
@@ -78,6 +78,19 @@ Shader "Custom/ObstacleFilm"
         _WallSlideColor ("Wall Slide Color", Color) = (0.1, 1.0, 0.4, 1.0)
         _WallSlideSideDotThreshold ("Wall Slide Side Dot Threshold", Range(0, 1)) = 0.7
         _WallSlidePostureThreshold ("Wall Slide Posture Threshold", Range(0, 1)) = 0.7
+        
+        [Header(Flow Particles)]
+        _FlowCellSize ("Flow Cell Size", Float) = 2.0
+        _FlowParticleDensity ("Flow Particle Density", Range(0.0, 1.0)) = 0.5
+
+        _FlowParticleSize ("Flow Particle Size", Float) = 0.06
+        _FlowTrailWidth ("Flow Trail Width", Float) = 0.025
+        _FlowTrailLength ("Flow Trail Length", Float) = 0.6
+
+        _FlowSpeed ("Flow Speed", Float) = 4.0
+        _FlowColor ("Flow Color", Color) = (1.0, 1.0, 1.0, 1.0)
+        _FlowIntensity ("Flow Intensity", Range(0.0, 1.0)) = 0.8
+
 
         [Header(Color)]
         _Color ("Color", Color) = (1, 1, 1, 1)
@@ -199,6 +212,18 @@ Shader "Custom/ObstacleFilm"
                 half4 _WallSlideColor;
                 float _WallSlidePostureThreshold;
                 float _WallSlideSideDotThreshold;
+
+                // ----- Flow Particles -----
+                float _FlowCellSize;
+                float _FlowParticleDensity;
+
+                float _FlowParticleSize;
+                float _FlowTrailWidth;
+                float _FlowTrailLength;
+
+                float _FlowSpeed;
+                half4 _FlowColor;
+                float _FlowIntensity;
 
                 half4 _Color;
             CBUFFER_END
@@ -855,6 +880,115 @@ Shader "Custom/ObstacleFilm"
                 centerMask = centerCircleMask * horizontalFade * verticalFade;
             }
 
+            // ==================================================
+            // ----- Flow Particles -----
+            // 側面上に下方向へ移動する粒子とトレイルを生成する
+            // ==================================================
+            float CalculateFlowParticles(float3 positionWS, float3 normalWS)
+            {
+                // ----- 表示条件 -----
+                if (_FlowIntensity <= 0.0 || _FlowParticleDensity <= 0.0)
+                {
+                    return 0.0;
+                }
+
+                // ワールド法線から側面かどうかを判定
+                float3 normal = normalize(normalWS);
+                // 上面・下面には表示しない
+                if (abs(normal.y) >= 0.5)
+                {
+                    return 0.0;
+                }
+
+                // ----- Flow Coordinates -----
+                // 面の水平方向を取得
+                // Y軸回転した障害物にも対応する
+                float3 tangent = normalize(cross(float3(0.0, 1.0, 0.0), normal));
+
+                // ワールド座標を基準とした2次元座標
+                float horizontal = dot(positionWS, tangent);
+
+                // 座標を上方向へスクロールさせることで模様を下へ流す
+                float vertical = positionWS.y + _FlowSpeed * _Time.y;
+
+                float cellSize = max(_FlowCellSize, 0.001);
+
+                // セル単位の座標
+                float2 flowUV = float2(horizontal, vertical) / cellSize;
+
+                // 現在のセル
+                float2 baseCell = floor(flowUV);
+
+                // ----- Particle Parameters -----
+                // 粒子とトレイルの大きさ
+                // 隣接セルまで広がりすぎないように制限
+                float particleSize = min(max(_FlowParticleSize, 0.001), cellSize * 0.2);
+                float trailWidth = min(max(_FlowTrailWidth, 0.001), cellSize * 0.2);
+                float trailLength = min(max(_FlowTrailLength, 0.001), cellSize * 0.8);
+
+                float flowMask = 0.0;
+
+                // ----- Particle Generation -----
+                // トレイルがセル境界を越えても途切れないよう
+                // 上下の隣接セルも確認する
+                [unroll]
+                for (int y = -1; y <= 1; y++)
+                {
+                    float2 cell = baseCell + float2(0.0, (float)y);
+
+                    // セルごとに固定の乱数を生成
+                    float seed = dot(cell, float2(127.1, 311.7));
+
+                    // 粒子を配置するかどうか
+                    float spawn = step(Random(seed + 17.3), _FlowParticleDensity);
+
+                    // セル内の粒子位置をランダムに決定
+                    // セル境界から少し離して配置する
+                    float2 particlePosition = float2(
+                        0.25 + Random(seed + 43.7) * 0.5,
+                        0.20 + Random(seed + 79.1) * 0.6
+                    );
+
+                    // 粒子の中心座標
+                    float2 particleCenter = (cell + particlePosition) * cellSize;
+
+                    // フラグメントから粒子中心への相対座標
+                    float2 delta = flowUV * cellSize - particleCenter;
+
+                    // ----- Particle Head -----
+                    // 粒子の頭を小さな円として描画
+                    float headDistance = length(delta);
+
+                    float headMask = 1.0 - smoothstep(particleSize * 0.4, particleSize, headDistance);
+
+                    // ----- Particle Trail -----
+                    // トレイルは移動方向と逆側（上方向）へ伸ばす
+                    float trailT = saturate(delta.y / trailLength);
+
+                    // トレイルの先端ほど細くする
+                    float currentWidth = trailWidth * (1.0 - trailT * 0.7);
+
+                    // 横方向の細さ
+                    float trailHorizontal = 1.0 - smoothstep(currentWidth * 0.3, currentWidth, abs(delta.x));
+
+                    // 頭より上側だけ表示し、先端に向かって薄くする
+                    float trailVertical = step(0.0, delta.y) * (1.0 - smoothstep(0.0, trailLength, delta.y));
+
+                    float trailMask = trailHorizontal * trailVertical;
+
+                    // ----- Combine -----
+                    // 頭とトレイルを合成
+                    float particleMask = max(headMask, trailMask);
+
+                    // 粒子の配置確率を適用
+                    particleMask *= spawn;
+
+                    // 複数粒子のマスクを合成
+                    flowMask = max(flowMask, particleMask);
+                }
+
+                return saturate(flowMask);
+            }
 
 
             // ==================================================
@@ -935,6 +1069,17 @@ Shader "Custom/ObstacleFilm"
                 // ----- Landing Center Marker -----
                 color.rgb = lerp(color.rgb, half3(0.0, 0.0, 0.0), centerMask);
                 color.a = max(color.a, centerMask);
+                
+                // ----- Flow Particles -----
+                // 下方向に流れる白い粒子を既存の膜に重ねる
+                // 粒子とトレイルのマスクを取得
+                float flowMask = CalculateFlowParticles(IN.positionWS, IN.normalWS);
+                // 色と透明度を反映
+                float flowAlpha = saturate(flowMask * _FlowIntensity * _FlowColor.a);
+                // 粒子の部分を指定色に変更
+                color.rgb = lerp(color.rgb, _FlowColor.rgb, flowAlpha);
+                // 透明な膜でも粒子が表示されるようにする
+                color.a = max(color.a, flowAlpha);
 
                 return color;
             }

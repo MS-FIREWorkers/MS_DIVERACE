@@ -8,7 +8,7 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: ObstacleFilm_Material
-  m_Shader: {fileID: 4800000, guid: da171fdbf92c5c542ab4d8ac79c1843b, type: 3}
+  m_Shader: {fileID: 4800000, guid: 33541131f7393c240becb3d5e9cfbce9, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
@@ -111,6 +111,13 @@ Material:
     - _DstBlend: 10
     - _DstBlendAlpha: 10
     - _EnvironmentReflections: 1
+    - _FlowCellSize: 10
+    - _FlowIntensity: 0.8
+    - _FlowParticleDensity: 0.8
+    - _FlowParticleSize: 0.2
+    - _FlowSpeed: 150
+    - _FlowTrailLength: 50
+    - _FlowTrailWidth: 0.2
     - _FresnelPower: 1
     - _FresnelStrength: 0.377
     - _GlossMapScale: 0
@@ -169,6 +176,7 @@ Material:
     - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
     - _Color: {r: 1, g: 1, b: 1, a: 1}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
+    - _FlowColor: {r: 0.7246778, g: 0.90513486, b: 0.9924528, a: 1}
     - _LandingColorCenter: {r: 0.9245283, g: 0.17333527, b: 0.100302614, a: 0.64705884}
     - _LandingColorNearMiss: {r: 0.18914193, g: 0.79884243, b: 0.87169814, a: 0.78431374}
     - _LandingColorOffset: {r: 1, g: 0.95462173, b: 0.2783019, a: 0.5176471}

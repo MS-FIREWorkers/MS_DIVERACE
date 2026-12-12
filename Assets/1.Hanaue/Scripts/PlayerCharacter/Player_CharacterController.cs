@@ -55,6 +55,7 @@ public class Player_CharacterController : MonoBehaviour
     public event Action<float> OnWallSlideBonus;
 
     public event Action<Vector3> OnNearMissStarted;
+    public event Action<Vector3> OnNearMissMoved;
     public event Action OnNearMissSucceeded;
     public event Action OnNearMissFailed;
 
@@ -133,6 +134,10 @@ public class Player_CharacterController : MonoBehaviour
     public void NotifyNearMissStarted(Vector3 escapeDirection)
     {
         OnNearMissStarted?.Invoke(escapeDirection);
+    }
+    public void NotifyNearMissMoved(Vector3 displacement)
+    {
+        OnNearMissMoved?.Invoke(displacement);
     }
     public void NotifyNearMissSucceeded()
     {

@@ -115,9 +115,9 @@ public class Player_EffectController : MonoBehaviour
         _characterController.OnWallSlideEnded += HandleWallSlideEnded;
         _characterController.OnWallSlideBonus += HandleWallSlideBonus;
         _characterController.OnNearMissStarted += HandleNearMissStarted;
+        _characterController.OnNearMissMoved += HandleNearMissMoved;
         _characterController.OnNearMissSucceeded += HandleNearMissSucceeded;
         _characterController.OnNearMissFailed += HandleNearMissFailed;
-
     }
     private void OnDisable()
     {
@@ -127,8 +127,11 @@ public class Player_EffectController : MonoBehaviour
         _characterController.OnWallSlideEnded -= HandleWallSlideEnded;
         _characterController.OnWallSlideBonus -= HandleWallSlideBonus;
         _characterController.OnNearMissStarted -= HandleNearMissStarted;
+        _characterController.OnNearMissMoved -= HandleNearMissMoved;
         _characterController.OnNearMissSucceeded -= HandleNearMissSucceeded;
         _characterController.OnNearMissFailed -= HandleNearMissFailed;
+        
+        _cameraController?.StopNearMissMove();
 
         _isWallSliding = false;
 
@@ -302,6 +305,9 @@ public class Player_EffectController : MonoBehaviour
     // --------------------------------------------------
     private void HandleNearMissStarted(Vector3 escapeDirection)
     {
+        // ----- Camera Movement -----
+        _cameraController.StartNearMissMove(escapeDirection);
+
         // ----- CameraShake -----
         if (_nearMissStartShakeData != null)
         {
@@ -314,9 +320,16 @@ public class Player_EffectController : MonoBehaviour
             PostEffectManager.PlayRadialBlur(8, 30, 15, 0.4f, new Vector2(0.5f, 0.5f), 0.2f, 1.0f, 8, 0.2f);
         }
     }
+    private void HandleNearMissMoved(Vector3 displacement)
+    {
+        _cameraController.ApplyNearMissDisplacement(displacement);
+    }
     private void HandleNearMissSucceeded()
     {
         AudioManager.Instance.PlaySE(AudioId.Applause);
+
+        // ----- Camera Movement -----
+        _cameraController.StopNearMissMove();
 
         // ----- CameraShake -----
         if (_nearMissSuccessShakeData != null)
@@ -326,6 +339,8 @@ public class Player_EffectController : MonoBehaviour
     }
     private void HandleNearMissFailed()
     {
+        // ----- Camera Movement -----
+        _cameraController.StopNearMissMove();
     }
 
     // --------------------------------------------------
