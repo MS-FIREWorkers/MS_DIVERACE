@@ -31,8 +31,14 @@ public sealed class SkyshaftPrototype : MonoBehaviour
     [Tooltip("円の面に沿って放射状に広がる光の本数。0で非表示。")]
     [Range(0, 64)] public int rayCount = 8;
 
+    [Tooltip("面に沿って広がる光だけの位置補正。本体を基準としたローカルXYZで指定します。円や当たり判定は動きません。")]
+    public Vector3 rayPositionOffset = Vector3.zero;
+
     [Tooltip("円の面に垂直な方向へ伸びる光の本数。0で非表示。")]
     [Range(0, 64)] public int depthRayCount = 8;
+
+    [Tooltip("奥行き方向へ伸びる光だけの位置補正。本体を基準としたローカルXYZで指定します。円や当たり判定は動きません。")]
+    public Vector3 depthRayPositionOffset = Vector3.zero;
 
     [Tooltip("円の法線から外側へ開く角度。0度で垂直、90度で円の面と平行。")]
     [Range(0f, 90f)] public float depthSpreadAngle = 25f;
@@ -55,6 +61,12 @@ public sealed class SkyshaftPrototype : MonoBehaviour
     [Range(0f, 1f)] public float previewWhiteout;
 
     [Header("Playback (Inspector button in Play mode)")]
+    [Tooltip("Timed：従来の時間指定。Start And End Triggers：開始判定で白くし、終了判定まで維持。変更は次回の開始から反映します。")]
+    public SkyshaftPlaybackMode playbackMode;
+    [Tooltip("White Plane：従来の白い板。Character And UI Only：全画面フェード＋キャラ・UIの描画を分離します。")]
+    public SkyshaftBackgroundMode backgroundMode;
+    [Tooltip("キャラ・UI専用描画中もVolumeと自作ポストエフェクトを維持します。Fog用の背景深度も保存し、白フェードに伴う色の戻り方を保ちます。効果の残り時間は変更しません。")]
+    public bool preservePostEffects = true;
     [Min(0.01f)] public float fadeIn = 0.2f;
     [Min(0f)] public float hold = 0.1f;
     [Min(0.01f)] public float fadeOut = 1f;
@@ -74,7 +86,8 @@ public sealed class SkyshaftPrototype : MonoBehaviour
     Material rayMaterial, whiteMaterial;
 
     bool playing, completed;
-    float elapsed;
+    readonly SkyshaftPlayback playback = new SkyshaftPlayback();
+    SkyshaftCharacterView isolatedView;
     Camera cachedCamera;
     Transform taggedCharacter;
     float nextCharacterSearch;
@@ -368,28 +381,10 @@ public sealed class SkyshaftPrototype : MonoBehaviour
 
         if (Application.isPlaying && playing)
         {
-            elapsed += Time.deltaTime;
-            float attack = Mathf.Max(0.01f, fadeIn);
-            float release = Mathf.Max(0.01f, fadeOut);
-
-            // SmoothStepで開始・終了をなだらかにし、直線的な透明度変化を和らげる。
-            if (elapsed < attack)
-            { 
-                previewWhiteout = Mathf.SmoothStep(0, 1, elapsed / attack);
-            }
-            else
-            {
-                // 白く覆い終えたら入口と光の筋を消し、背景用の板だけで復帰させる。
-                // 維持時間中はSmoothStepへ負の値が入り、0に丸められるため白さ1を保つ。
-                completed = true;
-                previewWhiteout = 1f - Mathf.SmoothStep(0, 1, (elapsed - attack - hold) / release);
-            }
-
-            if (elapsed >= attack + hold + release)
-            {
-                playing = false;
-                previewWhiteout = 0;
-            }
+            playback.Tick(Time.deltaTime);
+            previewWhiteout = playback.Opacity;
+            playing = playback.IsPlaying;
+            completed |= playback.ReachedWhite || !playing;
         }
 
         UpdateVisuals();
@@ -419,7 +414,8 @@ public sealed class SkyshaftPrototype : MonoBehaviour
 
             // 板の中心を外側へ移動し、根元が白い円と重なるように配置する。
             var start = EntranceBoundary((angle + 90f) * Mathf.Deg2Rad) * entranceRadius * 0.75f;
-            rays[i].localPosition = start + rotation * new Vector3(0, length * 0.5f, -0.02f);
+            // 光全体に同じローカル座標の補正を加え、本体とは独立して移動させる。
+            rays[i].localPosition = rayPositionOffset + start + rotation * new Vector3(0, length * 0.5f, -0.02f);
             rays[i].localRotation = rotation;
             rays[i].localScale = new Vector3(rayWidth * (i % 2 == 0 ? 1f : 0.7f), length, 1);
             rays[i].gameObject.SetActive(!completed);
@@ -439,7 +435,8 @@ public sealed class SkyshaftPrototype : MonoBehaviour
 
             // 根元を円内で分散させ、全ての筋が同じ一点に重なるのを避ける。
             var start = EntranceBoundary(angle) * entranceRadius * (i % 2 == 0 ? 0.35f : 0.7f) + normal * 0.02f;
-            depthRays[i].localPosition = start + direction * length * 0.5f;
+            // 奥行きの光は、面に沿う光とは別の位置補正で調整できる。
+            depthRays[i].localPosition = depthRayPositionOffset + start + direction * length * 0.5f;
 
             // メッシュの長軸（ローカルY）を、光の進行方向に合わせる。
             depthRays[i].localRotation = Quaternion.FromToRotation(Vector3.up, direction);
@@ -455,6 +452,19 @@ public sealed class SkyshaftPrototype : MonoBehaviour
         var camera = ResolveCamera();
         background.gameObject.SetActive(camera != null && previewWhiteout > 0);
 
+        var targetCharacter = camera != null ? ResolveCharacter() : null;
+        // 新方式はPlayモード中だけ利用し、編集時にカメラやCanvasの設定を変更しない。
+        if (Application.isPlaying && backgroundMode == SkyshaftBackgroundMode.CharacterAndUIOnly && previewWhiteout > 0)
+        {
+            if (isolatedView == null) isolatedView = new SkyshaftCharacterView();
+            if (isolatedView.Update(camera, targetCharacter, previewWhiteout, preservePostEffects))
+            {
+                background.gameObject.SetActive(false);
+                return;
+            }
+        }
+        else if (isolatedView != null) isolatedView.Release();
+
         if (camera == null) 
             return;
 
@@ -462,7 +472,6 @@ public sealed class SkyshaftPrototype : MonoBehaviour
         float distance = Mathf.Max(camera.nearClipPlane + 0.1f, backgroundDistance);
 
         // キャラの描画範囲より奥へ白い板を置き、キャラを隠さず背景を白くする。
-        var targetCharacter = ResolveCharacter();
         if (targetCharacter != null)
         {
             // 内積でカメラの前方向の距離を求める。直線距離ではなく奥行きとして扱う。
@@ -506,8 +515,16 @@ public sealed class SkyshaftPrototype : MonoBehaviour
             return;
 
         // 経過時間と入口の表示状態を戻し、途中からでも最初から再生できるようにする。
-        elapsed = 0; completed = false; playing = true; previewWhiteout = 0;
+        playback.Start(playbackMode, fadeIn, hold, fadeOut);
+        completed = false; playing = true; previewWhiteout = 0;
         nextCharacterSearch = 0;
+    }
+
+    public bool EndWhiteout()
+    {
+        // 終了判定が開始前に来た場合や、すでに復帰中の場合は無視する。
+        if (!Application.isPlaying || !playback.WaitsForEndTrigger) return false;
+        return playback.End();
     }
 
     [ContextMenu("Reset Preview")]
@@ -515,6 +532,8 @@ public sealed class SkyshaftPrototype : MonoBehaviour
     {
         // 再生を止め、白い板を透明にし、入口と光の筋が見える初期状態へ戻す。
         playing = completed = false;
+        playback.Reset();
+        if (isolatedView != null) isolatedView.Release();
         previewWhiteout = 0;
         // 一度だけ発動する入口も、範囲へ入り直せば再び試せる状態に戻す。
         foreach (var trigger in GetComponentsInChildren<SkyshaftEntranceTrigger>(true))
@@ -524,6 +543,17 @@ public sealed class SkyshaftPrototype : MonoBehaviour
 
     void Clear()
     {
+        playback.Reset();
+        playing = false;
+        if (Application.isPlaying)
+        {
+            // 無効化・破棄の途中でも白飛び状態を残さず、次の有効化は初期状態から始める。
+            previewWhiteout = 0;
+            completed = false;
+            foreach (var trigger in GetComponentsInChildren<SkyshaftEntranceTrigger>(true))
+                trigger.ResetTrigger();
+        }
+        if (isolatedView != null) isolatedView.Release();
         // 先に生成ルートごとパーツを破棄し、共有していた素材もまとめて解放する。
         if (generated != null) Dispose(generated.gameObject);
             generated = entrance = background = null;

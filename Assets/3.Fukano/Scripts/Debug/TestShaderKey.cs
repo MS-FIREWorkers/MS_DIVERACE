@@ -8,9 +8,9 @@ public class TestShaderKey : MonoBehaviour
     void Start()
     {
         PostEffectManager.PlayFog(
-            30,
-            600,
-            30,
+            0.5f,
+            10f,
+            0.5f,
             (Color.red),
             0.0f,
             100.0f,

@@ -158,7 +158,7 @@ MonoBehaviour:
   _startDelay: 0
   _moveDirection: {x: 1, y: 0, z: 0}
   _moveDistance: 5
-  _moveSpeed: 100
+  _moveSpeed: 70
   _smoothTurn: 0
   _waypoints:
   - {x: 1000, y: 0, z: 0}
@@ -166,7 +166,7 @@ MonoBehaviour:
   _waypointWaitTime: 0
   _orbitPlane: 0
   _orbitRadius: 5
-  _orbitSpeed: 90
+  _orbitSpeed: 80
   _isRotating: 0
   _rotationSpeed: {x: 0, y: 90, z: 0}
 --- !u!1001 &9171046993886840686

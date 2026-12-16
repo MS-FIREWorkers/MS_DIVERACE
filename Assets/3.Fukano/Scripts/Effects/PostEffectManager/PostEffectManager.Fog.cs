@@ -18,29 +18,31 @@ public partial class PostEffectManager
     // ==================================================
 
     public static void PlayFog(
-        int fadeInFrames,
-        int holdFrames,
-        int fadeOutFrames,
+        float fadeInSeconds,
+        float holdSeconds,
+        float fadeOutSeconds,
         Color fogColor,
         float startDistance,
         float endDistance,
         float density,
         float intensity,
-        FogEffect.FogMode fogMode = FogEffect.FogMode.Linear)
+        FogEffect.FogMode fogMode = FogEffect.FogMode.Linear,
+        bool? keepPlaying = null)
     {
         if (!TryGetManager(out PostEffectManager manager))
             return;
 
         manager.StartFogEffectInternal(
-            fadeInFrames,
-            holdFrames,
-            fadeOutFrames,
+            fadeInSeconds,
+            holdSeconds,
+            fadeOutSeconds,
             fogColor,
             startDistance,
             endDistance,
             density,
             intensity,
-            fogMode
+            fogMode,
+            keepPlaying
         );
     }
 
@@ -61,30 +63,32 @@ public partial class PostEffectManager
 
     public static void PlayFog(
         string effectId,
-        int fadeInFrames,
-        int holdFrames,
-        int fadeOutFrames,
+        float fadeInSeconds,
+        float holdSeconds,
+        float fadeOutSeconds,
         Color fogColor,
         float startDistance,
         float endDistance,
         float density,
         float intensity,
-        FogEffect.FogMode fogMode = FogEffect.FogMode.Linear)
+        FogEffect.FogMode fogMode = FogEffect.FogMode.Linear,
+        bool? keepPlaying = null)
     {
         if (!TryGetManager(out PostEffectManager manager))
             return;
 
         manager.StartFogByIdInternal(
             effectId,
-            fadeInFrames,
-            holdFrames,
-            fadeOutFrames,
+            fadeInSeconds,
+            holdSeconds,
+            fadeOutSeconds,
             fogColor,
             startDistance,
             endDistance,
             density,
             intensity,
-            fogMode
+            fogMode,
+            keepPlaying
         );
     }
 
@@ -106,27 +110,29 @@ public partial class PostEffectManager
     // ----- Start Default Fog -----
 
     private void StartFogEffectInternal(
-        int fadeInFrames,
-        int holdFrames,
-        int fadeOutFrames,
+        float fadeInSeconds,
+        float holdSeconds,
+        float fadeOutSeconds,
         Color fogColor,
         float fogStart,
         float fogEnd,
         float fogDensity,
         float intensity,
-        FogEffect.FogMode fogMode)
+        FogEffect.FogMode fogMode,
+        bool? keepPlaying)
     {
         StartFogByIdInternal(
             DefaultFogId,
-            fadeInFrames,
-            holdFrames,
-            fadeOutFrames,
+            fadeInSeconds,
+            holdSeconds,
+            fadeOutSeconds,
             fogColor,
             fogStart,
             fogEnd,
             fogDensity,
             intensity,
-            fogMode
+            fogMode,
+            keepPlaying
         );
     }
 
@@ -146,15 +152,16 @@ public partial class PostEffectManager
 
     private void StartFogByIdInternal(
         string effectId,
-        int fadeInFrames,
-        int holdFrames,
-        int fadeOutFrames,
+        float fadeInSeconds,
+        float holdSeconds,
+        float fadeOutSeconds,
         Color fogColor,
         float fogStart,
         float fogEnd,
         float fogDensity,
         float intensity,
-        FogEffect.FogMode fogMode)
+        FogEffect.FogMode fogMode,
+        bool? keepPlaying)
     {
         FogEffect sourceEffect = GetEffectInternal<FogEffect>();
 
@@ -164,9 +171,9 @@ public partial class PostEffectManager
         _runtimeController.Play(
             effectId,
             sourceEffect,
-            fadeInFrames,
-            holdFrames,
-            fadeOutFrames,
+            fadeInSeconds,
+            holdSeconds,
+            fadeOutSeconds,
             Mathf.Clamp01(intensity),
 
             // ----- Setup Parameters -----
@@ -187,7 +194,8 @@ public partial class PostEffectManager
             (effect, value) =>
             {
                 effect.SetIntensity(value);
-            }
+            },
+            keepPlaying
         );
     }
 

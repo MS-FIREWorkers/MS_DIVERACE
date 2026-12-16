@@ -18,31 +18,33 @@ public partial class PostEffectManager
     // ==================================================
 
     public static void PlayLensDistortion(
-        int fadeInFrames,
-        int holdFrames,
-        int fadeOutFrames,
+        float fadeInSeconds,
+        float holdSeconds,
+        float fadeOutSeconds,
         float intensity,
         Vector2 center,
         float scale = 1.0f,
         LensDistortionEffect.RangeMode rangeMode = LensDistortionEffect.RangeMode.Full,
         float rangeRadius = 0.5f,
         float innerRadius = 0.2f,
-        float edgeSoftness = 0.05f)
+        float edgeSoftness = 0.05f,
+        bool? keepPlaying = null)
     {
         if (!TryGetManager(out PostEffectManager manager))
             return;
 
         manager.StartLensDistortionEffectInternal(
-            fadeInFrames,
-            holdFrames,
-            fadeOutFrames,
+            fadeInSeconds,
+            holdSeconds,
+            fadeOutSeconds,
             intensity,
             center,
             scale,
             rangeMode,
             rangeRadius,
             innerRadius,
-            edgeSoftness
+            edgeSoftness,
+            keepPlaying
         );
     }
 
@@ -63,9 +65,9 @@ public partial class PostEffectManager
 
     public static void PlayLensDistortion(
         string effectId,
-        int fadeInFrames,
-        int holdFrames,
-        int fadeOutFrames,
+        float fadeInSeconds,
+        float holdSeconds,
+        float fadeOutSeconds,
         float intensity,
         Vector2 center,
         float scale = 1.0f,
@@ -73,23 +75,25 @@ public partial class PostEffectManager
             LensDistortionEffect.RangeMode.Full,
         float rangeRadius = 0.5f,
         float innerRadius = 0.2f,
-        float edgeSoftness = 0.05f)
+        float edgeSoftness = 0.05f,
+        bool? keepPlaying = null)
     {
         if (!TryGetManager(out PostEffectManager manager))
             return;
 
         manager.StartLensDistortionByIdInternal(
             effectId,
-            fadeInFrames,
-            holdFrames,
-            fadeOutFrames,
+            fadeInSeconds,
+            holdSeconds,
+            fadeOutSeconds,
             intensity,
             center,
             scale,
             rangeMode,
             rangeRadius,
             innerRadius,
-            edgeSoftness
+            edgeSoftness,
+            keepPlaying
         );
     }
 
@@ -111,29 +115,31 @@ public partial class PostEffectManager
     // ----- Start Default Lens Distortion -----
 
     private void StartLensDistortionEffectInternal(
-        int fadeInFrames,
-        int holdFrames,
-        int fadeOutFrames,
+        float fadeInSeconds,
+        float holdSeconds,
+        float fadeOutSeconds,
         float intensity,
         Vector2 center,
         float scale,
         LensDistortionEffect.RangeMode rangeMode,
         float rangeRadius,
         float innerRadius,
-        float edgeSoftness)
+        float edgeSoftness,
+        bool? keepPlaying)
     {
         StartLensDistortionByIdInternal(
             DefaultLensDistortionId,
-            fadeInFrames,
-            holdFrames,
-            fadeOutFrames,
+            fadeInSeconds,
+            holdSeconds,
+            fadeOutSeconds,
             intensity,
             center,
             scale,
             rangeMode,
             rangeRadius,
             innerRadius,
-            edgeSoftness
+            edgeSoftness,
+            keepPlaying
         );
     }
 
@@ -154,16 +160,17 @@ public partial class PostEffectManager
 
     private void StartLensDistortionByIdInternal(
         string effectId,
-        int fadeInFrames,
-        int holdFrames,
-        int fadeOutFrames,
+        float fadeInSeconds,
+        float holdSeconds,
+        float fadeOutSeconds,
         float intensity,
         Vector2 center,
         float scale,
         LensDistortionEffect.RangeMode rangeMode,
         float rangeRadius,
         float innerRadius,
-        float edgeSoftness)
+        float edgeSoftness,
+        bool? keepPlaying)
     {
         // ----- Get Source Effect -----
 
@@ -178,9 +185,9 @@ public partial class PostEffectManager
         _runtimeController.Play(
             effectId,
             sourceEffect,
-            fadeInFrames,
-            holdFrames,
-            fadeOutFrames,
+            fadeInSeconds,
+            holdSeconds,
+            fadeOutSeconds,
             Mathf.Clamp(intensity, -1.0f, 1.0f),
 
             // ----- Setup Parameters -----
@@ -202,7 +209,8 @@ public partial class PostEffectManager
             (effect, value) =>
             {
                 effect.SetIntensity(value);
-            }
+            },
+            keepPlaying
         );
     }
 

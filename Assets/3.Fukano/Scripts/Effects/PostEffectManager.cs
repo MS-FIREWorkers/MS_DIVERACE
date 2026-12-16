@@ -2,7 +2,7 @@
 // File: PostEffectManager.cs
 // Created: 2026/11/11
 // Author: Fukano
-// Summary: Singletonと実行時ポストエフェクト設定の管理
+// Summary: Singletonと実行時ポストエフェクト設定の管理（時間指定はfloat型の秒数）
 // ==================================================
 
 using System;

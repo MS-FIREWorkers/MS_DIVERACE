@@ -24,6 +24,10 @@ public abstract class CustomPostEffect : ScriptableObject
     [SerializeField]
     private bool _isEnabled = true;
 
+    [Tooltip("Play時の既定値。ONならFade In後、Stopまで強度を維持します。Hold/Fade Outは使いません。コードでkeepPlayingを指定した場合はそちらが優先されます。")]
+    [SerializeField]
+    private bool _keepPlayingUntilStopped = false;
+
     [Tooltip("エフェクトの元となるMaterial")]
     [SerializeField]
     private Material _material;
@@ -35,6 +39,12 @@ public abstract class CustomPostEffect : ScriptableObject
     private Material _cachedSourceMaterial;
 
     public bool IsEnabled => _isEnabled;
+    public bool KeepPlayingUntilStopped => _keepPlayingUntilStopped;
+
+    public void SetKeepPlayingUntilStopped(bool keepPlaying)
+    {
+        _keepPlayingUntilStopped = keepPlaying;
+    }
 
     public Material EffectMaterial => GetRuntimeMaterial();
 
@@ -167,6 +177,12 @@ public abstract class CustomPostEffect : ScriptableObject
     }
 
     // ----- Runtime Control -----
+    // 背景深度を失うOverlay向け。既存Effectは従来の仮想メソッドへ転送して互換性を保つ。
+    public virtual TextureHandle RecordEffect(RenderGraph renderGraph, TextureHandle source,
+        TextureHandle depth, TextureHandle sceneDepthFallback, RenderTextureDescriptor descriptor, int effectIndex)
+    {
+        return RecordEffect(renderGraph, source, depth, descriptor, effectIndex);
+    }
 
     public virtual void SetEnabled(bool isEnabled)
     {

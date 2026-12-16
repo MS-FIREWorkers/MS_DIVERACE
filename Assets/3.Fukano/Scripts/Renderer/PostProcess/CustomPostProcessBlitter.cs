@@ -16,6 +16,9 @@ using UnityEngine.Rendering.Universal;
 
 public static class CustomPostProcessBlitter
 {
+    private static readonly int EffectDepthId = Shader.PropertyToID("_MS41EffectDepthTexture");
+    private static readonly int SceneDepthId = Shader.PropertyToID("_MS41SceneDepthFallback");
+    private static readonly int HasSceneDepthId = Shader.PropertyToID("_MS41HasSceneDepthFallback");
     // ==================================================
     // Variables
     // ==================================================
@@ -25,6 +28,9 @@ public static class CustomPostProcessBlitter
         public TextureHandle source;
         public Material material;
         public int materialPass;
+        public TextureHandle depth;
+        public TextureHandle sceneDepthFallback;
+        public bool requiresDepth;
     }
 
     // ==================================================
@@ -43,6 +49,7 @@ public static class CustomPostProcessBlitter
         return AddBlitPassInternal(
             renderGraph,
             source,
+            default,
             default,
             false,
             descriptor,
@@ -66,6 +73,7 @@ public static class CustomPostProcessBlitter
             renderGraph,
             source,
             depth,
+            default,
             true,
             descriptor,
             material,
@@ -78,10 +86,19 @@ public static class CustomPostProcessBlitter
     // Internal Blit
     // ==================================================
 
+    public static TextureHandle AddBlitPass(RenderGraph renderGraph, TextureHandle source,
+        TextureHandle depth, TextureHandle sceneDepthFallback, RenderTextureDescriptor descriptor,
+        Material material, int materialPass, string passName)
+    {
+        return AddBlitPassInternal(renderGraph, source, depth, sceneDepthFallback, true,
+            descriptor, material, materialPass, passName);
+    }
+
     private static TextureHandle AddBlitPassInternal(
         RenderGraph renderGraph,
         TextureHandle source,
         TextureHandle depth,
+        TextureHandle sceneDepthFallback,
         bool requiresDepth,
         RenderTextureDescriptor descriptor,
         Material material,
@@ -114,6 +131,9 @@ public static class CustomPostProcessBlitter
             passData.source = source;
             passData.material = material;
             passData.materialPass = materialPass;
+            passData.depth = depth;
+            passData.sceneDepthFallback = sceneDepthFallback;
+            passData.requiresDepth = requiresDepth;
 
             builder.UseTexture(
                 source,
@@ -122,10 +142,13 @@ public static class CustomPostProcessBlitter
 
             if (requiresDepth)
             {
+                builder.AllowGlobalStateModification(true);
                 builder.UseTexture(
                     depth,
                     AccessFlags.Read
                 );
+                if (sceneDepthFallback.IsValid())
+                    builder.UseTexture(sceneDepthFallback, AccessFlags.Read);
             }
 
             builder.SetRenderAttachment(
@@ -137,6 +160,15 @@ public static class CustomPostProcessBlitter
             builder.SetRenderFunc(
                 (PassData data, RasterGraphContext context) =>
                 {
+                    if (data.requiresDepth)
+                    {
+                        // 依存関係の宣言だけでなく、実際にShaderが読む深度も明示する。
+                        // URP共通の_CameraDepthTextureは上書きせず、Fog専用の入力を使う。
+                        context.cmd.SetGlobalTexture(EffectDepthId, data.depth);
+                        bool hasFallback = data.sceneDepthFallback.IsValid();
+                        context.cmd.SetGlobalTexture(SceneDepthId, hasFallback ? data.sceneDepthFallback : data.depth);
+                        context.cmd.SetGlobalFloat(HasSceneDepthId, hasFallback ? 1f : 0f);
+                    }
                     Blitter.BlitTexture(
                         context.cmd,
                         data.source,

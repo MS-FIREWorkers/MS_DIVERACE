@@ -239,12 +239,23 @@ public class Player_Movement : MonoBehaviour
     // ----- Correct Wall Gap -----
     // 壁からの距離を維持する
     // --------------------------------------------------
-    public void CorrectWallGap(Vector3 wallNormal, float currentGap, float targetGap)
+    public void CorrectWallGap(Vector3 wallNormal, float currentGap, float targetGap, float correctionSpeed, float deltaTime)
     {
         wallNormal.y = 0.0f;
+        if (wallNormal.sqrMagnitude <= Mathf.Epsilon)
+        {
+            return;
+        }
         wallNormal.Normalize();
 
-        float correction = targetGap - currentGap;
+        // 目標距離との差
+        float targetCorrection = targetGap - currentGap;
+
+        // 1フレームあたりの最大補正量
+        float maxCorrection = correctionSpeed * deltaTime;
+
+        // 補正量を制限
+        float correction = Mathf.MoveTowards(0.0f, targetCorrection, maxCorrection);
 
         transform.position += wallNormal * correction;
     }
@@ -351,4 +362,14 @@ public class Player_Movement : MonoBehaviour
         // 壁から離れる方向へ速度を付与
         _currentVelocity += wallNormal * Mathf.Max(0.0f, exitSpeed);
     }
+
+
+    // --------------------------------------------------
+    // ----- Setter -----
+    // --------------------------------------------------
+    public void SetParameterData(PlayerMovement_ParameterData parameterData)
+    {
+        _parameterData = parameterData;
+    }
+
 }
