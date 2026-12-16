@@ -87,6 +87,10 @@ public class PostEffectManagerTest : MonoBehaviour
     [System.Serializable]
     private class FogSettings
     {
+        [Tooltip("ONならFade In後、Stopまで維持。Hold/Fade Outは無視。OFFはエフェクトアセットの設定に従います。")]
+        [SerializeField]
+        public bool keepPlaying = false;
+
         [Tooltip("FogのFade In秒数")]
         [SerializeField, Min(0)]
         public float fadeInSeconds = 0.5f;
@@ -128,6 +132,10 @@ public class PostEffectManagerTest : MonoBehaviour
     [System.Serializable]
     private class OverlaySettings
     {
+        [Tooltip("ONならFade In後、Stopまで維持。Hold/Fade Outは無視。OFFはエフェクトアセットの設定に従います。")]
+        [SerializeField]
+        public bool keepPlaying = false;
+
         [Tooltip("Fade Inの秒数")]
         [SerializeField, Min(0)]
         public float overlayFadeInSeconds = 0.5f;
@@ -157,6 +165,10 @@ public class PostEffectManagerTest : MonoBehaviour
     [System.Serializable]
     private class GaussianBlurSettings
     {
+        [Tooltip("ONならFade In後、Stopまで維持。Hold/Fade Outは無視。OFFはエフェクトアセットの設定に従います。")]
+        [SerializeField]
+        public bool keepPlaying = false;
+
         [Tooltip("Fade Inの秒数")]
         [SerializeField, Min(0)]
         public float blurFadeInSeconds = 0.5f;
@@ -186,6 +198,10 @@ public class PostEffectManagerTest : MonoBehaviour
     [System.Serializable]
     private class LensDistortionSettings
     {
+        [Tooltip("ONならFade In後、Stopまで維持。Hold/Fade Outは無視。OFFはエフェクトアセットの設定に従います。")]
+        [SerializeField]
+        public bool keepPlaying = false;
+
         [Tooltip("Fade Inの秒数")]
         [SerializeField, Min(0)]
         public float lensFadeInSeconds = 0.5f;
@@ -231,6 +247,10 @@ public class PostEffectManagerTest : MonoBehaviour
     [System.Serializable]
     private class RadialBlurSettings
     {
+        [Tooltip("ONならFade In後、Stopまで維持。Hold/Fade Outは無視。OFFはエフェクトアセットの設定に従います。")]
+        [SerializeField]
+        public bool keepPlaying = false;
+
         [Tooltip("Fade Inの秒数")]
         [SerializeField, Min(0)]
         public float radialFadeInSeconds = 0.5f;
@@ -451,7 +471,8 @@ public class PostEffectManagerTest : MonoBehaviour
             _effectSettings.fogSettings.endDistance,           // End Distance：霧が最大になる距離（Linear）
             _effectSettings.fogSettings.density,               // Density：霧の密度（指数系モードで使用）
             _effectSettings.fogSettings.intensity,             // Intensity：霧の最大強度（0～1）
-            _effectSettings.fogSettings.fogMode                // Fog Mode：Linear / Exp / Exp2 の計算方式
+            _effectSettings.fogSettings.fogMode,                // Fog Mode：Linear / Exp / Exp2 の計算方式
+            keepPlaying: _effectSettings.fogSettings.keepPlaying ? true : (bool?)null
         );
     }
 
@@ -478,7 +499,8 @@ public class PostEffectManagerTest : MonoBehaviour
             _effectSettings.overlaySettings.overlayFadeOutSeconds,      // Fade Out：色の適用を弱める秒数
             _effectSettings.overlaySettings.overlayColor,              // Color：画面に重ねる色
             _effectSettings.overlaySettings.overlayIntensity,          // Intensity：色の最大適用強度（0～1）
-            _effectSettings.overlaySettings.overlayBlendMode           // Blend Mode：Normal / Additive / Multiply の合成方式
+            _effectSettings.overlaySettings.overlayBlendMode,           // Blend Mode：Normal / Additive / Multiply の合成方式
+            keepPlaying: _effectSettings.overlaySettings.keepPlaying ? true : (bool?)null
         );
     }
 
@@ -498,7 +520,8 @@ public class PostEffectManagerTest : MonoBehaviour
             _effectSettings.gaussianBlurSettings.blurFadeOutSeconds,             // Fade Out：0.5秒で徐々に解除
             _effectSettings.gaussianBlurSettings.blurRadius,                    // Radius : ぼかし半径
             _effectSettings.gaussianBlurSettings.blurStrength,                  // Strength：ぼかしの最大強度（0～1）
-            _effectSettings.gaussianBlurSettings.blurIterations                 // Iterations：ぼかし処理の反復回数
+            _effectSettings.gaussianBlurSettings.blurIterations,                 // Iterations：ぼかし処理の反復回数
+            keepPlaying: _effectSettings.gaussianBlurSettings.keepPlaying ? true : (bool?)null
         );
     }
 
@@ -522,7 +545,8 @@ public class PostEffectManagerTest : MonoBehaviour
             _effectSettings.lensDistortionSettings.lensRangeMode,                     // Range Mode：歪みを適用する範囲の方式
             _effectSettings.lensDistortionSettings.lensRangeRadius,                   // Range Radius：適用範囲の半径
             _effectSettings.lensDistortionSettings.lensInnerRadius,                   // Inner Radius：Ringモードの内側半径
-            _effectSettings.lensDistortionSettings.lensEdgeSoftness                   // Edge Softness：適用範囲の境界の滑らかさ
+            _effectSettings.lensDistortionSettings.lensEdgeSoftness,                   // Edge Softness：適用範囲の境界の滑らかさ
+            keepPlaying: _effectSettings.lensDistortionSettings.keepPlaying ? true : (bool?)null
         );
     }
 
@@ -545,7 +569,8 @@ public class PostEffectManagerTest : MonoBehaviour
             _effectSettings.radialBlurSettings.radialInnerRadius,             // Inner Radius：中心付近で効果を適用しない半径
             _effectSettings.radialBlurSettings.radialOuterRadius,             // Outer Radius：効果を適用する外側の半径
             _effectSettings.radialBlurSettings.radialSampleCount,             // Sample Count：ぼかしのサンプリング回数
-            _effectSettings.radialBlurSettings.radialFalloff                  // Falloff：適用範囲の境界の滑らかさ
+            _effectSettings.radialBlurSettings.radialFalloff,                  // Falloff：適用範囲の境界の滑らかさ
+            keepPlaying: _effectSettings.radialBlurSettings.keepPlaying ? true : (bool?)null
         );
     }
 

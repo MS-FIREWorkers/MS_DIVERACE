@@ -72,6 +72,7 @@ MonoBehaviour:
       cancelSequenceKey: 23
   _effectSettings:
     fogSettings:
+      keepPlaying: 0
       fadeInSeconds: 0.5
       holdSeconds: 1
       fadeOutSeconds: 0.5
@@ -82,6 +83,7 @@ MonoBehaviour:
       intensity: 0.8
       fogMode: 0
     overlaySettings:
+      keepPlaying: 0
       overlayFadeInSeconds: 0.5
       overlayHoldSeconds: 1
       overlayFadeOutSeconds: 0.5
@@ -89,6 +91,7 @@ MonoBehaviour:
       overlayIntensity: 0.8
       overlayBlendMode: 0
     gaussianBlurSettings:
+      keepPlaying: 0
       blurFadeInSeconds: 0.5
       blurHoldSeconds: 1
       blurFadeOutSeconds: 0.5
@@ -96,6 +99,7 @@ MonoBehaviour:
       blurStrength: 0.8
       blurIterations: 2
     lensDistortionSettings:
+      keepPlaying: 0
       lensFadeInSeconds: 0.5
       lensHoldSeconds: 1
       lensFadeOutSeconds: 0.5
@@ -107,6 +111,7 @@ MonoBehaviour:
       lensInnerRadius: 0.2
       lensEdgeSoftness: 0.05
     radialBlurSettings:
+      keepPlaying: 0
       radialFadeInSeconds: 0.5
       radialHoldSeconds: 1
       radialFadeOutSeconds: 0.5

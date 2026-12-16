@@ -27,7 +27,8 @@ public partial class PostEffectManager
         LensDistortionEffect.RangeMode rangeMode = LensDistortionEffect.RangeMode.Full,
         float rangeRadius = 0.5f,
         float innerRadius = 0.2f,
-        float edgeSoftness = 0.05f)
+        float edgeSoftness = 0.05f,
+        bool? keepPlaying = null)
     {
         if (!TryGetManager(out PostEffectManager manager))
             return;
@@ -42,7 +43,8 @@ public partial class PostEffectManager
             rangeMode,
             rangeRadius,
             innerRadius,
-            edgeSoftness
+            edgeSoftness,
+            keepPlaying
         );
     }
 
@@ -73,7 +75,8 @@ public partial class PostEffectManager
             LensDistortionEffect.RangeMode.Full,
         float rangeRadius = 0.5f,
         float innerRadius = 0.2f,
-        float edgeSoftness = 0.05f)
+        float edgeSoftness = 0.05f,
+        bool? keepPlaying = null)
     {
         if (!TryGetManager(out PostEffectManager manager))
             return;
@@ -89,7 +92,8 @@ public partial class PostEffectManager
             rangeMode,
             rangeRadius,
             innerRadius,
-            edgeSoftness
+            edgeSoftness,
+            keepPlaying
         );
     }
 
@@ -120,7 +124,8 @@ public partial class PostEffectManager
         LensDistortionEffect.RangeMode rangeMode,
         float rangeRadius,
         float innerRadius,
-        float edgeSoftness)
+        float edgeSoftness,
+        bool? keepPlaying)
     {
         StartLensDistortionByIdInternal(
             DefaultLensDistortionId,
@@ -133,7 +138,8 @@ public partial class PostEffectManager
             rangeMode,
             rangeRadius,
             innerRadius,
-            edgeSoftness
+            edgeSoftness,
+            keepPlaying
         );
     }
 
@@ -163,7 +169,8 @@ public partial class PostEffectManager
         LensDistortionEffect.RangeMode rangeMode,
         float rangeRadius,
         float innerRadius,
-        float edgeSoftness)
+        float edgeSoftness,
+        bool? keepPlaying)
     {
         // ----- Get Source Effect -----
 
@@ -202,7 +209,8 @@ public partial class PostEffectManager
             (effect, value) =>
             {
                 effect.SetIntensity(value);
-            }
+            },
+            keepPlaying
         );
     }
 

@@ -168,8 +168,7 @@ public class CustomPostProcessFeature : ScriptableRendererFeature
         }
 
         bool requiresExclusionDepth =
-            _isExclusionEnabled &&
-            _excludedLayers.value != 0 &&
+            ((_isExclusionEnabled && _excludedLayers.value != 0) || PostEffectExclusion.HasTargets) &&
             _exclusionMaskMaterial != null;
 
         _postProcessPass.ConfigureInput(

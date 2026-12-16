@@ -98,7 +98,8 @@ public sealed class PostEffectRuntimeController
         float fadeOutSeconds,
         float maximumIntensity,
         Action<T> setupParameters,
-        Action<T, float> applyIntensity)
+        Action<T, float> applyIntensity,
+        bool? keepPlaying = null)
         where T : CustomPostEffect
     {
         if (!ValidateOperation(effectId))
@@ -113,6 +114,8 @@ public sealed class PostEffectRuntimeController
         }
 
         EffectKey key = new EffectKey(typeof(T), effectId);
+        // 未指定はアセットのInspector設定、明示したtrue/falseはコードの指定を優先する。
+        bool sustain = keepPlaying ?? sourceEffect.KeepPlayingUntilStopped;
 
         // ----- Replace Existing ID -----
 
@@ -130,6 +133,7 @@ public sealed class PostEffectRuntimeController
         try
         {
             setupParameters?.Invoke(effect);
+            effect.SetKeepPlayingUntilStopped(sustain);
             applyIntensity(effect, 0.0f);
             effect.SetEnabled(true);
         }
@@ -150,7 +154,8 @@ public sealed class PostEffectRuntimeController
 
         EffectRecord record = new EffectRecord
         {
-            Effect = effect
+            Effect = effect,
+            ApplyIntensity = value => applyIntensity(effect, value)
         };
 
         _activeEffects.Add(key, record);
@@ -159,7 +164,12 @@ public sealed class PostEffectRuntimeController
 
         // 全区間0秒なら同期的に片付ける。それ以外はTimelineが必ずyieldするので、
         // 登録用に1フレーム待つ必要はなく、機種ごとの開始遅延も増やさない。
-        if (fadeInSeconds <= 0f && holdSeconds <= 0f && fadeOutSeconds <= 0f)
+        if (sustain && fadeInSeconds <= 0f)
+        {
+            record.ApplyIntensity(maximumIntensity);
+            return true;
+        }
+        if (!sustain && fadeInSeconds <= 0f && holdSeconds <= 0f && fadeOutSeconds <= 0f)
         {
             Cleanup(key, record);
             return true;
@@ -172,7 +182,8 @@ public sealed class PostEffectRuntimeController
                 holdSeconds,
                 fadeOutSeconds,
                 maximumIntensity,
-                value => applyIntensity(effect, value)
+                value => applyIntensity(effect, value),
+                sustain
             )
         );
 
@@ -249,17 +260,25 @@ public sealed class PostEffectRuntimeController
         float holdSeconds,
         float fadeOutSeconds,
         float maximumIntensity,
-        Action<float> applyIntensity)
+        Action<float> applyIntensity,
+        bool keepPlaying)
     {
         yield return PostEffectTimeline.Play(
             fadeInSeconds,
             holdSeconds,
             fadeOutSeconds,
             maximumIntensity,
-            applyIntensity
+            applyIntensity,
+            keepPlaying
         );
 
-        Cleanup(key, record);
+        if (keepPlaying)
+        {
+            // Fade Inが終わったら毎フレームの更新をやめ、登録だけをStopまで保持する。
+            if (_activeEffects.TryGetValue(key, out var current) && ReferenceEquals(current, record))
+                record.Coroutine = null;
+        }
+        else Cleanup(key, record);
     }
 
     // ----- Stop Internal -----
@@ -436,6 +455,7 @@ public sealed class PostEffectRuntimeController
         try
         {
             setupParameters?.Invoke(effect);
+            effect.SetKeepPlayingUntilStopped(true);
             applyIntensity(effect, initialIntensity);
             effect.SetEnabled(true);
         }

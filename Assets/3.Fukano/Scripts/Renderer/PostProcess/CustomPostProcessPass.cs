@@ -5,6 +5,7 @@
 // Summary: Render Graph対応ポストプロセス実行Pass
 // ==================================================
 
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.RenderGraphModule;
@@ -33,6 +34,8 @@ public class CustomPostProcessPass : ScriptableRenderPass
     private bool _isExclusionEnabled;
     private LayerMask _excludedLayers;
     private Material _exclusionMaskMaterial;
+    private readonly HashSet<Renderer> _targets = new();
+    private readonly Dictionary<System.Type, TextureHandle> _effectMasks = new();
 
     // ----- Exclusion Debug Settings -----
 
@@ -139,6 +142,8 @@ public class CustomPostProcessPass : ScriptableRenderPass
         }
 
 
+        // TextureHandle はこのカメラの今回の描画内だけで共有する。
+        _effectMasks.Clear();
         int effectIndex = 0;
 
         foreach (var entry in _settings.Effects)
@@ -172,8 +177,25 @@ public class CustomPostProcessPass : ScriptableRenderPass
 
             // ----- Apply Exclusion Mask -----
 
+            TextureHandle mask = exclusionMask;
+            if (PostEffectExclusion.HasTargets && _exclusionCompositeMaterial != null &&
+                _exclusionMaskMaterial != null && resourceData.activeDepthTexture.IsValid())
+            {
+                var type = effect.GetType();
+                if (!_effectMasks.TryGetValue(type, out mask))
+                {
+                    PostEffectExclusion.Collect(type, cameraData.camera, _targets);
+                    mask = _targets.Count == 0 ? exclusionMask :
+                        CustomPostProcessExclusionMaskPass.CreateMask(
+                            renderGraph, frameData, descriptor, resourceData.activeDepthTexture,
+                            hasExclusion ? _excludedLayers : default, _exclusionMaskMaterial, _targets);
+                    _targets.Clear();
+                    _effectMasks.Add(type, mask);
+                }
+            }
+
             bool shouldApplyExclusion =
-                exclusionMask.IsValid() &&
+                mask.IsValid() &&
                 _exclusionCompositeMaterial != null;
 
             if (shouldApplyExclusion &&
@@ -185,7 +207,7 @@ public class CustomPostProcessPass : ScriptableRenderPass
                         renderGraph,
                         original,
                         effectResult,
-                        exclusionMask,
+                        mask,
                         descriptor,
                         _exclusionCompositeMaterial,
                         $"MS41 Mask Composite {effectIndex}"

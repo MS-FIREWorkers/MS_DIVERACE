@@ -53,9 +53,11 @@ public static class CustomPostProcessExclusionMaskPass
         RenderTextureDescriptor descriptor,
         TextureHandle depth,
         LayerMask excludedLayers,
-        Material maskMaterial)
+        Material maskMaterial,
+        HashSet<Renderer> additionalTargets = null)
     {
-        if (maskMaterial == null || excludedLayers.value == 0 || !depth.IsValid())
+        if (maskMaterial == null || !depth.IsValid() ||
+            (excludedLayers.value == 0 && (additionalTargets == null || additionalTargets.Count == 0)))
         {
             return TextureHandle.nullHandle;
         }
@@ -110,9 +112,7 @@ public static class CustomPostProcessExclusionMaskPass
             );
 
         RendererListHandle rendererList =
-            renderGraph.CreateRendererList(
-                rendererListParams
-            );
+            excludedLayers.value != 0 ? renderGraph.CreateRendererList(rendererListParams) : default;
 
         // ----- Raster Pass -----
 
@@ -123,6 +123,9 @@ public static class CustomPostProcessExclusionMaskPass
             passData.remappedRenderers.Clear();
             passData.remappedDraws.Clear();
             SkyshaftCharacterView.CollectRemappedExcludedRenderers(cameraData.camera, excludedLayers.value, passData.remappedRenderers);
+            // 効果ごとの対象を Layer 除外と同じマスクに描く。
+            if (additionalTargets != null)
+                passData.remappedRenderers.AddRange(additionalTargets);
             var materials = new List<Material>();
             foreach (var target in passData.remappedRenderers)
             {
@@ -135,7 +138,8 @@ public static class CustomPostProcessExclusionMaskPass
                     if (materials[i] != null && materials[i].renderQueue <= 2500)
                         passData.remappedDraws.Add((target, i));
             }
-            builder.UseRendererList(rendererList);
+            if (rendererList.IsValid())
+                builder.UseRendererList(rendererList);
 
             builder.SetRenderAttachment(
                 mask,
@@ -151,9 +155,8 @@ public static class CustomPostProcessExclusionMaskPass
             builder.SetRenderFunc(
                 (PassData data, RasterGraphContext context) =>
                 {
-                    context.cmd.DrawRendererList(
-                        data.rendererList
-                    );
+                    if (data.rendererList.IsValid())
+                        context.cmd.DrawRendererList(data.rendererList);
                     // キャラ用カメラの一時レイヤー変更に左右されず、元の除外設定を維持する。
                     foreach (var draw in data.remappedDraws)
                         context.cmd.DrawRenderer(draw.renderer, data.material, draw.submesh, 0);

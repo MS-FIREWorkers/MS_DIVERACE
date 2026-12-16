@@ -24,7 +24,8 @@ public partial class PostEffectManager
         Color overlayColor,
         float intensity,
         OverlayEffect.BlendMode blendMode =
-            OverlayEffect.BlendMode.Normal)
+            OverlayEffect.BlendMode.Normal,
+        bool? keepPlaying = null)
     {
         if (!TryGetManager(out PostEffectManager manager))
             return;
@@ -35,7 +36,8 @@ public partial class PostEffectManager
             fadeOutSeconds,
             overlayColor,
             intensity,
-            blendMode
+            blendMode,
+            keepPlaying
         );
     }
 
@@ -47,7 +49,8 @@ public partial class PostEffectManager
         Color overlayColor,
         float intensity,
         OverlayEffect.BlendMode blendMode =
-            OverlayEffect.BlendMode.Normal)
+            OverlayEffect.BlendMode.Normal,
+        bool? keepPlaying = null)
     {
         if (!TryGetManager(out PostEffectManager manager))
             return;
@@ -59,7 +62,8 @@ public partial class PostEffectManager
             fadeOutSeconds,
             overlayColor,
             intensity,
-            blendMode
+            blendMode,
+            keepPlaying
         );
     }
 
@@ -99,7 +103,8 @@ public partial class PostEffectManager
         float fadeOutSeconds,
         Color overlayColor,
         float intensity,
-        OverlayEffect.BlendMode blendMode)
+        OverlayEffect.BlendMode blendMode,
+        bool? keepPlaying)
     {
         StartOverlayByIdInternal(
             DefaultOverlayId,
@@ -108,7 +113,8 @@ public partial class PostEffectManager
             fadeOutSeconds,
             overlayColor,
             intensity,
-            blendMode
+            blendMode,
+            keepPlaying
         );
     }
 
@@ -119,7 +125,8 @@ public partial class PostEffectManager
         float fadeOutSeconds,
         Color overlayColor,
         float intensity,
-        OverlayEffect.BlendMode blendMode)
+        OverlayEffect.BlendMode blendMode,
+        bool? keepPlaying)
     {
         OverlayEffect sourceEffect =
             GetEffectInternal<OverlayEffect>();
@@ -150,7 +157,8 @@ public partial class PostEffectManager
             (effect, value) =>
             {
                 effect.SetIntensity(value);
-            }
+            },
+            keepPlaying
         );
     }
 

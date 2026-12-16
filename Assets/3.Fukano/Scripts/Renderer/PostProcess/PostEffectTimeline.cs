@@ -27,7 +27,8 @@ public static class PostEffectTimeline
         float holdSeconds,
         float fadeOutSeconds,
         float maximumIntensity,
-        Action<float> applyIntensity)
+        Action<float> applyIntensity,
+        bool keepPlaying = false)
     {
         if (applyIntensity == null)
         {
@@ -40,18 +41,21 @@ public static class PostEffectTimeline
         fadeInSeconds = Math.Max(0f, fadeInSeconds);
         holdSeconds = Math.Max(0f, holdSeconds);
         fadeOutSeconds = Math.Max(0f, fadeOutSeconds);
-        double totalSeconds = (double)fadeInSeconds + holdSeconds + fadeOutSeconds;
+        double totalSeconds = keepPlaying ? fadeInSeconds : (double)fadeInSeconds + holdSeconds + fadeOutSeconds;
         double elapsedSeconds = 0;
 
         // 開始時点の値を適用。Fade Inが0なら即座に最大強度から始める。
-        applyIntensity(PostEffectEnvelope.Evaluate(0, fadeInSeconds, holdSeconds, fadeOutSeconds, maximumIntensity));
+        applyIntensity(keepPlaying && fadeInSeconds <= 0f ? maximumIntensity :
+            PostEffectEnvelope.Evaluate(0, fadeInSeconds, holdSeconds, fadeOutSeconds, maximumIntensity));
         while (elapsedSeconds < totalSeconds)
         {
             yield return null;
             // 実際に経過したゲーム内秒数を加算。timeScaleが0なら演出も停止する。
             elapsedSeconds = Math.Min(totalSeconds, elapsedSeconds + Math.Max(0f, Time.deltaTime));
-            applyIntensity(PostEffectEnvelope.Evaluate(elapsedSeconds, fadeInSeconds, holdSeconds, fadeOutSeconds, maximumIntensity));
+            applyIntensity(keepPlaying ? maximumIntensity * (float)(elapsedSeconds / fadeInSeconds) :
+                PostEffectEnvelope.Evaluate(elapsedSeconds, fadeInSeconds, holdSeconds, fadeOutSeconds, maximumIntensity));
         }
-        applyIntensity(0.0f);
+        // 維持モードではコルーチンだけを終了し、強度は最大値のまま残す。
+        applyIntensity(keepPlaying ? maximumIntensity : 0.0f);
     }
 }

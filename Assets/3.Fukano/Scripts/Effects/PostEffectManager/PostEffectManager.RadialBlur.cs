@@ -27,7 +27,8 @@ public partial class PostEffectManager
         float innerRadius = 0.1f,
         float outerRadius = 1.0f,
         int sampleCount = 12,
-        float falloff = 0.15f)
+        float falloff = 0.15f,
+        bool? keepPlaying = null)
     {
         if (!TryGetManager(out PostEffectManager manager))
             return;
@@ -41,7 +42,8 @@ public partial class PostEffectManager
             innerRadius,
             outerRadius,
             sampleCount,
-            falloff
+            falloff,
+            keepPlaying
         );
     }
 
@@ -70,7 +72,8 @@ public partial class PostEffectManager
         float innerRadius = 0.1f,
         float outerRadius = 1.0f,
         int sampleCount = 12,
-        float falloff = 0.15f)
+        float falloff = 0.15f,
+        bool? keepPlaying = null)
     {
         if (!TryGetManager(out PostEffectManager manager))
             return;
@@ -85,7 +88,8 @@ public partial class PostEffectManager
             innerRadius,
             outerRadius,
             sampleCount,
-            falloff
+            falloff,
+            keepPlaying
         );
     }
 
@@ -135,7 +139,8 @@ public partial class PostEffectManager
         float innerRadius,
         float outerRadius,
         int sampleCount,
-        float falloff)
+        float falloff,
+        bool? keepPlaying)
     {
         StartRadialBlurByIdInternal(
             DefaultRadialBlurId,
@@ -147,7 +152,8 @@ public partial class PostEffectManager
             innerRadius,
             outerRadius,
             sampleCount,
-            falloff
+            falloff,
+            keepPlaying
         );
     }
 
@@ -175,7 +181,8 @@ public partial class PostEffectManager
         float innerRadius,
         float outerRadius,
         int sampleCount,
-        float falloff)
+        float falloff,
+        bool? keepPlaying)
     {
         // ----- Get Source Effect -----
 
@@ -212,7 +219,8 @@ public partial class PostEffectManager
             (effect, value) =>
             {
                 effect.SetIntensity(value);
-            }
+            },
+            keepPlaying
         );
     }
 
