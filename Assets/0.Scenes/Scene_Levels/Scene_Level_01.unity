@@ -2609,6 +2609,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SkyShaft_Root
       objectReference: {fileID: 0}
+    - target: {fileID: 1478643839339514427, guid: c96a3f1ee3879494485499aa35413d56, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 2500089085942388599, guid: c96a3f1ee3879494485499aa35413d56, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
