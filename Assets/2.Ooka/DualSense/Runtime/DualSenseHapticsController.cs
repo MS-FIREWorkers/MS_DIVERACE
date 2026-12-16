@@ -16,6 +16,9 @@ public class DualSenseHapticsController : MonoBehaviour
 
     private Coroutine _patternCoroutine;
 
+    // モーターに振動を指示した状態かどうか
+    private bool _isMotorActive;
+
 
     // ==================================================
     // ----- Unity Events -----
@@ -49,6 +52,8 @@ public class DualSenseHapticsController : MonoBehaviour
         left = Mathf.Clamp01(left);
         right = Mathf.Clamp01(right);
 
+        _isMotorActive = left > 0f || right > 0f;
+
         GamepadCoreApi.SetVibration(_deviceIndex, left, right);
     }
 
@@ -59,10 +64,14 @@ public class DualSenseHapticsController : MonoBehaviour
     {
         StopPattern();
 
-        if (CanControlDevice())
+        // モーターに振動を指示していない場合は、停止の命令を送らない
+        // （シーン遷移などで破棄されるときに、不要な命令でコントローラーの状態を変えないようにするため）
+        if (_isMotorActive && CanControlDevice())
         {
             GamepadCoreApi.SetVibration(_deviceIndex, 0f, 0f);
         }
+
+        _isMotorActive = false;
     }
 
 

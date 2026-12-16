@@ -72,6 +72,10 @@ public class AudioManager : MonoBehaviour
     [Tooltip("同時に再生できるSEの上限。超えた場合は古いSEから上書きする（ループ中のSEは、できるだけ上書きしない）")]
     [SerializeField, Min(1)] private int _maxSePoolSize = 24;
 
+    [Header("SEフェード")]
+    [Tooltip("SEのフェードで、無音とみなす音量（dB）。値が小さいほど、フェードの終わりまで音が小さくなり続ける。短いフェードで切れて聞こえる場合は、小さくする（例：-60）")]
+    [SerializeField, Range(-80f, -10f)] private float _seFadeFloorDb = -60f;
+
     [Header("AudioLibrary")]
     [Tooltip("AudioIdとAudioDataの対応表。通常は1つ。カテゴリごとに分ける場合は複数登録する")]
     [SerializeField] private AudioLibrary[] _libraries;
@@ -647,7 +651,9 @@ public class AudioManager : MonoBehaviour
             yield return null;
 
             elapsed += Time.unscaledDeltaTime;
-            channel._source.volume = Mathf.Lerp(0f, targetVolume, elapsed / duration);
+
+            float progress = Mathf.Clamp01(elapsed / duration);
+            channel._source.volume = targetVolume * GetFadeGain(1f - progress);
         }
 
         channel._source.volume = targetVolume;
@@ -664,13 +670,27 @@ public class AudioManager : MonoBehaviour
         while (elapsed < duration)
         {
             elapsed += Time.unscaledDeltaTime;
-            channel._source.volume = Mathf.Lerp(startVolume, 0f, elapsed / duration);
+
+            float progress = Mathf.Clamp01(elapsed / duration);
+            channel._source.volume = startVolume * GetFadeGain(progress);
 
             yield return null;
         }
 
         channel._fade = null;
         ResetSeChannel(channel);
+    }
+
+    // フェードの進み具合（0～1）から、音量の倍率を計算する
+    // progressが0のとき倍率は1（元の音量）、1のとき_seFadeFloorDbに相当する、ほぼ無音の音量になる
+    //
+    // 人の耳は、音量を直線的（振幅）ではなく、対数的（dB）に感じる。
+    // 音量を直線的に変えると、フェードアウトは終了間際にだけ急に小さくなり、
+    // フェードインは開始直後に急に大きくなったように聞こえる。
+    // そのため、dBが一定の割合で変化するようにして、フェード時間全体で自然に変化して聞こえるようにする
+    private float GetFadeGain(float progress)
+    {
+        return Mathf.Pow(10f, _seFadeFloorDb * progress / 20f);
     }
 
     // SEチャンネルの再生とフェードを停止して、初期状態に戻す
