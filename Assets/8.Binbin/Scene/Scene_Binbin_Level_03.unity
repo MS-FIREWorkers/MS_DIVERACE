@@ -1269,11 +1269,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7469a17d6ae99f0409bee61e4d05662d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Move
-  _moveMode: 4
+  _moveMode: 1
   _startDelay: 0
-  _moveSpeed: 5
+  _moveSpeed: 20
   _moveDirection: {x: 1, y: 0, z: 0}
-  _moveDistance: 5
+  _moveDistance: 100
   _smoothTurn: 0
   _waypointSource: 0
   _waypoints:
@@ -1989,7 +1989,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 379937022605356872, guid: ded475bacad1fb641abdbe6d595e9afe, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -28.6
+      value: -194
       objectReference: {fileID: 0}
     - target: {fileID: 379937022605356872, guid: ded475bacad1fb641abdbe6d595e9afe, type: 3}
       propertyPath: m_LocalRotation.w
@@ -2553,11 +2553,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 885959672835742390, guid: 8baa567dd1597df4ca003cb72c89f6f0, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 1292474938537067625, guid: 8baa567dd1597df4ca003cb72c89f6f0, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0
+      value: -46
       objectReference: {fileID: 0}
     - target: {fileID: 1292474938537067625, guid: 8baa567dd1597df4ca003cb72c89f6f0, type: 3}
       propertyPath: m_LocalPosition.y
