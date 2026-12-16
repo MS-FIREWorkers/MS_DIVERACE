@@ -16,10 +16,10 @@ RenderSettings:
   serializedVersion: 10
   m_Fog: 0
   m_FogColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
-  m_FogMode: 3
+  m_FogMode: 1
   m_FogDensity: 0.01
-  m_LinearFogStart: 0
-  m_LinearFogEnd: 300
+  m_LinearFogStart: 1000
+  m_LinearFogEnd: 1500
   m_AmbientSkyColor: {r: 0.212, g: 0.227, b: 0.259, a: 1}
   m_AmbientEquatorColor: {r: 0.114, g: 0.125, b: 0.133, a: 1}
   m_AmbientGroundColor: {r: 0.047, g: 0.043, b: 0.035, a: 1}
@@ -1670,18 +1670,6 @@ PrefabInstance:
     - target: {fileID: 4093615405684216584, guid: 85f64af5c6fb8184e9afb42688ccde81, type: 3}
       propertyPath: m_Mesh
       value: 
-      objectReference: {fileID: 0}
-    - target: {fileID: 6113658938225763286, guid: 85f64af5c6fb8184e9afb42688ccde81, type: 3}
-      propertyPath: _blurInnerRadius
-      value: 0.5
-      objectReference: {fileID: 0}
-    - target: {fileID: 6113658938225763286, guid: 85f64af5c6fb8184e9afb42688ccde81, type: 3}
-      propertyPath: _blurOuterRadius
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 6113658938225763286, guid: 85f64af5c6fb8184e9afb42688ccde81, type: 3}
-      propertyPath: _blurSampleCount
-      value: 6
       objectReference: {fileID: 0}
     - target: {fileID: 8925642637377856025, guid: 85f64af5c6fb8184e9afb42688ccde81, type: 3}
       propertyPath: m_LocalPosition.x

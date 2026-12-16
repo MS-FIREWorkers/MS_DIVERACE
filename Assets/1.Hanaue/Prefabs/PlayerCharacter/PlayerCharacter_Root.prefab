@@ -688,8 +688,8 @@ MonoBehaviour:
   _blurMaxSpeed: 80
   _blurMaxIntensity: 0.15
   _blurCenter: {x: 0.5, y: 0.5}
-  _blurInnerRadius: 0.3
-  _blurOuterRadius: 0.5
+  _blurInnerRadius: 0.5
+  _blurOuterRadius: 1
   _blurSampleCount: 12
   _blurFalloff: 0.15
   _speedLines: {fileID: 5741585354788502700}
@@ -6270,6 +6270,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::OutlineTarget
   _enableOutline: 1
+  _targetRoot: {fileID: 0}
   _useParentAsTarget: 0
   _widthPixels: 6
 --- !u!4 &388557154076383481 stripped
