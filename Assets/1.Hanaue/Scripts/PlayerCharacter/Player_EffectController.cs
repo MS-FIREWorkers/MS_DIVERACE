@@ -100,8 +100,8 @@ public class Player_EffectController : MonoBehaviour
                                   60000,                      // 2. Hold：最大強度を維持するフレーム数
                                   10,                         // 3. Fade Out：強度を下げるフレーム数
                                   Color.darkGray,             // 4. Fog Color：霧の色
-                                  50.0f,                       // 5. Start Distance：霧の開始距離
-                                  1000.0f,                     // 6. End Distance：霧の終了距離（Linear）
+                                  50.0f,                      // 5. Start Distance：霧の開始距離
+                                  1000.0f,                    // 6. End Distance：霧の終了距離（Linear）
                                   0.03f,                      // 7. Density：指数系モードで使う密度
                                   0.8f,                       // 8. Intensity：最大強度（0～1）
                                   FogEffect.FogMode.Linear    // 9. Fog Mode：Linear / Exp / Exp2
