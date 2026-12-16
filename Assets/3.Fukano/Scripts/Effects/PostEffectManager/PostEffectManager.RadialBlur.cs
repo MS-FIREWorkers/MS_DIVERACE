@@ -17,30 +17,33 @@ public partial class PostEffectManager
     // Static Public API
     // ==================================================
 
+    // intensity：正は中心から外へ、負は外から中心へ。時間指定は秒。
     public static void PlayRadialBlur(
-        int fadeInFrames,
-        int holdFrames,
-        int fadeOutFrames,
+        float fadeInSeconds,
+        float holdSeconds,
+        float fadeOutSeconds,
         float intensity,
         Vector2 center,
         float innerRadius = 0.1f,
         float outerRadius = 1.0f,
         int sampleCount = 12,
-        float falloff = 0.15f)
+        float falloff = 0.15f,
+        bool? keepPlaying = null)
     {
         if (!TryGetManager(out PostEffectManager manager))
             return;
 
         manager.StartRadialBlurEffectInternal(
-            fadeInFrames,
-            holdFrames,
-            fadeOutFrames,
+            fadeInSeconds,
+            holdSeconds,
+            fadeOutSeconds,
             intensity,
             center,
             innerRadius,
             outerRadius,
             sampleCount,
-            falloff
+            falloff,
+            keepPlaying
         );
     }
 
@@ -61,30 +64,32 @@ public partial class PostEffectManager
 
     public static void PlayRadialBlur(
         string effectId,
-        int fadeInFrames,
-        int holdFrames,
-        int fadeOutFrames,
+        float fadeInSeconds,
+        float holdSeconds,
+        float fadeOutSeconds,
         float intensity,
         Vector2 center,
         float innerRadius = 0.1f,
         float outerRadius = 1.0f,
         int sampleCount = 12,
-        float falloff = 0.15f)
+        float falloff = 0.15f,
+        bool? keepPlaying = null)
     {
         if (!TryGetManager(out PostEffectManager manager))
             return;
 
         manager.StartRadialBlurByIdInternal(
             effectId,
-            fadeInFrames,
-            holdFrames,
-            fadeOutFrames,
+            fadeInSeconds,
+            holdSeconds,
+            fadeOutSeconds,
             intensity,
             center,
             innerRadius,
             outerRadius,
             sampleCount,
-            falloff
+            falloff,
+            keepPlaying
         );
     }
 
@@ -98,7 +103,26 @@ public partial class PostEffectManager
         manager.StopRadialBlurByIdInternal(effectId);
     }
 
+    // ----- Play Continuous Radial Blur -----
+    public static bool PlayRadialBlurContinuous(string effectId, Vector2 center, float intensity = 0.0f, float innerRadius = 0.1f, float outerRadius = 1.0f, int sampleCount = 12, float falloff = 0.15f)
+    {
+        if (!TryGetManager(out PostEffectManager manager))
+            return false;
 
+        return manager.StartRadialBlurContinuousInternal(effectId, intensity, center, innerRadius, outerRadius, sampleCount, falloff);
+    }
+
+    // ----- Set Radial Blur Intensity -----
+    public static bool SetRadialBlurIntensity(string effectId, float intensity)
+    {
+        if (!TryGetManager(out PostEffectManager manager))
+            return false;
+
+        if (manager._runtimeController == null)
+            return false;
+
+        return manager._runtimeController.SetIntensity<RadialBlurEffect>(effectId, intensity);
+    }
 
     // ==================================================
     // Radial Blur Effect Control
@@ -107,27 +131,29 @@ public partial class PostEffectManager
     // ----- Start Default Radial Blur -----
 
     private void StartRadialBlurEffectInternal(
-        int fadeInFrames,
-        int holdFrames,
-        int fadeOutFrames,
+        float fadeInSeconds,
+        float holdSeconds,
+        float fadeOutSeconds,
         float intensity,
         Vector2 center,
         float innerRadius,
         float outerRadius,
         int sampleCount,
-        float falloff)
+        float falloff,
+        bool? keepPlaying)
     {
         StartRadialBlurByIdInternal(
             DefaultRadialBlurId,
-            fadeInFrames,
-            holdFrames,
-            fadeOutFrames,
+            fadeInSeconds,
+            holdSeconds,
+            fadeOutSeconds,
             intensity,
             center,
             innerRadius,
             outerRadius,
             sampleCount,
-            falloff
+            falloff,
+            keepPlaying
         );
     }
 
@@ -147,15 +173,16 @@ public partial class PostEffectManager
 
     private void StartRadialBlurByIdInternal(
         string effectId,
-        int fadeInFrames,
-        int holdFrames,
-        int fadeOutFrames,
+        float fadeInSeconds,
+        float holdSeconds,
+        float fadeOutSeconds,
         float intensity,
         Vector2 center,
         float innerRadius,
         float outerRadius,
         int sampleCount,
-        float falloff)
+        float falloff,
+        bool? keepPlaying)
     {
         // ----- Get Source Effect -----
 
@@ -169,10 +196,10 @@ public partial class PostEffectManager
         _runtimeController.Play(
             effectId,
             sourceEffect,
-            fadeInFrames,
-            holdFrames,
-            fadeOutFrames,
-            Mathf.Clamp01(intensity),
+            fadeInSeconds,
+            holdSeconds,
+            fadeOutSeconds,
+            Mathf.Clamp(intensity, -1.0f, 1.0f),
 
             // ----- Setup Parameters -----
 
@@ -192,7 +219,8 @@ public partial class PostEffectManager
             (effect, value) =>
             {
                 effect.SetIntensity(value);
-            }
+            },
+            keepPlaying
         );
     }
 
@@ -203,5 +231,24 @@ public partial class PostEffectManager
         _runtimeController?.Stop<RadialBlurEffect>(effectId);
     }
 
+    // ----- Start Continuous Radial Blur -----
+    private bool StartRadialBlurContinuousInternal(string effectId, float intensity, Vector2 center, float innerRadius, float outerRadius, int sampleCount, float falloff)
+    {
+        RadialBlurEffect sourceEffect = GetEffectInternal<RadialBlurEffect>();
 
+        if (sourceEffect == null || _runtimeController == null)
+            return false;
+
+        return _runtimeController.PlayContinuous(
+            effectId, sourceEffect, Mathf.Clamp(intensity, -1.0f, 1.0f),
+            effect =>
+            {
+                effect.SetRadialBlurParameters(center, innerRadius, outerRadius, sampleCount, falloff);
+            },
+            (effect, value) =>
+            {
+                effect.SetIntensity(value);
+            }
+        );
+    }
 }

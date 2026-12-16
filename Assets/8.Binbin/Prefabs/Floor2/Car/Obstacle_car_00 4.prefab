@@ -158,7 +158,7 @@ MonoBehaviour:
   _startDelay: 0
   _moveDirection: {x: 0, y: 0, z: -1000}
   _moveDistance: 0
-  _moveSpeed: 100
+  _moveSpeed: 50
   _smoothTurn: 0
   _waypoints:
   - {x: 0, y: 0, z: -1000}

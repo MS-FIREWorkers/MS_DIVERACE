@@ -27,10 +27,6 @@ public class LevelScene_State_Racing : LevelScene_State_Base
     // --------------------------------------------------
     public override void Enter()
     {
-        // 計測開始
-        _controller.Timer.ResetTimer();
-        _controller.Timer.StartTimer();
-
         _controller.Player.StartPlay();
         //Debug.Log("Race Start");
     }

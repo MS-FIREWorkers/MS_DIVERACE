@@ -114,6 +114,9 @@ public class HapticsManager : MonoBehaviour
     private long _sampleCursor;         // 生成済みのフレーム総数(位相を連続させるために使用)
     private double _bufferedUntil;      // 送信済みPCMの再生が終わる見込み時刻(秒)
 
+    // 直前に報告した問題の内容です。同じ内容を毎フレーム出力しないために使用します。
+    private string _lastPumpIssue;
+
     // ==================================================
     // ----- Unityイベント -----
     // ==================================================
@@ -128,12 +131,24 @@ public class HapticsManager : MonoBehaviour
 
         _chunkFrames = Mathf.Max(1, Mathf.RoundToInt(_sampleRate * _chunkDuration));
         _chunkSamples = new short[_chunkFrames * 2];
+
+        Debug.Log($"[Haptics] HapticsManager Awake（シーン: {gameObject.scene.name}, " +
+            $"GamepadCore初期化済み: {GamepadCoreApi.IsInitialized}）", this);
     }
 
     private void OnDisable()
     {
-        StopAudioHaptics();
+        // シーン遷移で破棄されるときにも呼ばれるため、ここではGamepadCoreの停止処理(StopAudioHaptics)を呼びません。
+        // 送信済みのPCMは先読み分(_leadTime)だけなので、停止しなくても短時間で再生し終わります。
+        // 振動の送信を止めるのは、アプリ終了時(OnApplicationQuit)だけにします。
         _bufferedUntil = 0.0;
+
+        Debug.Log($"[Haptics] HapticsManager OnDisable（シーン: {gameObject.scene.name}）", this);
+    }
+
+    private void OnApplicationQuit()
+    {
+        StopAudioHaptics();
     }
 
     private void Update()
@@ -332,9 +347,15 @@ public class HapticsManager : MonoBehaviour
     {
         if (_fallingSettings == null || _horizontalSettings == null ||
             _approachSettings == null || _collisionSettings == null ||
-            _passingSettings == null ||
-            !GamepadCoreApi.IsInitialized || GamepadCoreApi.ConnectedCount <= _deviceIndex)
+            _passingSettings == null)
         {
+            return;
+        }
+
+        if (!GamepadCoreApi.IsInitialized || GamepadCoreApi.ConnectedCount <= _deviceIndex)
+        {
+            ReportPumpIssue("[Haptics] GamepadCoreを使用できません。" +
+                $"（初期化済み: {GamepadCoreApi.IsInitialized}, 接続数: {GamepadCoreApi.ConnectedCount}）");
             return;
         }
 
@@ -356,8 +377,15 @@ public class HapticsManager : MonoBehaviour
 
             if (result != 1)
             {
-                Debug.LogWarning($"PCM振動の再生に失敗しました: {result}", this);
+                ReportPumpIssue($"[Haptics] PCM振動の再生に失敗しました: {result}");
                 return;
+            }
+
+            // 問題が起きたあとに、送信できるようになったことを記録します。
+            if (_lastPumpIssue != null)
+            {
+                Debug.Log("[Haptics] PCM振動の送信が復帰しました。", this);
+                _lastPumpIssue = null;
             }
 
             _bufferedUntil += chunkSeconds;
@@ -485,6 +513,21 @@ public class HapticsManager : MonoBehaviour
             _chunkSamples[i * 2] = ToPcmSample(left);
             _chunkSamples[i * 2 + 1] = ToPcmSample(right);
         }
+    }
+
+    /// <summary>
+    /// 振動を送信できない原因を、1回だけログに出力します。
+    /// 同じ内容は、状態が変わるまで出力しません。
+    /// </summary>
+    private void ReportPumpIssue(string message)
+    {
+        if (message == _lastPumpIssue)
+        {
+            return;
+        }
+
+        _lastPumpIssue = message;
+        Debug.LogWarning(message, this);
     }
 
     private void StopAudioHaptics()

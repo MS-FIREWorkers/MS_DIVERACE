@@ -298,6 +298,7 @@ MonoBehaviour:
   _seGroup: {fileID: 0}
   _initialSePoolSize: 8
   _maxSePoolSize: 24
+  _seFadeFloorDb: -60
   _libraries:
   - {fileID: 11400000, guid: 0a379443dec733043937772b28fcb11c, type: 2}
 --- !u!1 &12506202
@@ -331,10 +332,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AudioManagerTester
   _bgmA: {fileID: 11400000, guid: 5deb5e18bb180e74282fe5abfde9e31d, type: 2}
   _bgmB: {fileID: 11400000, guid: 3f53a5114b5f99c4e8948ec045074da8, type: 2}
-  _se: {fileID: 11400000, guid: afc2bbc36bf054847b2565b422b3a97c, type: 2}
-  _bgmId: 1849956393
-  _seId: 327751197
+  _se: {fileID: 11400000, guid: 30bd459a0a9c87b42bbb0b1a73ecbd29, type: 2}
   _fadeTime: 2
+  _seStopFadeTime: 0.5
 --- !u!4 &12506204
 Transform:
   m_ObjectHideFlags: 0

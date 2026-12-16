@@ -62,6 +62,8 @@ public sealed class PostEffectRuntimeController
     {
         public CustomPostEffect Effect;
         public Coroutine Coroutine;
+
+        public Action<float> ApplyIntensity;
     }
 
     // ----- Dependencies -----
@@ -91,12 +93,13 @@ public sealed class PostEffectRuntimeController
     public bool Play<T>(
         string effectId,
         T sourceEffect,
-        int fadeInFrames,
-        int holdFrames,
-        int fadeOutFrames,
+        float fadeInSeconds,
+        float holdSeconds,
+        float fadeOutSeconds,
         float maximumIntensity,
         Action<T> setupParameters,
-        Action<T, float> applyIntensity)
+        Action<T, float> applyIntensity,
+        bool? keepPlaying = null)
         where T : CustomPostEffect
     {
         if (!ValidateOperation(effectId))
@@ -111,6 +114,8 @@ public sealed class PostEffectRuntimeController
         }
 
         EffectKey key = new EffectKey(typeof(T), effectId);
+        // 未指定はアセットのInspector設定、明示したtrue/falseはコードの指定を優先する。
+        bool sustain = keepPlaying ?? sourceEffect.KeepPlayingUntilStopped;
 
         // ----- Replace Existing ID -----
 
@@ -128,6 +133,7 @@ public sealed class PostEffectRuntimeController
         try
         {
             setupParameters?.Invoke(effect);
+            effect.SetKeepPlayingUntilStopped(sustain);
             applyIntensity(effect, 0.0f);
             effect.SetEnabled(true);
         }
@@ -148,24 +154,36 @@ public sealed class PostEffectRuntimeController
 
         EffectRecord record = new EffectRecord
         {
-            Effect = effect
+            Effect = effect,
+            ApplyIntensity = value => applyIntensity(effect, value)
         };
 
         _activeEffects.Add(key, record);
 
         // ----- Start Timeline -----
 
-        // Coroutineは最初のyieldまで同期実行されるため、
-        // ハンドル登録前に完了しないよう初回を遅延させる。
+        // 全区間0秒なら同期的に片付ける。それ以外はTimelineが必ずyieldするので、
+        // 登録用に1フレーム待つ必要はなく、機種ごとの開始遅延も増やさない。
+        if (sustain && fadeInSeconds <= 0f)
+        {
+            record.ApplyIntensity(maximumIntensity);
+            return true;
+        }
+        if (!sustain && fadeInSeconds <= 0f && holdSeconds <= 0f && fadeOutSeconds <= 0f)
+        {
+            Cleanup(key, record);
+            return true;
+        }
         record.Coroutine = _coroutineOwner.StartCoroutine(
             RunTimeline(
                 key,
                 record,
-                fadeInFrames,
-                holdFrames,
-                fadeOutFrames,
+                fadeInSeconds,
+                holdSeconds,
+                fadeOutSeconds,
                 maximumIntensity,
-                value => applyIntensity(effect, value)
+                value => applyIntensity(effect, value),
+                sustain
             )
         );
 
@@ -238,24 +256,29 @@ public sealed class PostEffectRuntimeController
     private IEnumerator RunTimeline(
         EffectKey key,
         EffectRecord record,
-        int fadeInFrames,
-        int holdFrames,
-        int fadeOutFrames,
+        float fadeInSeconds,
+        float holdSeconds,
+        float fadeOutSeconds,
         float maximumIntensity,
-        Action<float> applyIntensity)
+        Action<float> applyIntensity,
+        bool keepPlaying)
     {
-        // StartCoroutineの同期実行区間を抜ける。
-        yield return null;
-
         yield return PostEffectTimeline.Play(
-            fadeInFrames,
-            holdFrames,
-            fadeOutFrames,
+            fadeInSeconds,
+            holdSeconds,
+            fadeOutSeconds,
             maximumIntensity,
-            applyIntensity
+            applyIntensity,
+            keepPlaying
         );
 
-        Cleanup(key, record);
+        if (keepPlaying)
+        {
+            // Fade Inが終わったら毎フレームの更新をやめ、登録だけをStopまで保持する。
+            if (_activeEffects.TryGetValue(key, out var current) && ReferenceEquals(current, record))
+                record.Coroutine = null;
+        }
+        else Cleanup(key, record);
     }
 
     // ----- Stop Internal -----
@@ -314,6 +337,7 @@ public sealed class PostEffectRuntimeController
 
         record.Effect = null;
         record.Coroutine = null;
+        record.ApplyIntensity = null; // 花上追加
     }
 
     // ----- Validation -----
@@ -403,4 +427,80 @@ public sealed class PostEffectRuntimeController
         return _activeEffects.ContainsKey(key);
     }
 
+
+    // ----- Play Continuous Effect -----
+    public bool PlayContinuous<T>(string effectId, T sourceEffect, float initialIntensity, Action<T> setupParameters, Action<T, float> applyIntensity) where T : CustomPostEffect
+    {
+        if (!ValidateOperation(effectId))
+            return false;
+
+        if (sourceEffect == null || applyIntensity == null)
+            return false;
+
+        EffectKey key = new EffectKey(typeof(T), effectId);
+
+        // ----- Replace Existing ID -----
+
+        StopInternal(key);
+
+        // ----- Create Runtime Instance -----
+
+        T effect = UnityEngine.Object.Instantiate(sourceEffect);
+
+        effect.name = typeof(T).Name + "_" + effectId + "_Runtime";
+        effect.hideFlags = HideFlags.DontSave;
+
+        // ----- Setup -----
+
+        try
+        {
+            setupParameters?.Invoke(effect);
+            effect.SetKeepPlayingUntilStopped(true);
+            applyIntensity(effect, initialIntensity);
+            effect.SetEnabled(true);
+        }
+        catch (Exception exception)
+        {
+            Debug.LogException(exception);
+            UnityEngine.Object.Destroy(effect);
+            return false;
+        }
+
+        // ----- Register -----
+
+        if (!_settings.AddRuntimeEffect(effect))
+        {
+            UnityEngine.Object.Destroy(effect);
+            return false;
+        }
+
+        EffectRecord record = new EffectRecord
+        {
+            Effect = effect,
+            ApplyIntensity = value => applyIntensity(effect, value)
+        };
+
+        _activeEffects.Add(key, record);
+
+        return true;
+    }
+
+    // ----- Set Continuous Effect Intensity -----
+    public bool SetIntensity<T>(string effectId, float intensity) where T : CustomPostEffect
+    {
+        if (_isDisposed || string.IsNullOrWhiteSpace(effectId))
+            return false;
+
+        EffectKey key = new EffectKey(typeof(T), effectId);
+
+        if (!_activeEffects.TryGetValue(key, out EffectRecord record))
+            return false;
+
+        if (record.Effect == null || record.ApplyIntensity == null)
+            return false;
+
+        record.ApplyIntensity.Invoke(intensity);
+
+        return true;
+    }
 }
