@@ -23,7 +23,8 @@ public partial class PostEffectManager
         float fadeOutSeconds,
         float blurRadius,
         float blurStrength,
-        int iterations = 1)
+        int iterations = 1,
+        bool? keepPlaying = null)
     {
         if (!TryGetManager(out PostEffectManager manager))
             return;
@@ -34,7 +35,8 @@ public partial class PostEffectManager
             fadeOutSeconds,
             blurRadius,
             blurStrength,
-            iterations
+            iterations,
+            keepPlaying
         );
     }
 
@@ -60,7 +62,8 @@ public partial class PostEffectManager
         float fadeOutSeconds,
         float blurRadius,
         float blurStrength,
-        int iterations = 1)
+        int iterations = 1,
+        bool? keepPlaying = null)
     {
         if (!TryGetManager(out PostEffectManager manager))
             return;
@@ -72,7 +75,8 @@ public partial class PostEffectManager
             fadeOutSeconds,
             blurRadius,
             blurStrength,
-            iterations
+            iterations,
+            keepPlaying
         );
     }
 
@@ -99,7 +103,8 @@ public partial class PostEffectManager
         float fadeOutSeconds,
         float blurRadius,
         float blurStrength,
-        int iterations)
+        int iterations,
+        bool? keepPlaying)
     {
         StartGaussianBlurByIdInternal(
             DefaultGaussianBlurId,
@@ -108,7 +113,8 @@ public partial class PostEffectManager
             fadeOutSeconds,
             blurRadius,
             blurStrength,
-            iterations
+            iterations,
+            keepPlaying
         );
     }
 
@@ -134,7 +140,8 @@ public partial class PostEffectManager
         float fadeOutSeconds,
         float blurRadius,
         float blurStrength,
-        int iterations)
+        int iterations,
+        bool? keepPlaying)
     {
         // ----- Get Source Effect -----
 
@@ -169,7 +176,8 @@ public partial class PostEffectManager
             (effect, value) =>
             {
                 effect.SetBlurStrength(value);
-            }
+            },
+            keepPlaying
         );
     }
 

@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: GaussianBlurEffect
   m_EditorClassIdentifier: Assembly-CSharp::GaussianBlurEffect
   _isEnabled: 1
+  _keepPlayingUntilStopped: 0
   _material: {fileID: 2100000, guid: c5f46d3af352c1a47896de99776cbc87, type: 2}
   _blurRadius: 2.87
   _blurStrength: 1

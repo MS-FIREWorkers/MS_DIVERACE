@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: LensDistortionEffect
   m_EditorClassIdentifier: Assembly-CSharp::LensDistortionEffect
   _isEnabled: 1
+  _keepPlayingUntilStopped: 0
   _material: {fileID: 2100000, guid: a8ff31aae6324d241be9ab8bafd79f88, type: 2}
   _intensity: -0.7
   _center: {x: 0.5, y: 0.5}

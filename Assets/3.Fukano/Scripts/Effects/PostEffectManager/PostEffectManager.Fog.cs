@@ -26,7 +26,8 @@ public partial class PostEffectManager
         float endDistance,
         float density,
         float intensity,
-        FogEffect.FogMode fogMode = FogEffect.FogMode.Linear)
+        FogEffect.FogMode fogMode = FogEffect.FogMode.Linear,
+        bool? keepPlaying = null)
     {
         if (!TryGetManager(out PostEffectManager manager))
             return;
@@ -40,7 +41,8 @@ public partial class PostEffectManager
             endDistance,
             density,
             intensity,
-            fogMode
+            fogMode,
+            keepPlaying
         );
     }
 
@@ -69,7 +71,8 @@ public partial class PostEffectManager
         float endDistance,
         float density,
         float intensity,
-        FogEffect.FogMode fogMode = FogEffect.FogMode.Linear)
+        FogEffect.FogMode fogMode = FogEffect.FogMode.Linear,
+        bool? keepPlaying = null)
     {
         if (!TryGetManager(out PostEffectManager manager))
             return;
@@ -84,7 +87,8 @@ public partial class PostEffectManager
             endDistance,
             density,
             intensity,
-            fogMode
+            fogMode,
+            keepPlaying
         );
     }
 
@@ -114,7 +118,8 @@ public partial class PostEffectManager
         float fogEnd,
         float fogDensity,
         float intensity,
-        FogEffect.FogMode fogMode)
+        FogEffect.FogMode fogMode,
+        bool? keepPlaying)
     {
         StartFogByIdInternal(
             DefaultFogId,
@@ -126,7 +131,8 @@ public partial class PostEffectManager
             fogEnd,
             fogDensity,
             intensity,
-            fogMode
+            fogMode,
+            keepPlaying
         );
     }
 
@@ -154,7 +160,8 @@ public partial class PostEffectManager
         float fogEnd,
         float fogDensity,
         float intensity,
-        FogEffect.FogMode fogMode)
+        FogEffect.FogMode fogMode,
+        bool? keepPlaying)
     {
         FogEffect sourceEffect = GetEffectInternal<FogEffect>();
 
@@ -187,7 +194,8 @@ public partial class PostEffectManager
             (effect, value) =>
             {
                 effect.SetIntensity(value);
-            }
+            },
+            keepPlaying
         );
     }
 
