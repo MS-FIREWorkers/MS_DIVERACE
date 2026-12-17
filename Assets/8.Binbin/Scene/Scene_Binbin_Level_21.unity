@@ -17160,8 +17160,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Spawner2
   prefab: {fileID: 885959672835742390, guid: 8baa567dd1597df4ca003cb72c89f6f0, type: 3}
-  minSpawnTime: 2
-  maxSpawnTime: 3
+  minSpawnTime: 3
+  maxSpawnTime: 6
   lifeTime: 15
 --- !u!1001 &472056957
 PrefabInstance:
@@ -31361,8 +31361,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Spawner2
   prefab: {fileID: 7438391225198111600, guid: 625b380e3319186488011dbd07fa2514, type: 3}
-  minSpawnTime: 2
-  maxSpawnTime: 3
+  minSpawnTime: 3
+  maxSpawnTime: 6
   lifeTime: 15
 --- !u!1 &842346696
 GameObject:
@@ -39943,8 +39943,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Spawner2
   prefab: {fileID: 862131505293079268, guid: 0b8ad0014aea9574fb1718f3133f52f9, type: 3}
-  minSpawnTime: 2
-  maxSpawnTime: 3
+  minSpawnTime: 3
+  maxSpawnTime: 6
   lifeTime: 15
 --- !u!1001 &1004260245
 PrefabInstance:
@@ -42233,8 +42233,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Spawner2
   prefab: {fileID: 885959672835742390, guid: 8baa567dd1597df4ca003cb72c89f6f0, type: 3}
-  minSpawnTime: 2
-  maxSpawnTime: 3
+  minSpawnTime: 3
+  maxSpawnTime: 6
   lifeTime: 15
 --- !u!1001 &1062183068
 PrefabInstance:
@@ -42527,8 +42527,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Spawner2
   prefab: {fileID: 7438391225198111600, guid: 625b380e3319186488011dbd07fa2514, type: 3}
-  minSpawnTime: 2
-  maxSpawnTime: 3
+  minSpawnTime: 3
+  maxSpawnTime: 6
   lifeTime: 15
 --- !u!1001 &1073565743
 PrefabInstance:
@@ -43877,8 +43877,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Spawner2
   prefab: {fileID: 7438391225198111600, guid: 625b380e3319186488011dbd07fa2514, type: 3}
-  minSpawnTime: 2
-  maxSpawnTime: 3
+  minSpawnTime: 3
+  maxSpawnTime: 6
   lifeTime: 15
 --- !u!1001 &1103137809
 PrefabInstance:
@@ -53241,8 +53241,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Spawner2
   prefab: {fileID: 7438391225198111600, guid: 625b380e3319186488011dbd07fa2514, type: 3}
-  minSpawnTime: 2
-  maxSpawnTime: 3
+  minSpawnTime: 3
+  maxSpawnTime: 6
   lifeTime: 15
 --- !u!1001 &1347072526
 PrefabInstance:
@@ -55967,8 +55967,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Spawner2
   prefab: {fileID: 7438391225198111600, guid: 625b380e3319186488011dbd07fa2514, type: 3}
-  minSpawnTime: 2
-  maxSpawnTime: 3
+  minSpawnTime: 3
+  maxSpawnTime: 6
   lifeTime: 15
 --- !u!1 &1411529443
 GameObject:
@@ -60098,8 +60098,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Spawner2
   prefab: {fileID: 862131505293079268, guid: 0b8ad0014aea9574fb1718f3133f52f9, type: 3}
-  minSpawnTime: 2
-  maxSpawnTime: 3
+  minSpawnTime: 3
+  maxSpawnTime: 6
   lifeTime: 15
 --- !u!1 &1533512633
 GameObject:
@@ -66955,8 +66955,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Spawner2
   prefab: {fileID: 862131505293079268, guid: 0b8ad0014aea9574fb1718f3133f52f9, type: 3}
-  minSpawnTime: 2
-  maxSpawnTime: 3
+  minSpawnTime: 3
+  maxSpawnTime: 6
   lifeTime: 15
 --- !u!1001 &1743705080
 PrefabInstance:
@@ -78560,8 +78560,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Spawner2
   prefab: {fileID: 862131505293079268, guid: 0b8ad0014aea9574fb1718f3133f52f9, type: 3}
-  minSpawnTime: 2
-  maxSpawnTime: 3
+  minSpawnTime: 3
+  maxSpawnTime: 6
   lifeTime: 15
 --- !u!1001 &2089925247
 PrefabInstance:
