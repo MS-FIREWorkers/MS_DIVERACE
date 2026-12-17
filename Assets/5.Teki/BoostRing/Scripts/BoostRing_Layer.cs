@@ -120,6 +120,7 @@ public class BoostRing_Layer : MonoBehaviour
     // ----- Property -----
     // ==================================================
     public LayerShape Shape => _shape;
+    public float Radius => _radius;
     public float RotationSpeed => _rotationSpeed;
 
     // ==================================================
