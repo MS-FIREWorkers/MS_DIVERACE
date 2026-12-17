@@ -14,13 +14,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AudioData
   _clip: {fileID: 8300000, guid: ff5d15088aa56c04a84ce847a15e9cb4, type: 3}
   _channel: 1
-  _volume: 1
+  _volume: 0.5
   _pitchRange: {x: 1, y: 1}
-  _loop: 1
+  _loop: 0
   _spatialBlend: 0
   _minDistance: 1
   _maxDistance: 50
   _rolloffMode: 0
   _dopplerLevel: 1
-  _fadeInTime: 1
-  _fadeOutTime: 1
+  _fadeInTime: 3
+  _fadeOutTime: 3
