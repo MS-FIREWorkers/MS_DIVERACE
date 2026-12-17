@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 31658d930a8e5334ebb38a526a042bb2, type: 3}
+  m_Name: AudioLibrary_AMB
+  m_EditorClassIdentifier: Assembly-CSharp::AudioLibrary
+  _entries:
+  - _name: AMB_Level_01
+    _audioData: {fileID: 11400000, guid: 87fc70954bee8bd498eed0ea04317df6, type: 2}
+  - _name: AMB_Level_02
+    _audioData: {fileID: 11400000, guid: c052d7b50c40fa842bcb201bf04827fc, type: 2}
+  - _name: AMB_Level_03
+    _audioData: {fileID: 11400000, guid: b2c771409dceb2549b2cdba16463c178, type: 2}
+  - _name: AMB_Level_04
+    _audioData: {fileID: 11400000, guid: a7aa62b2b0b3cf449930be2c85b2edd3, type: 2}
+  - _name: AMB_Level_05
+    _audioData: {fileID: 11400000, guid: 0ae3d016e54af604b9dad682f9eb609b, type: 2}

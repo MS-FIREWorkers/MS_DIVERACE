@@ -678,6 +678,7 @@ MonoBehaviour:
   _maxFallIntensity: 1
   _wallSideShakeData: {fileID: 11400000, guid: ad66b0ebf4c308f4688d201e0f88f6b5, type: 2}
   _wallSideExitShakeData: {fileID: 11400000, guid: c386e9611f0a32845a946860192f80a0, type: 2}
+  _wallSideExtraBoostShakeData: {fileID: 11400000, guid: 2646f02ededfeba42bb8772ebf0c2dd4, type: 2}
   _topCollisionShakeData: {fileID: 11400000, guid: 1b81aefb7e5c0144599ec21d91ec3162, type: 2}
   _sideCollisionShakeData: {fileID: 11400000, guid: a1d2e94ad109ec44b849f9ed85ae8bb9, type: 2}
   _topEdgeCollisionShakeData: {fileID: 11400000, guid: c06bbf91c6ac2ab49b7e0c4b1c76d27c, type: 2}

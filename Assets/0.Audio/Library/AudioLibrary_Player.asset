@@ -25,3 +25,7 @@ MonoBehaviour:
     _audioData: {fileID: 11400000, guid: e89b644a12c1b3d4f84a4935262f5a27, type: 2}
   - _name: BoostRingEntry
     _audioData: {fileID: 11400000, guid: d0ffe750e525a224bb77f6d0caff40ac, type: 2}
+  - _name: NearMiss_Enter
+    _audioData: {fileID: 11400000, guid: 648e24c5b6bcc004f85e737b04f04a66, type: 2}
+  - _name: WallSlide_Boost
+    _audioData: {fileID: 11400000, guid: cf8710c182d7ff94f809fb07961f1e9b, type: 2}

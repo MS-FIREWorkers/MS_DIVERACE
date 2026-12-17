@@ -38,6 +38,7 @@ public class Player_EffectController : MonoBehaviour
     [SerializeField] private CameraShake_Data _wallSideShakeData;
     private CameraShake_Handle _wallSideShakeHandle;
     [SerializeField] private CameraShake_Data _wallSideExitShakeData;
+    [SerializeField] private CameraShake_Data _wallSideExtraBoostShakeData;
 
     [Header("CameraShake_CollideObstacle")]
     [SerializeField] private CameraShake_Data _topCollisionShakeData;
@@ -293,9 +294,11 @@ public class Player_EffectController : MonoBehaviour
         _wallSideShakeHandle = null;
 
         _cameraController.PlayShake(_wallSideExitShakeData); // 加速演出
+        _cameraController.PlayShake(_wallSideExtraBoostShakeData); // 加速演出
 
         // SE
         AudioManager.Instance.PlaySE(AudioId.Cheers);
+        AudioManager.Instance.PlaySE(AudioId.WallSlide_Boost);
 
         // SE
         // コントローラー振動
@@ -319,6 +322,9 @@ public class Player_EffectController : MonoBehaviour
         {
             PostEffectManager.PlayRadialBlur(0.1f, 0.5f, 0.2f, 0.4f, new Vector2(0.5f, 0.5f), 0.2f, 1.0f, 8, 0.2f);
         }
+
+        // SE
+        AudioManager.Instance.PlaySE(AudioId.NearMiss_Enter);
     }
     private void HandleNearMissMoved(Vector3 displacement)
     {

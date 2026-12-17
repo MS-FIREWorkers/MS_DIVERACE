@@ -12,13 +12,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 00a056b8fd7ebc648ac2b5f0f4d937f0, type: 3}
   m_Name: AMB_Scene_Level_2
   m_EditorClassIdentifier: Assembly-CSharp::AudioData
-  _clip: {fileID: 8300000, guid: 1bc69752314a86741872259f7d5bc409, type: 3}
+  _clip: {fileID: 8300000, guid: dbd79fc958f948e4181042df4b299169, type: 3}
   _channel: 1
-  _volume: 1
+  _volume: 0.2
   _pitchRange: {x: 1, y: 1}
-  _loop: 0
+  _loop: 1
   _spatialBlend: 0
   _minDistance: 1
   _maxDistance: 50
   _rolloffMode: 0
   _dopplerLevel: 1
+  _fadeInTime: 2
+  _fadeOutTime: 2

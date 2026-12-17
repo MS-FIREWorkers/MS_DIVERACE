@@ -21,7 +21,7 @@ public class PlayerState_WallSide : PlayerState_Base
     // ----- WallSide Movement Parameter -----
     // --------------------------------------------------
     private float _horizontalDragMultiplier = 0.05f; // 摩擦減衰率
-    private float _extraFallAcceleration = 10.0f; // 追加加速度
+    private float _extraFallAcceleration = 20.0f; // 追加加速度
 
     // --------------------------------------------------
     // ----- WallSide Condition -----
@@ -45,14 +45,14 @@ public class PlayerState_WallSide : PlayerState_Base
     // --------------------------------------------------
     // ----- Exit Parameter -----
     // --------------------------------------------------
-    private readonly float _exitSpeed = 5.0f;   // 離脱時最大追加速度
-    private readonly float _wallCollisionExitSpeed = 5.0f; // 衝突時追加速度 
+    private readonly float _exitSpeed = 10.0f;   // 離脱時最大追加速度
+    private readonly float _wallCollisionExitSpeed = 10.0f; // 衝突時追加速度 
 
     // --------------------------------------------------
     // ----- Slide Bonus Parameter -----
     // --------------------------------------------------
-    private readonly float _minSlideTime = 1.0f;
-    private readonly float _maxSlideTime = 5.0f;
+    private readonly float _minSlideTime = 0.3f;
+    private readonly float _maxSlideTime = 2.0f;
     private readonly float _maxExitBonusSpeed = 30.0f;
 
     private float _slideElapsedTime = 0.0f;

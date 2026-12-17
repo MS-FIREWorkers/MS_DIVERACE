@@ -29,6 +29,9 @@ public class LevelScene_State_Racing : LevelScene_State_Base
     {
         _controller.Player.StartPlay();
         //Debug.Log("Race Start");
+
+        // AMB
+        AudioManager.Instance.PlaySE(AudioId.AMB_Level_05);
     }
     public override void Update()
     {
