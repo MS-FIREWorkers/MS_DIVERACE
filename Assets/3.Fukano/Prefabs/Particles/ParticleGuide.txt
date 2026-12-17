@@ -1,0 +1,88 @@
+Unity Particle System 共通調整ガイド
+
+Hierarchy で Particle System が付いたオブジェクトを選び、Inspector を開く。
+親に見当たらない場合は、子を展開して調整したい粒子の発生元を選ぶ。
+以下の「Main」は、Particle System の一番上にある基本設定を指す。
+
+■ 色・速度・サイズ
+
+色を変える　　　　　Main → Start Color
+  色の枠をクリックして選ぶ。A（Alpha）を下げると透明になる。
+  単色にするには右端のメニューで Color を選ぶ。
+  Random Between Two Colors では、粒ごとに指定した 2 色の間から色が選ばれる。
+  生まれてから消えるまでに色や透明度を変えるには Color over Lifetime を使う。
+
+飛ぶ勢いを変える　　Main → Start Speed
+  値を大きくすると、粒が飛び出す初速が上がる。
+  例　速さにばらつきを残したまま約 2 割強くするなら、2～4 を 2.4～4.8 にする。
+
+再生全体を速くする　Main → Simulation Speed
+  1 が標準。0.5 で半速、2 で倍速。動きや消え方をまとめて早送りしたいときに使う。
+
+粒を太くする　　　　Main → Start Size
+  粒 1 個の初期サイズを変える。飛ぶ距離や発生位置を保ったまま太くしたいときに使う。
+  例　今の 70％ の太さにするなら、0.5 を 0.35 にする。
+  幅と高さを別々に調整するには 3D Start Size を有効にする。
+
+全体を拡大する　　　Transform → Scale
+  縦横比を保つには X・Y・Z に同じ倍率を掛ける。親の Scale が効かない場合は
+  各 Particle System の Main → Scaling Mode を確認する。
+    Hierarchy　親を含む階層の拡縮を反映する。
+    Local　　　Particle System 本体の拡縮を反映する。
+    Shape　　　発生位置の範囲を拡縮し、粒の大きさや移動には反映しない。
+
+■ 粒の数・密度・長さ
+
+  Start Lifetime　　　 粒 1 個が発生してから消えるまでの秒数。
+  Duration　　　　　　 発生サイクル 1 回の長さ。最後の粒が消える時刻とは異なる。
+  Emission → Rate over Time　　 1 秒あたりの発生数。連続して出る粒の密度を調整する。
+  Emission → Rate over Distance　発生元が移動した距離に応じて出す粒の数。
+  Emission → Bursts　　　　　　Time で発生時刻、Count で一度に出す数を指定する。
+  Max Particles　　　　同時に存在できる粒の上限。上げるだけでは発生数は増えない。
+
+  例　開始時に一度だけ出し、約 5 秒で消す場合
+      Looping を OFF、Rate over Time と Rate over Distance を 0 にする。
+      Bursts を 1 件追加し、Time を 0、Cycles を 1、Start Lifetime を 5 にする。
+      Duration だけを 5 にしても、粒の寿命は変わらない。
+
+■ 方向・広がり・動き
+
+  Transform → Rotation　　　 発生元の向きを変える。
+  Shape　　　　　　　　　　 発生する形と範囲。Cone では Angle で開き、Radius で根元の幅を調整。
+  Velocity over Lifetime　　 X・Y・Z に沿った流れを加える。Space で軸の基準を確認する。
+  Gravity Modifier　　　　　 重力の影響を調整する。0 で重力の影響なし。
+  Noise → Strength　　　　　不規則な揺れの強さ。Frequency で揺れの細かさを変える。
+  Simulation Space　　　　　Local は発生済みの粒も発生元に追従し、World は空間に残る。
+
+■ 時間による変化とランダム設定
+
+  各モジュール左のチェックを ON にしてから調整する。
+  Size over Lifetime のカーブは、左端が発生時、右端が寿命の終わり。
+  値は Start Size に掛かる倍率。1 から 0 に下げると徐々に小さくなる。
+  Color over Lifetime のグラデーションは下側のキーで色、上側で透明度を調整する。
+  元の色と乗算されるため、グラデーションの色をそのまま出すなら Start Color を白にする。
+
+  数値欄の右端のメニューで入力方法を切り替えられる。選べる項目は設定ごとに異なる。
+    Constant　　　　　　　　 固定値
+    Random Between Two Constants　指定範囲からランダムに選ぶ
+    Curve　　　　　　　　　　時間に沿って値を変える
+    Random Between Two Curves　　 2 本のカーブの間で変化させる
+
+■ 開始・繰り返し・スローモーション
+
+  Play On Awake　有効化されたときに自動再生する。手動で開始したい場合は OFF。
+  Start Delay　　再生開始までの待ち時間。複数の子で値をずらすと順番に再生できる。
+  Looping　　　　Duration ごとに発生サイクルを繰り返す。
+  Delta Time　　 Scaled はゲームの時間に追従。Unscaled はスローや一時停止中も実時間で進む。
+
+■ 変更が反映されないとき・負荷の調整
+
+  ・変更後は一度停止して再生し直し、新しく発生した粒で確認する。
+  ・Prefab の共通設定を変える場合は Project から Prefab を開く。配置済みのものだけ
+    変える場合は Hierarchy で編集する。個別に上書きされた項目はその値が優先される。
+  ・再生中に変更したシーン上の値は停止時に戻る。残したい値は停止後に設定する。
+  ・スクリプトが色・速度・サイズを指定している場合、そちらの Inspector 設定も確認する。
+  ・色や透明度が想定と違う場合は Renderer → Material の色、シェーダー、合成方法を確認する。
+    加算合成では明るい背景に溶け込みやすい。
+  ・粒が多いときは発生数と寿命を、半透明の粒が画面を覆うときはサイズと重なりを見直す。
+    変更前後を同じカメラ位置で再生し、Profiler でフレーム時間を比較する。
