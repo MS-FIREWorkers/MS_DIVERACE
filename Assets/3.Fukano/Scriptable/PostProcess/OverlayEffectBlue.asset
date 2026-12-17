@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: OverlayEffectBlue
   m_EditorClassIdentifier: Assembly-CSharp::OverlayEffect
   _isEnabled: 1
+  _keepPlayingUntilStopped: 0
   _material: {fileID: 2100000, guid: 076d86aeb2faba143b112183e3dcca30, type: 2}
   _overlayColor: {r: 0.022523403, g: 1, b: 0, a: 1}
   _intensity: 0.5

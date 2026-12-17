@@ -41,6 +41,22 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 2500089085942388599}
     m_Modifications:
+    - target: {fileID: 77170002, guid: 19922bb4c19ba5d498d5f7ed51ef6330, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 77170002, guid: 19922bb4c19ba5d498d5f7ed51ef6330, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -4
+      objectReference: {fileID: 0}
+    - target: {fileID: 77170003, guid: 19922bb4c19ba5d498d5f7ed51ef6330, type: 3}
+      propertyPath: m_Size.x
+      value: 100
+      objectReference: {fileID: 0}
+    - target: {fileID: 77170003, guid: 19922bb4c19ba5d498d5f7ed51ef6330, type: 3}
+      propertyPath: m_Size.y
+      value: 100
+      objectReference: {fileID: 0}
     - target: {fileID: 1911754545629725343, guid: 19922bb4c19ba5d498d5f7ed51ef6330, type: 3}
       propertyPath: m_LocalScale.x
       value: 25
@@ -129,6 +145,10 @@ PrefabInstance:
       propertyPath: fadeIn
       value: 0.1
       objectReference: {fileID: 0}
+    - target: {fileID: 7421922024620246662, guid: 19922bb4c19ba5d498d5f7ed51ef6330, type: 3}
+      propertyPath: playbackMode
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 7789806952721152553, guid: 19922bb4c19ba5d498d5f7ed51ef6330, type: 3}
       propertyPath: m_Name
       value: Skyshaft
@@ -151,6 +171,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 2500089085942388599}
     m_Modifications:
+    - target: {fileID: 1157107296356797509, guid: 30b6a044e6f046a41be679d2d40e3e74, type: 3}
+      propertyPath: m_VersionIndex
+      value: 14
+      objectReference: {fileID: 0}
     - target: {fileID: 1170661560670336036, guid: 30b6a044e6f046a41be679d2d40e3e74, type: 3}
       propertyPath: m_LocalScale.x
       value: 50

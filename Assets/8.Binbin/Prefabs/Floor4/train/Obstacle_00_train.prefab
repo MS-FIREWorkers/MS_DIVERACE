@@ -31,7 +31,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: -247, y: -50, z: 0}
-  m_LocalScale: {x: 130, y: 8, z: 24}
+  m_LocalScale: {x: 100, y: 8, z: 24}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 3120565560993200507}
@@ -70,7 +70,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: dab47030cabf25042bcd7e11b9739b66, type: 2}
+  - {fileID: 2100000, guid: c18121c49f8fbcc478dcb3f5bd3df221, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -158,7 +158,7 @@ MonoBehaviour:
   _startDelay: 0
   _moveDirection: {x: 1, y: 0, z: 0}
   _moveDistance: 5
-  _moveSpeed: 100
+  _moveSpeed: 25
   _smoothTurn: 0
   _waypoints:
   - {x: 1000, y: 0, z: 0}
@@ -166,7 +166,7 @@ MonoBehaviour:
   _waypointWaitTime: 0
   _orbitPlane: 0
   _orbitRadius: 5
-  _orbitSpeed: 90
+  _orbitSpeed: 80
   _isRotating: 0
   _rotationSpeed: {x: 0, y: 90, z: 0}
 --- !u!1001 &9171046993886840686

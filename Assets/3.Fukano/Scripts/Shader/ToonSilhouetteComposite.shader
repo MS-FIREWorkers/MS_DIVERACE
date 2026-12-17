@@ -25,7 +25,10 @@ Shader "Hidden/MS41/ToonSilhouetteComposite"
             #include "Packages/com.unity.render-pipelines.core/Runtime/Utilities/Blit.hlsl"
 
             TEXTURE2D_X(_OutlineWideMask);
+            TEXTURE2D_X(_OutlineGeometry);
+            TEXTURE2D_X(_OutlineInteriorMask);
             float _OutlineHasWideMask;
+            float _OutlineHasInteriorMask;
 
             CBUFFER_START(UnityPerMaterial)
                 float4 _SilhouetteColor;
@@ -58,6 +61,14 @@ Shader "Hidden/MS41/ToonSilhouetteComposite"
                 if (center >= 1.0)
                     return 0.0;
 
+                // 可視マスクの隙間や、幅の違う部品の重なりにも線を出さない。
+                // 元マテリアルには触れず、投影したキャラ全体の内側を画面合成で除外する。
+                half interior = 0.0;
+                if (_OutlineHasInteriorMask > 0.5)
+                    interior = MaxCoverage(SAMPLE_TEXTURE2D_X_LOD(_OutlineInteriorMask, sampler_PointClamp, uv, 0));
+                if (interior >= 1.0)
+                    return 0.0;
+
                 half dilated = center;
                 int maxRadius = hasWideMask ? 8 : 4;
                 const float4 radiusSquared = float4(1, 4, 9, 16);
@@ -88,7 +99,14 @@ Shader "Hidden/MS41/ToonSilhouetteComposite"
                     }
                 }
 
-                return half4(_SilhouetteColor.rgb, _SilhouetteColor.a * (dilated - center));
+                half4 geometry = SAMPLE_TEXTURE2D_X_LOD(_OutlineGeometry, sampler_PointClamp, uv, 0);
+                half outside = 1.0 - interior;
+                half silhouetteAlpha = saturate(_SilhouetteColor.a * (dilated - center)) * outside;
+                half geometryAlpha = saturate(geometry.a) * outside;
+                half alpha = silhouetteAlpha + geometryAlpha * (1.0 - silhouetteAlpha);
+                half3 color = (_SilhouetteColor.rgb * silhouetteAlpha
+                    + geometry.rgb * geometryAlpha * (1.0 - silhouetteAlpha)) / max(alpha, 0.0001);
+                return half4(color, alpha);
             }
             ENDHLSL
         }

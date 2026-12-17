@@ -57,18 +57,35 @@ Shader "Custom/ObstacleFilm"
         // 円形トリミング
         _LandingRadius ("Landing Radius", Float) = 1.5
         _LandingFeatherWidth ("Landing Feather Width", Float) = 0.3
-        // 真下とずれた場合の色
-        _LandingColorCenter ("Landing Color Center", Color) = (0.0, 0.0, 0.0, 1.0)
-        _LandingColorOffset ("Landing Color Offset", Color) = (0.0, 0.0, 0.0, 1.0)
-        // 色が変化する水平距離
+        // ----- 着地点マーカーの色 -----
+        _LandingColorCenter ("Landing Color Top", Color) = (1.0, 0.1, 0.05, 1.0)
+        _LandingColorNearMiss ("Landing Color NearMiss", Color) = (0.05, 0.5, 1.0, 1.0)
+        _LandingColorOffset ("Landing Color Offset", Color) = (1.0, 0.85, 0.1, 1.0)
+        // 色が変化する水平距離（未使用）
         _LandingColorDistance ("Landing Color Distance", Float) = 3.0
         // 上向き面として扱う法線の閾値
         _LandingUpThreshold ("Landing Up Threshold", Range(0.0, 1.0)) = 0.7
+        // 中心マーカー
+        _LandingCenterRadius ("Landing Center Radius", Float) = 0.15
+        _LandingCenterFeatherWidth ("Landing Center Feather Width", Float) = 0.02
 
         [Header(Wall Slide)]
         _WallSlideColor ("Wall Slide Color", Color) = (0.1, 1.0, 0.4, 1.0)
         _WallSlideSideDotThreshold ("Wall Slide Side Dot Threshold", Range(0, 1)) = 0.7
         _WallSlidePostureThreshold ("Wall Slide Posture Threshold", Range(0, 1)) = 0.7
+
+        [Header(Flow Particles)]
+        _FlowCellSize ("Flow Cell Size", Float) = 2.0
+        _FlowParticleDensity ("Flow Particle Density", Range(0.0, 1.0)) = 0.5
+
+        _FlowParticleSize ("Flow Particle Size", Float) = 0.06
+        _FlowTrailWidth ("Flow Trail Width", Float) = 0.025
+        _FlowTrailLength ("Flow Trail Length", Float) = 0.6
+
+        _FlowSpeed ("Flow Speed", Float) = 4.0
+        _FlowColor ("Flow Color", Color) = (1.0, 1.0, 1.0, 1.0)
+        _FlowIntensity ("Flow Intensity", Range(0.0, 1.0)) = 0.8
+
 
         [Header(Color)]
         _Color ("Color", Color) = (1, 1, 1, 1)
@@ -111,10 +128,20 @@ Shader "Custom/ObstacleFilm"
             TEXTURE2D(_VoronoiTexB);
             SAMPLER(sampler_VoronoiTexB);
             
-            float4 _PlayerPositionWS;   // プレイヤーのワールド座標
-            float _PlayerPositionValid; // 
-            float4 _PlayerRightWS;      // プレイヤーの右ベクトル
-            float _PlayerPosture;       // ポーズ値
+            float4 _PlayerPositionWS;    // プレイヤーのワールド座標
+            float  _PlayerPositionValid; // 
+            float4 _PlayerRightWS;       // プレイヤーの右ベクトル
+            float  _PlayerPosture;       // ポーズ値
+            // ----- Player Collider -----
+            float4 _PlayerColliderCenterWS;
+            float4 _PlayerColliderHalfSize;
+
+            float4 _PlayerColliderRightWS;
+            float4 _PlayerColliderUpWS;
+            float4 _PlayerColliderForwardWS;
+
+            // ----- NearMiss -----
+            float _PlayerNearMissMargin;
 
             // Properties の値を HLSL で使用するための宣言
             CBUFFER_START(UnityPerMaterial)
@@ -163,15 +190,32 @@ Shader "Custom/ObstacleFilm"
                 float _LandingFeatherWidth;
 
                 half4 _LandingColorCenter;
+                half4 _LandingColorNearMiss;
                 half4 _LandingColorOffset;
 
                 float _LandingColorDistance;
                 float _LandingUpThreshold;
 
+                float _LandingCenterRadius;
+                float _LandingCenterFeatherWidth;
+
                 // ----- WallSlide -----
                 half4 _WallSlideColor;
                 float _WallSlidePostureThreshold;
                 float _WallSlideSideDotThreshold;
+
+                // ----- Flow Particles -----
+                float _FlowCellSize;
+                float _FlowParticleDensity;
+
+                float _FlowParticleSize;
+                float _FlowTrailWidth;
+                float _FlowTrailLength;
+
+                float _FlowSpeed;
+                half4 _FlowColor;
+                float _FlowIntensity;
+
 
                 half4 _Color;
             CBUFFER_END
@@ -536,6 +580,141 @@ Shader "Custom/ObstacleFilm"
             }
 
             // ==================================================
+            // ----- Check Landing Separating Axis -----
+            // 指定した軸上で障害物とPlayerColliderが離れているか
+            // ==================================================
+            bool CheckLandingSeparatingAxis(float2 axis, float2 center, float2 obstacleHalfSize, float2 playerX, float2 playerY, float2 playerZ)
+            {
+                float obstacleRadius = dot(abs(axis), obstacleHalfSize);
+
+                float playerRadius = abs(dot(axis, playerX)) +
+                                     abs(dot(axis, playerY)) +
+                                     abs(dot(axis, playerZ));
+
+                float centerDistance = abs(dot(axis, center));
+
+                return centerDistance > obstacleRadius + playerRadius;
+            }
+            // ==================================================
+            // ----- Calculate Landing Color -----
+            // Top / NearMiss / 非衝突の色を取得する
+            // ==================================================
+            half4 CalculateLandingColor(float3 colliderCenterWS)
+            {
+                // ----- 障害物の座標軸 -----
+                float3 obstacleX = mul((float3x3)unity_ObjectToWorld, float3(1.0, 0.0, 0.0));
+                float3 obstacleZ = mul((float3x3)unity_ObjectToWorld, float3(0.0, 0.0, 1.0));
+
+                // ----- 障害物のスケール -----
+                float scaleX = length(obstacleX);
+                float scaleZ = length(obstacleZ);
+
+                obstacleX /= max(scaleX, 0.0001);
+                obstacleZ /= max(scaleZ, 0.0001);
+
+                // ----- 障害物の水平半サイズ -----
+                float2 obstacleHalfSize = float2(scaleX, scaleZ) * 0.5;
+
+                // ----- 障害物の中心 -----
+                float3 obstacleCenterWS = TransformObjectToWorld(float3(0.0, 0.0, 0.0));
+
+                // ----- PlayerColliderの相対座標 -----
+                float3 relativeCenter = colliderCenterWS - obstacleCenterWS;
+
+                float2 playerCenter = float2(
+                    dot(relativeCenter, obstacleX),
+                    dot(relativeCenter, obstacleZ)
+                );
+
+                // ----- PlayerColliderの各軸 -----
+                float3 playerAxisX = _PlayerColliderRightWS.xyz * _PlayerColliderHalfSize.x;
+                float3 playerAxisY = _PlayerColliderUpWS.xyz * _PlayerColliderHalfSize.y;
+                float3 playerAxisZ = _PlayerColliderForwardWS.xyz * _PlayerColliderHalfSize.z;
+
+                // ----- 障害物のXZ平面へ投影 -----
+                float2 playerX = float2(dot(playerAxisX, obstacleX), dot(playerAxisX, obstacleZ));
+                float2 playerY = float2(dot(playerAxisY, obstacleX), dot(playerAxisY, obstacleZ));
+                float2 playerZ = float2(dot(playerAxisZ, obstacleX), dot(playerAxisZ, obstacleZ));
+
+                // ----- PlayerColliderの水平範囲 -----
+                float2 playerHalfSize = abs(playerX) + abs(playerY) + abs(playerZ);
+
+                float2 playerMin = playerCenter - playerHalfSize;
+                float2 playerMax = playerCenter + playerHalfSize;
+
+                // ----- 非衝突判定 -----
+                // 障害物のX軸・Z軸による判定
+                if (any(playerMin > obstacleHalfSize) ||
+                    any(playerMax < -obstacleHalfSize))
+                {
+                    return _LandingColorOffset;
+                }
+
+                // PlayerColliderの投影された各辺に垂直な軸
+                float2 axisX = float2(-playerX.y, playerX.x);
+                float2 axisY = float2(-playerY.y, playerY.x);
+                float2 axisZ = float2(-playerZ.y, playerZ.x);
+
+                // 斜め方向の分離判定
+                if (CheckLandingSeparatingAxis(axisX, playerCenter, obstacleHalfSize, playerX, playerY, playerZ) ||
+                    CheckLandingSeparatingAxis(axisY, playerCenter, obstacleHalfSize, playerX, playerY, playerZ) ||
+                    CheckLandingSeparatingAxis(axisZ, playerCenter, obstacleHalfSize, playerX, playerY, playerZ))
+                {
+                    return _LandingColorOffset;
+                }
+
+                // ----- TopEdge / TopEdgeGraze -----
+                // Colliderの一部が障害物の外側にはみ出している
+                if (any(playerMin < -obstacleHalfSize) ||
+                    any(playerMax > obstacleHalfSize))
+                {
+                    return _LandingColorNearMiss;
+                }
+
+                // ----- Top -----
+                // 各方向に完全に抜けるための距離
+                float escapePositiveX = obstacleHalfSize.x - playerMin.x;
+                float escapeNegativeX = playerMax.x + obstacleHalfSize.x;
+                float escapePositiveZ = obstacleHalfSize.y - playerMin.y;
+                float escapeNegativeZ = playerMax.y + obstacleHalfSize.y;
+
+                // 最短離脱距離
+                float minEscapeDistance = min(
+                    min(escapePositiveX, escapeNegativeX),
+                    min(escapePositiveZ, escapeNegativeZ)
+                );
+
+                // Collider中心から障害物の端までの距離
+                float insideDistance;
+
+                if (minEscapeDistance == escapePositiveX)
+                {
+                    insideDistance = obstacleHalfSize.x - playerCenter.x;
+                }
+                else if (minEscapeDistance == escapeNegativeX)
+                {
+                    insideDistance = playerCenter.x + obstacleHalfSize.x;
+                }
+                else if (minEscapeDistance == escapePositiveZ)
+                {
+                    insideDistance = obstacleHalfSize.y - playerCenter.y;
+                }
+                else
+                {
+                    insideDistance = playerCenter.y + obstacleHalfSize.y;
+                }
+
+                // ----- 速度によるNearMiss判定緩和 -----
+                if (insideDistance <= _PlayerNearMissMargin)
+                {
+                    return _LandingColorNearMiss;
+                }
+
+                // ----- 通常衝突 -----
+                return _LandingColorCenter;
+            }
+
+            // ==================================================
             // ----- Landing Distance Fade -----
             // 判定範囲の境界付近で、表示強度を徐々に減らす
             // ==================================================
@@ -558,10 +737,11 @@ Shader "Custom/ObstacleFilm"
             // ----- Landing Trim -----
             // プレイヤーの下方向に存在する上面へ警告を生成する
             // ==================================================
-            void CalculateLandingTrim(float3 positionWS, float3 normalWS, out float landingMask, out half4 landingColor)
+            void CalculateLandingTrim(float3 positionWS, float3 normalWS, out float landingMask, out half4 landingColor, out float centerMask)
             {
                 landingMask = 0.0;
                 landingColor = half4(0.0, 0.0, 0.0, 0.0);
+                centerMask = 0.0;
 
                 // プレイヤー情報が存在しない場合
                 if (_PlayerPositionValid < 0.5)
@@ -628,13 +808,132 @@ Shader "Custom/ObstacleFilm"
                 landingMask = circleMask * horizontalFade * verticalFade;
 
                 // ----- Landing Color -----
-                // 上面の内部なら0、外側へ離れるにつれて1へ変化
-                float colorT = saturate(horizontalDistance / max(_LandingColorDistance, 0.0001));
+                landingColor = CalculateLandingColor(_PlayerColliderCenterWS.xyz);
 
-                // 真下用の色から、ずれた場合の色へ補間
-                landingColor = lerp(_LandingColorCenter, _LandingColorOffset, colorT);
+                // ----- Center Marker -----
+                // プレイヤーの真下との水平距離
+                float centerDist = distance(positionWS.xz, _PlayerPositionWS.xz);
+
+                // 中心マーカーの半径
+                float centerRadius = max(_LandingCenterRadius, 0.0);
+                float centerInner = max(centerRadius - max(_LandingCenterFeatherWidth, 0.0), 0.0);
+
+                // 円形マスク
+                float centerCircleMask = 1.0 - saturate((centerDist - centerInner) / max(centerRadius - centerInner, 0.0001));
+
+                // 既存の距離フェードを適用
+                centerMask = centerCircleMask * horizontalFade * verticalFade;
             }
 
+            // ==================================================
+            // ----- Flow Particles -----
+            // 側面上に下方向へ移動する粒子とトレイルを生成する
+            // ==================================================
+            float CalculateFlowParticles(float3 positionWS, float3 normalWS)
+            {
+                // ----- 表示条件 -----
+                if (_FlowIntensity <= 0.0 || _FlowParticleDensity <= 0.0)
+                {
+                    return 0.0;
+                }
+
+                // ワールド法線から側面かどうかを判定
+                float3 normal = normalize(normalWS);
+                // 上面・下面には表示しない
+                if (abs(normal.y) >= 0.5)
+                {
+                    return 0.0;
+                }
+
+                // ----- Flow Coordinates -----
+                // 面の水平方向を取得
+                // Y軸回転した障害物にも対応する
+                float3 tangent = normalize(cross(float3(0.0, 1.0, 0.0), normal));
+
+                // ワールド座標を基準とした2次元座標
+                float horizontal = dot(positionWS, tangent);
+
+                // 座標を上方向へスクロールさせることで模様を下へ流す
+                float vertical = positionWS.y + _FlowSpeed * _Time.y;
+
+                float cellSize = max(_FlowCellSize, 0.001);
+
+                // セル単位の座標
+                float2 flowUV = float2(horizontal, vertical) / cellSize;
+
+                // 現在のセル
+                float2 baseCell = floor(flowUV);
+
+                // ----- Particle Parameters -----
+                // 粒子とトレイルの大きさ
+                // 隣接セルまで広がりすぎないように制限
+                float particleSize = min(max(_FlowParticleSize, 0.001), cellSize * 0.2);
+                float trailWidth = min(max(_FlowTrailWidth, 0.001), cellSize * 0.2);
+                float trailLength = min(max(_FlowTrailLength, 0.001), cellSize * 0.8);
+
+                float flowMask = 0.0;
+
+                // ----- Particle Generation -----
+                // トレイルがセル境界を越えても途切れないよう
+                // 上下の隣接セルも確認する
+                [unroll]
+                for (int y = -1; y <= 1; y++)
+                {
+                    float2 cell = baseCell + float2(0.0, (float)y);
+
+                    // セルごとに固定の乱数を生成
+                    float seed = dot(cell, float2(127.1, 311.7));
+
+                    // 粒子を配置するかどうか
+                    float spawn = step(Random(seed + 17.3), _FlowParticleDensity);
+
+                    // セル内の粒子位置をランダムに決定
+                    // セル境界から少し離して配置する
+                    float2 particlePosition = float2(
+                        0.25 + Random(seed + 43.7) * 0.5,
+                        0.20 + Random(seed + 79.1) * 0.6
+                    );
+
+                    // 粒子の中心座標
+                    float2 particleCenter = (cell + particlePosition) * cellSize;
+
+                    // フラグメントから粒子中心への相対座標
+                    float2 delta = flowUV * cellSize - particleCenter;
+
+                    // ----- Particle Head -----
+                    // 粒子の頭を小さな円として描画
+                    float headDistance = length(delta);
+
+                    float headMask = 1.0 - smoothstep(particleSize * 0.4, particleSize, headDistance);
+
+                    // ----- Particle Trail -----
+                    // トレイルは移動方向と逆側（上方向）へ伸ばす
+                    float trailT = saturate(delta.y / trailLength);
+
+                    // トレイルの先端ほど細くする
+                    float currentWidth = trailWidth * (1.0 - trailT * 0.7);
+
+                    // 横方向の細さ
+                    float trailHorizontal = 1.0 - smoothstep(currentWidth * 0.3, currentWidth, abs(delta.x));
+
+                    // 頭より上側だけ表示し、先端に向かって薄くする
+                    float trailVertical = step(0.0, delta.y) * (1.0 - smoothstep(0.0, trailLength, delta.y));
+
+                    float trailMask = trailHorizontal * trailVertical;
+
+                    // ----- Combine -----
+                    // 頭とトレイルを合成
+                    float particleMask = max(headMask, trailMask);
+
+                    // 粒子の配置確率を適用
+                    particleMask *= spawn;
+
+                    // 複数粒子のマスクを合成
+                    flowMask = max(flowMask, particleMask);
+                }
+
+                return saturate(flowMask);
+            }
 
 
             // ==================================================
@@ -693,17 +992,34 @@ Shader "Custom/ObstacleFilm"
                 // ----- Landing Trim -----
                 float landingMask;
                 half4 landingColor;
+                float centerMask;
 
                 // 着地点トリミングの計算
-                CalculateLandingTrim(IN.positionWS, IN.normalWS, landingMask, landingColor);
+                CalculateLandingTrim(IN.positionWS, IN.normalWS, landingMask, landingColor, centerMask);
 
                 // 着地点トリミングの透明度
                 float landingAlpha = saturate(landingMask * landingColor.a);
 
                 // 着地点の警告色へ上書きする
                 color.rgb = lerp(color.rgb, landingColor.rgb, landingMask);
+
                 // 既存の膜と着地点トリミングの透明度を合成
                 color.a = max(color.a, landingAlpha);
+
+                // ----- Landing Center Marker -----
+                color.rgb = lerp(color.rgb, half3(0.0, 0.0, 0.0), centerMask);
+                color.a = max(color.a, centerMask);
+
+                // ----- Flow Particles -----
+                // 下方向に流れる白い粒子を既存の膜に重ねる
+                // 粒子とトレイルのマスクを取得
+                float flowMask = CalculateFlowParticles(IN.positionWS, IN.normalWS);
+                // 色と透明度を反映
+                float flowAlpha = saturate(flowMask * _FlowIntensity * _FlowColor.a);
+                // 粒子の部分を指定色に変更
+                color.rgb = lerp(color.rgb, _FlowColor.rgb, flowAlpha);
+                // 透明な膜でも粒子が表示されるようにする
+                color.a = max(color.a, flowAlpha);
 
                 return color;
             }

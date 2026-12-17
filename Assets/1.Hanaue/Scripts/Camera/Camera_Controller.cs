@@ -263,4 +263,31 @@ public class Camera_Controller : MonoBehaviour
         // 基本FOVを適用
         _currentBaseFov = pose.Fov;
     }
+
+    // --------------------------------------------------
+    // ----- NearMiss Camera -----
+    // --------------------------------------------------
+    public void StartNearMissMove(Vector3 escapeDirection)
+    {
+        if (_controlMode != CameraControlMode.Follow)
+        {
+            return;
+        }
+
+        _movement.StartNearMissMove(_characterController.transform.position, escapeDirection);
+    }
+    public void ApplyNearMissDisplacement(Vector3 displacement)
+    {
+        if (_controlMode != CameraControlMode.Follow)
+        {
+            return;
+        }
+
+        _movement.ApplyNearMissDisplacement(displacement);
+    }
+    public void StopNearMissMove()
+    {
+        _movement.StopNearMissMove();
+    }
+
 }
