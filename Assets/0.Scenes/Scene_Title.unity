@@ -256,7 +256,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UI_Button_Controller
   _selectionController: {fileID: 1906514676}
   _effect: {fileID: 0}
-  _confirmMessage: Exit ?
+  _confirmMessage: Quit Game?
   _clickInterval: 0.3
   _onClickAfterEffect:
     m_PersistentCalls:
@@ -619,8 +619,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: NO
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 7dd5cf0c288453944b786daef532ed93, type: 2}
+  m_sharedMaterial: {fileID: -4448400162166342379, guid: 7dd5cf0c288453944b786daef532ed93, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -754,10 +754,10 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: ToTutorial
+  m_text: TUTORIAL
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 7dd5cf0c288453944b786daef532ed93, type: 2}
+  m_sharedMaterial: {fileID: -4448400162166342379, guid: 7dd5cf0c288453944b786daef532ed93, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -1314,7 +1314,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UI_Button_Controller
   _selectionController: {fileID: 1906514676}
   _effect: {fileID: 0}
-  _confirmMessage: Level ?
+  _confirmMessage: Start Game?
   _clickInterval: 0.3
   _onClickAfterEffect:
     m_PersistentCalls:
@@ -1378,8 +1378,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: YES
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 7dd5cf0c288453944b786daef532ed93, type: 2}
+  m_sharedMaterial: {fileID: -4448400162166342379, guid: 7dd5cf0c288453944b786daef532ed93, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -1590,8 +1590,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: KORE GA MIETERU NOHA OKASHIYO
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 7dd5cf0c288453944b786daef532ed93, type: 2}
+  m_sharedMaterial: {fileID: -4448400162166342379, guid: 7dd5cf0c288453944b786daef532ed93, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -2413,10 +2413,10 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: ToLevel
+  m_text: START
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 7dd5cf0c288453944b786daef532ed93, type: 2}
+  m_sharedMaterial: {fileID: -4448400162166342379, guid: 7dd5cf0c288453944b786daef532ed93, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -2630,7 +2630,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UI_Button_Controller
   _selectionController: {fileID: 1906514676}
   _effect: {fileID: 0}
-  _confirmMessage: Tutorial ?
+  _confirmMessage: Play Tutorial?
   _clickInterval: 0.3
   _onClickAfterEffect:
     m_PersistentCalls:
@@ -3959,10 +3959,10 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Exit
+  m_text: QUIT
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 7dd5cf0c288453944b786daef532ed93, type: 2}
+  m_sharedMaterial: {fileID: -4448400162166342379, guid: 7dd5cf0c288453944b786daef532ed93, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
