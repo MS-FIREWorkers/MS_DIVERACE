@@ -105,6 +105,7 @@ public class AudioManager : MonoBehaviour
         public AudioData _data;       // 再生中のAudioData（再生していなければnull）
         public bool _isFadingOut;     // フェードアウトして停止している最中かどうか
         public Coroutine _fade;
+        public Coroutine _autoFadeOut; // 自動フェードアウト開始までの待機用
     }
 
     private readonly List<SeChannel> _sePool = new List<SeChannel>();
@@ -596,6 +597,12 @@ public class AudioManager : MonoBehaviour
         }
 
         source.Play();
+
+        // ループしないSEで、FadeOutTimeが設定されている場合は自動フェードアウトを予約する
+        if (!source.loop && data.FadeOutTime > 0f)
+        {
+            channel._autoFadeOut = StartCoroutine(SeAutoFadeOutRoutine(channel, data.FadeOutTime));
+        }
     }
 
     // 指定したSEが再生中（フェードアウト中を除く）かどうかを返す
@@ -616,6 +623,13 @@ public class AudioManager : MonoBehaviour
     // durationが0以下の場合は、フェードアウトせずに即座に停止する
     private void StopSeChannel(SeChannel channel, float duration)
     {
+        // 自動フェードアウトの予約が残っていれば解除する
+        if (channel._autoFadeOut != null)
+        {
+            StopCoroutine(channel._autoFadeOut);
+            channel._autoFadeOut = null;
+        }
+
         // フェードアウトなしの場合は、即座に停止する
         if (duration <= 0f)
         {
@@ -660,6 +674,64 @@ public class AudioManager : MonoBehaviour
         channel._fade = null;
     }
 
+    // SEの再生終了前に、自動でフェードアウトを開始する
+    private IEnumerator SeAutoFadeOutRoutine(SeChannel channel, float fadeOutTime)
+    {
+        AudioSource source = channel._source;
+        AudioData data = channel._data;
+
+        if (source.clip == null || !source.isPlaying)
+        {
+            channel._autoFadeOut = null;
+            yield break;
+        }
+
+        // AudioSourceのPitchを考慮して、実際の再生時間を計算する
+        float playbackSpeed = Mathf.Abs(source.pitch);
+
+        if (playbackSpeed <= 0.01f)
+        {
+            channel._autoFadeOut = null;
+            yield break;
+        }
+
+        float playbackLength = source.clip.length / playbackSpeed;
+
+        // フェードアウト時間が音源の長さを超えないようにする
+        float fadeDuration = Mathf.Min(fadeOutTime, playbackLength);
+
+        // フェードアウトを開始するまでの待機時間
+        float waitDuration = playbackLength - fadeDuration;
+        float elapsed = 0f;
+
+        // フェードアウト開始まで待機する
+        while (elapsed < waitDuration)
+        {
+            // 再生対象が変更された場合や、すでに停止している場合は終了する
+            if (channel._data != data || !source.isPlaying || channel._isFadingOut)
+            {
+                channel._autoFadeOut = null;
+                yield break;
+            }
+
+            elapsed += Time.unscaledDeltaTime;
+            yield return null;
+        }
+
+        // 待機中に停止・変更されていないか、もう一度確認する
+        if (channel._data != data || !source.isPlaying || channel._isFadingOut)
+        {
+            channel._autoFadeOut = null;
+            yield break;
+        }
+
+        // 自動フェードアウトの予約を解除する
+        channel._autoFadeOut = null;
+
+        // AudioDataに設定された時間でフェードアウトする
+        StopSeChannel(channel, fadeDuration);
+    }
+
     // SEをフェードアウトして停止する
     private IEnumerator SeFadeOutRoutine(SeChannel channel, float duration)
     {
@@ -696,6 +768,13 @@ public class AudioManager : MonoBehaviour
     // SEチャンネルの再生とフェードを停止して、初期状態に戻す
     private void ResetSeChannel(SeChannel channel)
     {
+        // 自動フェードアウトの予約を解除する
+        if (channel._autoFadeOut != null)
+        {
+            StopCoroutine(channel._autoFadeOut);
+            channel._autoFadeOut = null;
+        }
+
         if (channel._fade != null)
         {
             StopCoroutine(channel._fade);
