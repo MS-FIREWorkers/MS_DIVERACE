@@ -115997,13 +115997,34 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 4908376152844495708, guid: fc895e4479e3334499d9a0106922f78f, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2104480331}
   m_SourcePrefab: {fileID: 100100000, guid: fc895e4479e3334499d9a0106922f78f, type: 3}
 --- !u!4 &2104480329 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 8072706912860682723, guid: fc895e4479e3334499d9a0106922f78f, type: 3}
   m_PrefabInstance: {fileID: 2104480328}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &2104480330 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4908376152844495708, guid: fc895e4479e3334499d9a0106922f78f, type: 3}
+  m_PrefabInstance: {fileID: 2104480328}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &2104480331
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2104480330}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b1a7218241d1aa4ebdd114d4127a216, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AMB_Switch
+  _type: 2
 --- !u!1001 &2106403282
 PrefabInstance:
   m_ObjectHideFlags: 0

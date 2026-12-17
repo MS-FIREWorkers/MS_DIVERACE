@@ -296,6 +296,7 @@ public class Player_EffectController : MonoBehaviour
 
         // SE
         AudioManager.Instance.PlaySE(AudioId.Cheers);
+        AudioManager.Instance.PlaySE(AudioId.WallSlide_Boost);
 
         // SE
         // コントローラー振動
@@ -319,6 +320,9 @@ public class Player_EffectController : MonoBehaviour
         {
             PostEffectManager.PlayRadialBlur(0.1f, 0.5f, 0.2f, 0.4f, new Vector2(0.5f, 0.5f), 0.2f, 1.0f, 8, 0.2f);
         }
+
+        // SE
+        AudioManager.Instance.PlaySE(AudioId.NearMiss_Enter);
     }
     private void HandleNearMissMoved(Vector3 displacement)
     {

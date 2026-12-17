@@ -1,4 +1,4 @@
-using System.Collections;
+ï»¿using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Audio;
@@ -7,30 +7,30 @@ using UnityEngine.Audio;
 // ----- Audio Manager -----
 // ==================================================
 
-// ‰¹‚ÌÄ¶iBGMESEj‚ÆAudioMixer‚Ì‰¹—ÊŠÇ—‚ğ’S“–‚·‚éƒXƒNƒŠƒvƒgiƒVƒ“ƒOƒ‹ƒgƒ“j
+// éŸ³ã®å†ç”Ÿï¼ˆBGMãƒ»SEï¼‰ã¨AudioMixerã®éŸ³é‡ç®¡ç†ã‚’æ‹…å½“ã™ã‚‹ã‚¹ã‚¯ãƒªãƒ—ãƒˆï¼ˆã‚·ãƒ³ã‚°ãƒ«ãƒˆãƒ³ï¼‰
 //
-// E‰¹‚Ìİ’è‚ÍAudioDataiScriptableObjectj‚ÅŠÇ—‚·‚é
-// EAudioId‚ÆAudioData‚Ì‘Î‰‚ÍAudioLibraryiScriptableObjectj‚ÅˆêŒ³ŠÇ—‚·‚é
-// EBGM‚ÍAudioSource‚ğ2‚Âg‚¢AƒtƒF[ƒhƒAƒEƒgEƒtƒF[ƒhƒCƒ“‚ÅØ‚è‘Ö‚¦‚é
-// ESE‚ÍAudioSource‚Ìƒv[ƒ‹‚©‚çÄ¶‚·‚éiƒ‹[ƒv‚·‚éSE‚àÄ¶‚Å‚«AƒtƒF[ƒhƒCƒ“EƒtƒF[ƒhƒAƒEƒg‚É‘Î‰‚·‚éj
-// EƒV[ƒ“‚ğ‚Ü‚½‚¢‚Åí’“‚·‚éiDontDestroyOnLoadjBƒV[ƒ“‚É‚Í1‚Â‚¾‚¯”z’u‚·‚é‚±‚Æ
+// ãƒ»éŸ³ã®è¨­å®šã¯AudioDataï¼ˆScriptableObjectï¼‰ã§ç®¡ç†ã™ã‚‹
+// ãƒ»AudioIdã¨AudioDataã®å¯¾å¿œã¯AudioLibraryï¼ˆScriptableObjectï¼‰ã§ä¸€å…ƒç®¡ç†ã™ã‚‹
+// ãƒ»BGMã¯AudioSourceã‚’2ã¤ä½¿ã„ã€ãƒ•ã‚§ãƒ¼ãƒ‰ã‚¢ã‚¦ãƒˆãƒ»ãƒ•ã‚§ãƒ¼ãƒ‰ã‚¤ãƒ³ã§åˆ‡ã‚Šæ›¿ãˆã‚‹
+// ãƒ»SEã¯AudioSourceã®ãƒ—ãƒ¼ãƒ«ã‹ã‚‰å†ç”Ÿã™ã‚‹ï¼ˆãƒ«ãƒ¼ãƒ—ã™ã‚‹SEã‚‚å†ç”Ÿã§ãã€ãƒ•ã‚§ãƒ¼ãƒ‰ã‚¤ãƒ³ãƒ»ãƒ•ã‚§ãƒ¼ãƒ‰ã‚¢ã‚¦ãƒˆã«å¯¾å¿œã™ã‚‹ï¼‰
+// ãƒ»ã‚·ãƒ¼ãƒ³ã‚’ã¾ãŸã„ã§å¸¸é§ã™ã‚‹ï¼ˆDontDestroyOnLoadï¼‰ã€‚ã‚·ãƒ¼ãƒ³ã«ã¯1ã¤ã ã‘é…ç½®ã™ã‚‹ã“ã¨
 //
-// g‚¢•ûF
+// ä½¿ã„æ–¹ï¼š
 //   AudioManager.Instance.PlayBGM(bgmData, fadeOutTime: 1f, fadeInTime: 1f);
 //   AudioManager.Instance.StopBGM(fadeOutTime: 1f);
 //   AudioManager.Instance.PlaySE(seData);
 //   AudioManager.Instance.PlaySEAt(seData, position);
-//   AudioManager.Instance.StopSE(seData);                     // AudioData‚Éİ’è‚µ‚½ƒtƒF[ƒhƒAƒEƒgŠÔ‚Å’â~
-//   AudioManager.Instance.StopSE(seData, fadeOutTime: 0.5f);  // ƒtƒF[ƒhƒAƒEƒgŠÔ‚ğw’è‚µ‚Ä’â~
-//   AudioManager.Instance.StopAllSE();                        // Ä¶’†‚Ì‚·‚×‚Ä‚ÌSE‚ğ’â~
+//   AudioManager.Instance.StopSE(seData);                     // AudioDataã«è¨­å®šã—ãŸãƒ•ã‚§ãƒ¼ãƒ‰ã‚¢ã‚¦ãƒˆæ™‚é–“ã§åœæ­¢
+//   AudioManager.Instance.StopSE(seData, fadeOutTime: 0.5f);  // ãƒ•ã‚§ãƒ¼ãƒ‰ã‚¢ã‚¦ãƒˆæ™‚é–“ã‚’æŒ‡å®šã—ã¦åœæ­¢
+//   AudioManager.Instance.StopAllSE();                        // å†ç”Ÿä¸­ã®ã™ã¹ã¦ã®SEã‚’åœæ­¢
 //
-// AudioId‚Åw’è‚·‚éê‡F
+// AudioIdã§æŒ‡å®šã™ã‚‹å ´åˆï¼š
 //   AudioManager.Instance.PlayBGM(AudioId.BgmTest, fadeOutTime: 1f, fadeInTime: 1f);
 //   AudioManager.Instance.PlaySE(AudioId.PlayerJump);
 //   AudioManager.Instance.PlaySEAt(AudioId.PlayerJump, position);
 //   AudioManager.Instance.StopSE(AudioId.PlayerJump);
 
-[DefaultExecutionOrder(-100)] // ManagedAudioSource‚È‚ÇA‘¼‚ÌƒXƒNƒŠƒvƒg‚ÌAwake‚æ‚èæ‚É‰Šú‰»‚·‚é
+[DefaultExecutionOrder(-100)] // ManagedAudioSourceãªã©ã€ä»–ã®ã‚¹ã‚¯ãƒªãƒ—ãƒˆã®Awakeã‚ˆã‚Šå…ˆã«åˆæœŸåŒ–ã™ã‚‹
 public class AudioManager : MonoBehaviour
 {
     // ==================================================
@@ -45,39 +45,39 @@ public class AudioManager : MonoBehaviour
     // ==================================================
 
     [Header("AudioMixer")]
-    [Tooltip("‰¹—ÊŠÇ—‚Ég—p‚·‚éAudioMixer")]
+    [Tooltip("éŸ³é‡ç®¡ç†ã«ä½¿ç”¨ã™ã‚‹AudioMixer")]
     [SerializeField] private AudioMixer _audioMixer;
 
-    [Header("ŒöŠJƒpƒ‰ƒ[ƒ^–¼")]
-    [Tooltip("Master‰¹—Ê‚ÌŒöŠJƒpƒ‰ƒ[ƒ^–¼")]
+    [Header("å…¬é–‹ãƒ‘ãƒ©ãƒ¡ãƒ¼ã‚¿å")]
+    [Tooltip("MasteréŸ³é‡ã®å…¬é–‹ãƒ‘ãƒ©ãƒ¡ãƒ¼ã‚¿å")]
     [SerializeField] private string _masterVolumeParameter = "MasterVolume";
 
-    [Tooltip("BGM‰¹—Ê‚ÌŒöŠJƒpƒ‰ƒ[ƒ^–¼")]
+    [Tooltip("BGMéŸ³é‡ã®å…¬é–‹ãƒ‘ãƒ©ãƒ¡ãƒ¼ã‚¿å")]
     [SerializeField] private string _bgmVolumeParameter = "BGMVolume";
 
-    [Tooltip("SE‰¹—Ê‚ÌŒöŠJƒpƒ‰ƒ[ƒ^–¼")]
+    [Tooltip("SEéŸ³é‡ã®å…¬é–‹ãƒ‘ãƒ©ãƒ¡ãƒ¼ã‚¿å")]
     [SerializeField] private string _seVolumeParameter = "SEVolume";
 
-    [Header("o—ÍæMixerƒOƒ‹[ƒv")]
-    [Tooltip("–¢İ’è‚Ìê‡‚ÍAAudioMixer‚ÌMaster/BGM‚ğ’T‚µ‚Äg—p‚·‚é")]
+    [Header("å‡ºåŠ›å…ˆMixerã‚°ãƒ«ãƒ¼ãƒ—")]
+    [Tooltip("æœªè¨­å®šã®å ´åˆã¯ã€AudioMixerã®Master/BGMã‚’æ¢ã—ã¦ä½¿ç”¨ã™ã‚‹")]
     [SerializeField] private AudioMixerGroup _bgmGroup;
 
-    [Tooltip("–¢İ’è‚Ìê‡‚ÍAAudioMixer‚ÌMaster/SE‚ğ’T‚µ‚Äg—p‚·‚é")]
+    [Tooltip("æœªè¨­å®šã®å ´åˆã¯ã€AudioMixerã®Master/SEã‚’æ¢ã—ã¦ä½¿ç”¨ã™ã‚‹")]
     [SerializeField] private AudioMixerGroup _seGroup;
 
-    [Header("SEƒv[ƒ‹")]
-    [Tooltip("‹N“®‚É—pˆÓ‚·‚éAudioSource‚Ì”")]
+    [Header("SEãƒ—ãƒ¼ãƒ«")]
+    [Tooltip("èµ·å‹•æ™‚ã«ç”¨æ„ã™ã‚‹AudioSourceã®æ•°")]
     [SerializeField, Min(1)] private int _initialSePoolSize = 8;
 
-    [Tooltip("“¯‚ÉÄ¶‚Å‚«‚éSE‚ÌãŒÀB’´‚¦‚½ê‡‚ÍŒÃ‚¢SE‚©‚çã‘‚«‚·‚éiƒ‹[ƒv’†‚ÌSE‚ÍA‚Å‚«‚é‚¾‚¯ã‘‚«‚µ‚È‚¢j")]
+    [Tooltip("åŒæ™‚ã«å†ç”Ÿã§ãã‚‹SEã®ä¸Šé™ã€‚è¶…ãˆãŸå ´åˆã¯å¤ã„SEã‹ã‚‰ä¸Šæ›¸ãã™ã‚‹ï¼ˆãƒ«ãƒ¼ãƒ—ä¸­ã®SEã¯ã€ã§ãã‚‹ã ã‘ä¸Šæ›¸ãã—ãªã„ï¼‰")]
     [SerializeField, Min(1)] private int _maxSePoolSize = 24;
 
-    [Header("SEƒtƒF[ƒh")]
-    [Tooltip("SE‚ÌƒtƒF[ƒh‚ÅA–³‰¹‚Æ‚İ‚È‚·‰¹—ÊidBjB’l‚ª¬‚³‚¢‚Ù‚ÇAƒtƒF[ƒh‚ÌI‚í‚è‚Ü‚Å‰¹‚ª¬‚³‚­‚È‚è‘±‚¯‚éB’Z‚¢ƒtƒF[ƒh‚ÅØ‚ê‚Ä•·‚±‚¦‚éê‡‚ÍA¬‚³‚­‚·‚éi—áF-60j")]
+    [Header("SEãƒ•ã‚§ãƒ¼ãƒ‰")]
+    [Tooltip("SEã®ãƒ•ã‚§ãƒ¼ãƒ‰ã§ã€ç„¡éŸ³ã¨ã¿ãªã™éŸ³é‡ï¼ˆdBï¼‰ã€‚å€¤ãŒå°ã•ã„ã»ã©ã€ãƒ•ã‚§ãƒ¼ãƒ‰ã®çµ‚ã‚ã‚Šã¾ã§éŸ³ãŒå°ã•ããªã‚Šç¶šã‘ã‚‹ã€‚çŸ­ã„ãƒ•ã‚§ãƒ¼ãƒ‰ã§åˆ‡ã‚Œã¦èã“ãˆã‚‹å ´åˆã¯ã€å°ã•ãã™ã‚‹ï¼ˆä¾‹ï¼š-60ï¼‰")]
     [SerializeField, Range(-80f, -10f)] private float _seFadeFloorDb = -60f;
 
     [Header("AudioLibrary")]
-    [Tooltip("AudioId‚ÆAudioData‚Ì‘Î‰•\B’Êí‚Í1‚ÂBƒJƒeƒSƒŠ‚²‚Æ‚É•ª‚¯‚éê‡‚Í•¡”“o˜^‚·‚é")]
+    [Tooltip("AudioIdã¨AudioDataã®å¯¾å¿œè¡¨ã€‚é€šå¸¸ã¯1ã¤ã€‚ã‚«ãƒ†ã‚´ãƒªã”ã¨ã«åˆ†ã‘ã‚‹å ´åˆã¯è¤‡æ•°ç™»éŒ²ã™ã‚‹")]
     [SerializeField] private AudioLibrary[] _libraries;
 
 
@@ -85,32 +85,32 @@ public class AudioManager : MonoBehaviour
     // ----- Private Variables -----
     // ==================================================
 
-    // BGM 1–{•ª‚ÌÄ¶ó‘ÔiƒtƒF[ƒhØ‚è‘Ö‚¦—p‚É2‚Âg—p‚·‚éj
+    // BGM 1æœ¬åˆ†ã®å†ç”ŸçŠ¶æ…‹ï¼ˆãƒ•ã‚§ãƒ¼ãƒ‰åˆ‡ã‚Šæ›¿ãˆç”¨ã«2ã¤ä½¿ç”¨ã™ã‚‹ï¼‰
     private class BgmChannel
     {
         public AudioSource _source;
         public AudioData _data;
-        public float _level;       // ƒtƒF[ƒhŒW”i0`1j
-        public float _targetLevel; // ƒtƒF[ƒh‚Ì–Ú•W’l
+        public float _level;       // ãƒ•ã‚§ãƒ¼ãƒ‰ä¿‚æ•°ï¼ˆ0ï½1ï¼‰
+        public float _targetLevel; // ãƒ•ã‚§ãƒ¼ãƒ‰ã®ç›®æ¨™å€¤
         public Coroutine _fade;
     }
 
     private readonly BgmChannel[] _bgmChannels = new BgmChannel[2];
     private int _activeBgmIndex;
 
-    // SE 1‚Â•ª‚ÌÄ¶ó‘Ôiƒv[ƒ‹“à‚ÌAudioSource‚²‚Æ‚É1‚Âg—p‚·‚éj
+    // SE 1ã¤åˆ†ã®å†ç”ŸçŠ¶æ…‹ï¼ˆãƒ—ãƒ¼ãƒ«å†…ã®AudioSourceã”ã¨ã«1ã¤ä½¿ç”¨ã™ã‚‹ï¼‰
     private class SeChannel
     {
         public AudioSource _source;
-        public AudioData _data;       // Ä¶’†‚ÌAudioDataiÄ¶‚µ‚Ä‚¢‚È‚¯‚ê‚Înullj
-        public bool _isFadingOut;     // ƒtƒF[ƒhƒAƒEƒg‚µ‚Ä’â~‚µ‚Ä‚¢‚éÅ’†‚©‚Ç‚¤‚©
+        public AudioData _data;       // å†ç”Ÿä¸­ã®AudioDataï¼ˆå†ç”Ÿã—ã¦ã„ãªã‘ã‚Œã°nullï¼‰
+        public bool _isFadingOut;     // ãƒ•ã‚§ãƒ¼ãƒ‰ã‚¢ã‚¦ãƒˆã—ã¦åœæ­¢ã—ã¦ã„ã‚‹æœ€ä¸­ã‹ã©ã†ã‹
         public Coroutine _fade;
     }
 
     private readonly List<SeChannel> _sePool = new List<SeChannel>();
     private int _seOverwriteIndex;
 
-    // AudioId‚ÆAudioData‚Ì‘Î‰•\i‹N“®‚ÉAudioLibrary‚©‚çì¬‚·‚éj
+    // AudioIdã¨AudioDataã®å¯¾å¿œè¡¨ï¼ˆèµ·å‹•æ™‚ã«AudioLibraryã‹ã‚‰ä½œæˆã™ã‚‹ï¼‰
     private readonly Dictionary<AudioId, AudioData> _audioTable = new Dictionary<AudioId, AudioData>();
 
 
@@ -118,7 +118,7 @@ public class AudioManager : MonoBehaviour
     // ----- Properties -----
     // ==================================================
 
-    // Œ»İÄ¶’†iƒtƒF[ƒhƒCƒ“’†‚ğŠÜ‚Şj‚ÌBGMBÄ¶‚µ‚Ä‚¢‚È‚¯‚ê‚Înull
+    // ç¾åœ¨å†ç”Ÿä¸­ï¼ˆãƒ•ã‚§ãƒ¼ãƒ‰ã‚¤ãƒ³ä¸­ã‚’å«ã‚€ï¼‰ã®BGMã€‚å†ç”Ÿã—ã¦ã„ãªã‘ã‚Œã°null
     public AudioData CurrentBGM
     {
         get
@@ -133,7 +133,7 @@ public class AudioManager : MonoBehaviour
     // ----- Unity Standard Methods -----
     // ==================================================
 
-    // Domain Reload‚ğ–³Œø‚É‚µ‚½ê‡‚Å‚àA‘O‰ñ‚ÌInstance‚ªc‚ç‚È‚¢‚æ‚¤‚É‚·‚é
+    // Domain Reloadã‚’ç„¡åŠ¹ã«ã—ãŸå ´åˆã§ã‚‚ã€å‰å›ã®InstanceãŒæ®‹ã‚‰ãªã„ã‚ˆã†ã«ã™ã‚‹
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStatic()
     {
@@ -142,7 +142,7 @@ public class AudioManager : MonoBehaviour
 
     private void Awake()
     {
-        // ‚·‚Å‚É•Ê‚ÌAudioManager‚ª‘¶İ‚·‚éê‡‚ÍA‚±‚ÌGameObject‚ğ”jŠü‚·‚é
+        // ã™ã§ã«åˆ¥ã®AudioManagerãŒå­˜åœ¨ã™ã‚‹å ´åˆã¯ã€ã“ã®GameObjectã‚’ç ´æ£„ã™ã‚‹
         if (Instance != null && Instance != this)
         {
             Destroy(gameObject);
@@ -151,7 +151,7 @@ public class AudioManager : MonoBehaviour
 
         Instance = this;
 
-        // DontDestroyOnLoad‚Íƒ‹[ƒg‚ÌGameObject‚É‚µ‚©“K—p‚³‚ê‚È‚¢
+        // DontDestroyOnLoadã¯ãƒ«ãƒ¼ãƒˆã®GameObjectã«ã—ã‹é©ç”¨ã•ã‚Œãªã„
         if (transform.parent != null)
         {
             transform.SetParent(null);
@@ -178,12 +178,12 @@ public class AudioManager : MonoBehaviour
     // ----- Initialization -----
     // ==================================================
 
-    // Inspector‚Å–¢İ’è‚Ìê‡AAudioMixer‚©‚çƒOƒ‹[ƒv‚ğæ“¾‚·‚é
+    // Inspectorã§æœªè¨­å®šã®å ´åˆã€AudioMixerã‹ã‚‰ã‚°ãƒ«ãƒ¼ãƒ—ã‚’å–å¾—ã™ã‚‹
     private void ResolveMixerGroups()
     {
         if (_audioMixer == null)
         {
-            Debug.LogError("AudioMixer‚ªİ’è‚³‚ê‚Ä‚¢‚Ü‚¹‚ñB");
+            Debug.LogError("AudioMixerãŒè¨­å®šã•ã‚Œã¦ã„ã¾ã›ã‚“ã€‚");
             return;
         }
 
@@ -198,7 +198,7 @@ public class AudioManager : MonoBehaviour
         }
     }
 
-    // AudioMixer‚©‚çw’è‚µ‚½–¼‘O‚ÌƒOƒ‹[ƒv‚ğæ“¾‚·‚é
+    // AudioMixerã‹ã‚‰æŒ‡å®šã—ãŸåå‰ã®ã‚°ãƒ«ãƒ¼ãƒ—ã‚’å–å¾—ã™ã‚‹
     private AudioMixerGroup FindGroup(string groupName)
     {
         AudioMixerGroup[] groups = _audioMixer.FindMatchingGroups("Master/" + groupName);
@@ -211,11 +211,11 @@ public class AudioManager : MonoBehaviour
             }
         }
 
-        Debug.LogWarning($"AudioMixer‚ÉƒOƒ‹[ƒv‚ªŒ©‚Â‚©‚è‚Ü‚¹‚ñ: Master/{groupName}");
+        Debug.LogWarning($"AudioMixerã«ã‚°ãƒ«ãƒ¼ãƒ—ãŒè¦‹ã¤ã‹ã‚Šã¾ã›ã‚“: Master/{groupName}");
         return null;
     }
 
-    // BGM—p‚ÌAudioSource‚ğ2‚Â¶¬‚·‚é
+    // BGMç”¨ã®AudioSourceã‚’2ã¤ç”Ÿæˆã™ã‚‹
     private void CreateBgmChannels()
     {
         for (int i = 0; i < _bgmChannels.Length; i++)
@@ -225,14 +225,14 @@ public class AudioManager : MonoBehaviour
 
             AudioSource source = child.AddComponent<AudioSource>();
             source.playOnAwake = false;
-            source.spatialBlend = 0f; // BGM‚Í2DŒÅ’è
+            source.spatialBlend = 0f; // BGMã¯2Då›ºå®š
             source.outputAudioMixerGroup = _bgmGroup;
 
             _bgmChannels[i] = new BgmChannel { _source = source };
         }
     }
 
-    // SE—p‚ÌAudioSourceƒv[ƒ‹‚ğ‰Šú¶¬‚·‚é
+    // SEç”¨ã®AudioSourceãƒ—ãƒ¼ãƒ«ã‚’åˆæœŸç”Ÿæˆã™ã‚‹
     private void CreateSePool()
     {
         for (int i = 0; i < _initialSePoolSize; i++)
@@ -241,9 +241,9 @@ public class AudioManager : MonoBehaviour
         }
     }
 
-    // AudioLibrary‚©‚çAudioId‚ÆAudioData‚Ì‘Î‰•\‚ğì¬‚·‚é
-    // AudioLibrary‚É‚ÍID–¼i•¶š—ñj‚ª•Û‘¶‚³‚ê‚Ä‚¢‚é‚½‚ßA–¼‘O‚©‚çAudioId‚ğæ“¾‚·‚é
-    // “¯‚¶AudioId‚ª•¡”“o˜^‚³‚ê‚Ä‚¢‚éê‡‚ÍAæ‚É“o˜^‚³‚ê‚½‚à‚Ì‚ğg—p‚·‚é
+    // AudioLibraryã‹ã‚‰AudioIdã¨AudioDataã®å¯¾å¿œè¡¨ã‚’ä½œæˆã™ã‚‹
+    // AudioLibraryã«ã¯IDåï¼ˆæ–‡å­—åˆ—ï¼‰ãŒä¿å­˜ã•ã‚Œã¦ã„ã‚‹ãŸã‚ã€åå‰ã‹ã‚‰AudioIdã‚’å–å¾—ã™ã‚‹
+    // åŒã˜AudioIdãŒè¤‡æ•°ç™»éŒ²ã•ã‚Œã¦ã„ã‚‹å ´åˆã¯ã€å…ˆã«ç™»éŒ²ã•ã‚ŒãŸã‚‚ã®ã‚’ä½¿ç”¨ã™ã‚‹
     private void BuildAudioTable()
     {
         _audioTable.Clear();
@@ -262,19 +262,19 @@ public class AudioManager : MonoBehaviour
 
             foreach (AudioEntry entry in library.Entries)
             {
-                // –¢İ’è‚Ìs‚Í“o˜^‚µ‚È‚¢iŒx‚ÍAudioLibrary‚ÌInspectorã‚Å•\¦‚³‚ê‚éj
+                // æœªè¨­å®šã®è¡Œã¯ç™»éŒ²ã—ãªã„ï¼ˆè­¦å‘Šã¯AudioLibraryã®Inspectorä¸Šã§è¡¨ç¤ºã•ã‚Œã‚‹ï¼‰
                 if (string.IsNullOrEmpty(entry.Name) || entry.Data == null)
                 {
                     continue;
                 }
 
-                // –¼‘O‚©‚çAudioId‚ğæ“¾‚·‚é
-                // AudioId‚ÍAAudioLibrary‚É“ü—Í‚µ‚½–¼‘O‚ğ‚à‚Æ‚É©“®¶¬‚³‚ê‚é‚½‚ßA
-                // XV‘O‚Ì–¼‘O‚Í‚±‚±‚ÅŒ©‚Â‚©‚ç‚È‚¢
+                // åå‰ã‹ã‚‰AudioIdã‚’å–å¾—ã™ã‚‹
+                // AudioIdã¯ã€AudioLibraryã«å…¥åŠ›ã—ãŸåå‰ã‚’ã‚‚ã¨ã«è‡ªå‹•ç”Ÿæˆã•ã‚Œã‚‹ãŸã‚ã€
+                // æ›´æ–°å‰ã®åå‰ã¯ã“ã“ã§è¦‹ã¤ã‹ã‚‰ãªã„
                 if (!System.Enum.TryParse(entry.Name, out AudioId id) || id == AudioId.None)
                 {
                     Debug.LogWarning(
-                        $"AudioId ‚É {entry.Name} ‚ª‘¶İ‚µ‚Ü‚¹‚ñBƒƒjƒ…[‚Ì Tools ¨ Audio ¨ AudioId‚ğXV ‚ğÀs‚µ‚Ä‚­‚¾‚³‚¢Bi{library.name}j",
+                        $"AudioId ã« {entry.Name} ãŒå­˜åœ¨ã—ã¾ã›ã‚“ã€‚ãƒ¡ãƒ‹ãƒ¥ãƒ¼ã® Tools â†’ Audio â†’ AudioIdã‚’æ›´æ–° ã‚’å®Ÿè¡Œã—ã¦ãã ã•ã„ã€‚ï¼ˆ{library.name}ï¼‰",
                         library);
                     continue;
                 }
@@ -282,7 +282,7 @@ public class AudioManager : MonoBehaviour
                 if (_audioTable.ContainsKey(id))
                 {
                     Debug.LogWarning(
-                        $"AudioId {id} ‚ªd•¡‚µ‚Ä“o˜^‚³‚ê‚Ä‚¢‚Ü‚·Bæ‚É“o˜^‚³‚ê‚½‚à‚Ì‚ğg—p‚µ‚Ü‚·Bi{library.name}j",
+                        $"AudioId {id} ãŒé‡è¤‡ã—ã¦ç™»éŒ²ã•ã‚Œã¦ã„ã¾ã™ã€‚å…ˆã«ç™»éŒ²ã•ã‚ŒãŸã‚‚ã®ã‚’ä½¿ç”¨ã—ã¾ã™ã€‚ï¼ˆ{library.name}ï¼‰",
                         library);
                     continue;
                 }
@@ -297,12 +297,12 @@ public class AudioManager : MonoBehaviour
     // ----- BGM -----
     // ==================================================
 
-    // BGM‚ğÄ¶‚·‚éBÄ¶’†‚ÌBGM‚ª‚ ‚éê‡‚ÍAƒtƒF[ƒhƒAƒEƒg‚³‚¹‚ÄØ‚è‘Ö‚¦‚é
+    // BGMã‚’å†ç”Ÿã™ã‚‹ã€‚å†ç”Ÿä¸­ã®BGMãŒã‚ã‚‹å ´åˆã¯ã€ãƒ•ã‚§ãƒ¼ãƒ‰ã‚¢ã‚¦ãƒˆã•ã›ã¦åˆ‡ã‚Šæ›¿ãˆã‚‹
     //
-    // fadeOutTimeFÄ¶’†‚ÌBGM‚ÌƒtƒF[ƒhƒAƒEƒgŠÔi•bj
-    // fadeInTime FV‚µ‚¢BGM‚ÌƒtƒF[ƒhƒCƒ“ŠÔi•bj
-    // waitFadeOutFtrue‚È‚çAƒtƒF[ƒhƒAƒEƒgŠ®—¹Œã‚ÉV‚µ‚¢BGM‚ğÄ¶‚·‚é
-    //              false‚È‚çAƒtƒF[ƒhƒAƒEƒg‚ÆƒtƒF[ƒhƒCƒ“‚ğ“¯‚És‚¤iƒNƒƒXƒtƒF[ƒhj
+    // fadeOutTimeï¼šå†ç”Ÿä¸­ã®BGMã®ãƒ•ã‚§ãƒ¼ãƒ‰ã‚¢ã‚¦ãƒˆæ™‚é–“ï¼ˆç§’ï¼‰
+    // fadeInTime ï¼šæ–°ã—ã„BGMã®ãƒ•ã‚§ãƒ¼ãƒ‰ã‚¤ãƒ³æ™‚é–“ï¼ˆç§’ï¼‰
+    // waitFadeOutï¼štrueãªã‚‰ã€ãƒ•ã‚§ãƒ¼ãƒ‰ã‚¢ã‚¦ãƒˆå®Œäº†å¾Œã«æ–°ã—ã„BGMã‚’å†ç”Ÿã™ã‚‹
+    //              falseãªã‚‰ã€ãƒ•ã‚§ãƒ¼ãƒ‰ã‚¢ã‚¦ãƒˆã¨ãƒ•ã‚§ãƒ¼ãƒ‰ã‚¤ãƒ³ã‚’åŒæ™‚ã«è¡Œã†ï¼ˆã‚¯ãƒ­ã‚¹ãƒ•ã‚§ãƒ¼ãƒ‰ï¼‰
     public void PlayBGM(AudioData data, float fadeOutTime = 1f, float fadeInTime = 1f, bool waitFadeOut = false)
     {
         if (!IsPlayable(data))
@@ -312,19 +312,19 @@ public class AudioManager : MonoBehaviour
 
         if (data.Channel != AudioChannel.BGM)
         {
-            Debug.LogWarning($"{data.name} ‚ÌChannel‚ªBGM‚Å‚Í‚ ‚è‚Ü‚¹‚ñBBGMƒOƒ‹[ƒv‚ÅÄ¶‚µ‚Ü‚·B", data);
+            Debug.LogWarning($"{data.name} ã®ChannelãŒBGMã§ã¯ã‚ã‚Šã¾ã›ã‚“ã€‚BGMã‚°ãƒ«ãƒ¼ãƒ—ã§å†ç”Ÿã—ã¾ã™ã€‚", data);
         }
 
         BgmChannel current = _bgmChannels[_activeBgmIndex];
 
-        // ‚·‚Å‚É“¯‚¶BGM‚ªÄ¶’†iƒtƒF[ƒhƒCƒ“’†‚ğŠÜ‚Şj‚È‚ç‰½‚à‚µ‚È‚¢
+        // ã™ã§ã«åŒã˜BGMãŒå†ç”Ÿä¸­ï¼ˆãƒ•ã‚§ãƒ¼ãƒ‰ã‚¤ãƒ³ä¸­ã‚’å«ã‚€ï¼‰ãªã‚‰ä½•ã‚‚ã—ãªã„
         if (current._data == data && current._targetLevel > 0f)
         {
             return;
         }
 
-        // V‚µ‚¢BGM‚ÍA‹ó‚¢‚Ä‚¢‚é•û‚ÌAudioSource‚ÅÄ¶‚·‚é
-        // ‘O‚ÌƒtƒF[ƒhƒAƒEƒg‚ª“r’†‚¾‚Á‚½ê‡‚ÍA‚»‚Ì‰¹‚ğ‚±‚±‚Å’â~‚·‚é
+        // æ–°ã—ã„BGMã¯ã€ç©ºã„ã¦ã„ã‚‹æ–¹ã®AudioSourceã§å†ç”Ÿã™ã‚‹
+        // å‰ã®ãƒ•ã‚§ãƒ¼ãƒ‰ã‚¢ã‚¦ãƒˆãŒé€”ä¸­ã ã£ãŸå ´åˆã¯ã€ãã®éŸ³ã‚’ã“ã“ã§åœæ­¢ã™ã‚‹
         int nextIndex = 1 - _activeBgmIndex;
         BgmChannel next = _bgmChannels[nextIndex];
 
@@ -350,7 +350,7 @@ public class AudioManager : MonoBehaviour
         _activeBgmIndex = nextIndex;
     }
 
-    // AudioId‚Åw’è‚µ‚ÄBGM‚ğÄ¶‚·‚éiˆø”‚ÌˆÓ–¡‚ÍPlayBGM(AudioData)‚Æ“¯‚¶j
+    // AudioIdã§æŒ‡å®šã—ã¦BGMã‚’å†ç”Ÿã™ã‚‹ï¼ˆå¼•æ•°ã®æ„å‘³ã¯PlayBGM(AudioData)ã¨åŒã˜ï¼‰
     public void PlayBGM(AudioId id, float fadeOutTime = 1f, float fadeInTime = 1f, bool waitFadeOut = false)
     {
         if (TryGetAudioData(id, out AudioData data))
@@ -359,7 +359,7 @@ public class AudioManager : MonoBehaviour
         }
     }
 
-    // Ä¶’†‚ÌBGM‚ğƒtƒF[ƒhƒAƒEƒg‚µ‚Ä’â~‚·‚é
+    // å†ç”Ÿä¸­ã®BGMã‚’ãƒ•ã‚§ãƒ¼ãƒ‰ã‚¢ã‚¦ãƒˆã—ã¦åœæ­¢ã™ã‚‹
     public void StopBGM(float fadeOutTime = 1f)
     {
         BgmChannel current = _bgmChannels[_activeBgmIndex];
@@ -372,7 +372,7 @@ public class AudioManager : MonoBehaviour
         StartFade(current, 0f, fadeOutTime, 0f, true, false);
     }
 
-    // BGM‚ÌƒtƒF[ƒhˆ—‚ğŠJn‚·‚é
+    // BGMã®ãƒ•ã‚§ãƒ¼ãƒ‰å‡¦ç†ã‚’é–‹å§‹ã™ã‚‹
     private void StartFade(BgmChannel channel, float target, float duration,
         float delay, bool stopWhenSilent, bool startPlayback)
     {
@@ -386,11 +386,11 @@ public class AudioManager : MonoBehaviour
             FadeRoutine(channel, target, duration, delay, stopWhenSilent, startPlayback));
     }
 
-    // BGM‚ÌƒtƒF[ƒhˆ—‚ğÀs‚·‚é
+    // BGMã®ãƒ•ã‚§ãƒ¼ãƒ‰å‡¦ç†ã‚’å®Ÿè¡Œã™ã‚‹
     private IEnumerator FadeRoutine(BgmChannel channel, float target, float duration,
         float delay, bool stopWhenSilent, bool startPlayback)
     {
-        // ƒtƒF[ƒhŠJn‚Ü‚Å‘Ò‹@‚·‚éiTime.timeScale‚Ì‰e‹¿‚ğó‚¯‚È‚¢‚æ‚¤‚Éunscaled‚ğg—pj
+        // ãƒ•ã‚§ãƒ¼ãƒ‰é–‹å§‹ã¾ã§å¾…æ©Ÿã™ã‚‹ï¼ˆTime.timeScaleã®å½±éŸ¿ã‚’å—ã‘ãªã„ã‚ˆã†ã«unscaledã‚’ä½¿ç”¨ï¼‰
         float waited = 0f;
 
         while (waited < delay)
@@ -424,7 +424,7 @@ public class AudioManager : MonoBehaviour
         ApplyBgmVolume(channel);
         channel._fade = null;
 
-        // –³‰¹‚É‚È‚Á‚½‚çÄ¶‚ğ’â~‚·‚é
+        // ç„¡éŸ³ã«ãªã£ãŸã‚‰å†ç”Ÿã‚’åœæ­¢ã™ã‚‹
         if (stopWhenSilent && target <= 0f)
         {
             channel._source.Stop();
@@ -432,7 +432,7 @@ public class AudioManager : MonoBehaviour
         }
     }
 
-    // AudioData‚ÌŠî€‰¹—Ê‚ÉƒtƒF[ƒhŒW”‚ğŠ|‚¯‚Ä”½‰f‚·‚é
+    // AudioDataã®åŸºæº–éŸ³é‡ã«ãƒ•ã‚§ãƒ¼ãƒ‰ä¿‚æ•°ã‚’æ›ã‘ã¦åæ˜ ã™ã‚‹
     private void ApplyBgmVolume(BgmChannel channel)
     {
         if (channel._data != null)
@@ -441,7 +441,7 @@ public class AudioManager : MonoBehaviour
         }
     }
 
-    // BGMƒ`ƒƒƒ“ƒlƒ‹‚ğ‘¦À‚É’â~‚µ‚Ä‰Šúó‘Ô‚É–ß‚·
+    // BGMãƒãƒ£ãƒ³ãƒãƒ«ã‚’å³åº§ã«åœæ­¢ã—ã¦åˆæœŸçŠ¶æ…‹ã«æˆ»ã™
     private void StopChannelImmediately(BgmChannel channel)
     {
         if (channel._fade != null)
@@ -461,21 +461,21 @@ public class AudioManager : MonoBehaviour
     // ----- SE -----
     // ==================================================
 
-    // SE‚ğ2D‚ÅÄ¶‚·‚éiUI‚Ì‰¹‚È‚ÇAˆÊ’u‚ÉŠÖŒW‚È‚¢‰¹j
-    // ƒ‹[ƒv‚·‚éSE‚Ìê‡A‚·‚Å‚É“¯‚¶SE‚ªÄ¶’†‚È‚ç‰½‚à‚µ‚È‚¢
+    // SEã‚’2Dã§å†ç”Ÿã™ã‚‹ï¼ˆUIã®éŸ³ãªã©ã€ä½ç½®ã«é–¢ä¿‚ãªã„éŸ³ï¼‰
+    // ãƒ«ãƒ¼ãƒ—ã™ã‚‹SEã®å ´åˆã€ã™ã§ã«åŒã˜SEãŒå†ç”Ÿä¸­ãªã‚‰ä½•ã‚‚ã—ãªã„
     public void PlaySE(AudioData data)
     {
         PlaySEInternal(data, false, Vector3.zero);
     }
 
-    // SE‚ğw’è‚µ‚½ˆÊ’u‚©‚ç3D‚ÅÄ¶‚·‚é
-    // ƒ‹[ƒv‚·‚éSE‚Ìê‡‚ÍAŒÄ‚Ño‚·‚½‚Ñ‚É•Ê‚ÌSE‚Æ‚µ‚ÄÄ¶‚·‚éiStopSE‚ÅA“¯‚¶SE‚ğ‚·‚×‚Ä’â~‚·‚éj
+    // SEã‚’æŒ‡å®šã—ãŸä½ç½®ã‹ã‚‰3Dã§å†ç”Ÿã™ã‚‹
+    // ãƒ«ãƒ¼ãƒ—ã™ã‚‹SEã®å ´åˆã¯ã€å‘¼ã³å‡ºã™ãŸã³ã«åˆ¥ã®SEã¨ã—ã¦å†ç”Ÿã™ã‚‹ï¼ˆStopSEã§ã€åŒã˜SEã‚’ã™ã¹ã¦åœæ­¢ã™ã‚‹ï¼‰
     public void PlaySEAt(AudioData data, Vector3 position)
     {
         PlaySEInternal(data, true, position);
     }
 
-    // AudioId‚Åw’è‚µ‚ÄSE‚ğ2D‚ÅÄ¶‚·‚é
+    // AudioIdã§æŒ‡å®šã—ã¦SEã‚’2Dã§å†ç”Ÿã™ã‚‹
     public void PlaySE(AudioId id)
     {
         if (TryGetAudioData(id, out AudioData data))
@@ -484,7 +484,7 @@ public class AudioManager : MonoBehaviour
         }
     }
 
-    // AudioId‚Åw’è‚µ‚ÄSE‚ğw’è‚µ‚½ˆÊ’u‚©‚ç3D‚ÅÄ¶‚·‚é
+    // AudioIdã§æŒ‡å®šã—ã¦SEã‚’æŒ‡å®šã—ãŸä½ç½®ã‹ã‚‰3Dã§å†ç”Ÿã™ã‚‹
     public void PlaySEAt(AudioId id, Vector3 position)
     {
         if (TryGetAudioData(id, out AudioData data))
@@ -493,15 +493,15 @@ public class AudioManager : MonoBehaviour
         }
     }
 
-    // Ä¶’†‚ÌSE‚ğ’â~‚·‚éB“¯‚¶SE‚ª•¡”Ä¶’†‚Ìê‡‚ÍA‚·‚×‚Ä’â~‚·‚é
+    // å†ç”Ÿä¸­ã®SEã‚’åœæ­¢ã™ã‚‹ã€‚åŒã˜SEãŒè¤‡æ•°å†ç”Ÿä¸­ã®å ´åˆã¯ã€ã™ã¹ã¦åœæ­¢ã™ã‚‹
     //
-    // fadeOutTimeFƒtƒF[ƒhƒAƒEƒgŠÔi•bjBÈ—ª‚µ‚½ê‡‚ÍAAudioData‚Éİ’è‚µ‚½ƒtƒF[ƒhƒAƒEƒgŠÔ‚ğg—p‚·‚é
-    //              0ˆÈ‰º‚Ìê‡‚ÍAƒtƒF[ƒhƒAƒEƒg‚¹‚¸‚É‘¦À‚É’â~‚·‚é
+    // fadeOutTimeï¼šãƒ•ã‚§ãƒ¼ãƒ‰ã‚¢ã‚¦ãƒˆæ™‚é–“ï¼ˆç§’ï¼‰ã€‚çœç•¥ã—ãŸå ´åˆã¯ã€AudioDataã«è¨­å®šã—ãŸãƒ•ã‚§ãƒ¼ãƒ‰ã‚¢ã‚¦ãƒˆæ™‚é–“ã‚’ä½¿ç”¨ã™ã‚‹
+    //              0ä»¥ä¸‹ã®å ´åˆã¯ã€ãƒ•ã‚§ãƒ¼ãƒ‰ã‚¢ã‚¦ãƒˆã›ãšã«å³åº§ã«åœæ­¢ã™ã‚‹
     public void StopSE(AudioData data, float? fadeOutTime = null)
     {
         if (data == null)
         {
-            Debug.LogWarning("AudioData‚ªnull‚Å‚·B");
+            Debug.LogWarning("AudioDataãŒnullã§ã™ã€‚");
             return;
         }
 
@@ -509,7 +509,7 @@ public class AudioManager : MonoBehaviour
 
         foreach (SeChannel channel in _sePool)
         {
-            // “¯‚¶AudioData‚ğÄ¶’†‚Ì‚à‚Ì‚¾‚¯‚ğ‘ÎÛ‚É‚·‚é
+            // åŒã˜AudioDataã‚’å†ç”Ÿä¸­ã®ã‚‚ã®ã ã‘ã‚’å¯¾è±¡ã«ã™ã‚‹
             if (channel._data != data || !channel._source.isPlaying)
             {
                 continue;
@@ -519,7 +519,7 @@ public class AudioManager : MonoBehaviour
         }
     }
 
-    // AudioId‚Åw’è‚µ‚ÄSE‚ğ’â~‚·‚éiˆø”‚ÌˆÓ–¡‚ÍStopSE(AudioData)‚Æ“¯‚¶j
+    // AudioIdã§æŒ‡å®šã—ã¦SEã‚’åœæ­¢ã™ã‚‹ï¼ˆå¼•æ•°ã®æ„å‘³ã¯StopSE(AudioData)ã¨åŒã˜ï¼‰
     public void StopSE(AudioId id, float? fadeOutTime = null)
     {
         if (TryGetAudioData(id, out AudioData data))
@@ -528,15 +528,15 @@ public class AudioManager : MonoBehaviour
         }
     }
 
-    // Ä¶’†‚Ì‚·‚×‚Ä‚ÌSE‚ğ’â~‚·‚éiBGM‚Í‘ÎÛŠOj
+    // å†ç”Ÿä¸­ã®ã™ã¹ã¦ã®SEã‚’åœæ­¢ã™ã‚‹ï¼ˆBGMã¯å¯¾è±¡å¤–ï¼‰
     //
-    // fadeOutTimeFƒtƒF[ƒhƒAƒEƒgŠÔi•bjBÈ—ª‚µ‚½ê‡‚ÍA‚»‚ê‚¼‚ê‚ÌAudioData‚Éİ’è‚µ‚½ƒtƒF[ƒhƒAƒEƒgŠÔ‚ğg—p‚·‚é
-    //              0ˆÈ‰º‚Ìê‡‚ÍAƒtƒF[ƒhƒAƒEƒg‚¹‚¸‚É‘¦À‚É’â~‚·‚é
+    // fadeOutTimeï¼šãƒ•ã‚§ãƒ¼ãƒ‰ã‚¢ã‚¦ãƒˆæ™‚é–“ï¼ˆç§’ï¼‰ã€‚çœç•¥ã—ãŸå ´åˆã¯ã€ãã‚Œãã‚Œã®AudioDataã«è¨­å®šã—ãŸãƒ•ã‚§ãƒ¼ãƒ‰ã‚¢ã‚¦ãƒˆæ™‚é–“ã‚’ä½¿ç”¨ã™ã‚‹
+    //              0ä»¥ä¸‹ã®å ´åˆã¯ã€ãƒ•ã‚§ãƒ¼ãƒ‰ã‚¢ã‚¦ãƒˆã›ãšã«å³åº§ã«åœæ­¢ã™ã‚‹
     public void StopAllSE(float? fadeOutTime = null)
     {
         foreach (SeChannel channel in _sePool)
         {
-            // Ä¶’†‚Ì‚à‚Ì‚¾‚¯‚ğ‘ÎÛ‚É‚·‚é
+            // å†ç”Ÿä¸­ã®ã‚‚ã®ã ã‘ã‚’å¯¾è±¡ã«ã™ã‚‹
             if (channel._data == null || !channel._source.isPlaying)
             {
                 continue;
@@ -546,7 +546,7 @@ public class AudioManager : MonoBehaviour
         }
     }
 
-    // SE‚ğÄ¶‚·‚é‹¤’Êˆ—
+    // SEã‚’å†ç”Ÿã™ã‚‹å…±é€šå‡¦ç†
     private void PlaySEInternal(AudioData data, bool is3D, Vector3 position)
     {
         if (!IsPlayable(data))
@@ -556,10 +556,10 @@ public class AudioManager : MonoBehaviour
 
         if (data.Channel != AudioChannel.SE)
         {
-            Debug.LogWarning($"{data.name} ‚ÌChannel‚ªSE‚Å‚Í‚ ‚è‚Ü‚¹‚ñBSEƒOƒ‹[ƒv‚ÅÄ¶‚µ‚Ü‚·B", data);
+            Debug.LogWarning($"{data.name} ã®ChannelãŒSEã§ã¯ã‚ã‚Šã¾ã›ã‚“ã€‚SEã‚°ãƒ«ãƒ¼ãƒ—ã§å†ç”Ÿã—ã¾ã™ã€‚", data);
         }
 
-        // 2D‚Ìƒ‹[ƒv‰¹‚ÍA‚·‚Å‚ÉÄ¶’†‚È‚çd‚Ë‚ÄÄ¶‚µ‚È‚¢
+        // 2Dã®ãƒ«ãƒ¼ãƒ—éŸ³ã¯ã€ã™ã§ã«å†ç”Ÿä¸­ãªã‚‰é‡ã­ã¦å†ç”Ÿã—ãªã„
         if (data.Loop && !is3D && IsPlayingSE(data))
         {
             return;
@@ -567,7 +567,7 @@ public class AudioManager : MonoBehaviour
 
         SeChannel channel = GetSeChannel();
 
-        // ‘O‚ÌÄ¶‚âƒtƒF[ƒh‚Ìó‘Ô‚ğc‚³‚È‚¢‚æ‚¤‚ÉA‰Šúó‘Ô‚É–ß‚µ‚Ä‚©‚çg—p‚·‚é
+        // å‰ã®å†ç”Ÿã‚„ãƒ•ã‚§ãƒ¼ãƒ‰ã®çŠ¶æ…‹ã‚’æ®‹ã•ãªã„ã‚ˆã†ã«ã€åˆæœŸçŠ¶æ…‹ã«æˆ»ã—ã¦ã‹ã‚‰ä½¿ç”¨ã™ã‚‹
         ResetSeChannel(channel);
 
         AudioSource source = channel._source;
@@ -588,7 +588,7 @@ public class AudioManager : MonoBehaviour
 
         channel._data = data;
 
-        // ƒtƒF[ƒhƒCƒ“‚ªİ’è‚³‚ê‚Ä‚¢‚éê‡‚ÍA‰¹—Ê0‚©‚çŠî€‰¹—Ê‚Ü‚ÅAŠÔ‚ğ‚©‚¯‚Äã‚°‚é
+        // ãƒ•ã‚§ãƒ¼ãƒ‰ã‚¤ãƒ³ãŒè¨­å®šã•ã‚Œã¦ã„ã‚‹å ´åˆã¯ã€éŸ³é‡0ã‹ã‚‰åŸºæº–éŸ³é‡ã¾ã§ã€æ™‚é–“ã‚’ã‹ã‘ã¦ä¸Šã’ã‚‹
         if (data.FadeInTime > 0f)
         {
             source.volume = 0f;
@@ -598,7 +598,7 @@ public class AudioManager : MonoBehaviour
         source.Play();
     }
 
-    // w’è‚µ‚½SE‚ªÄ¶’†iƒtƒF[ƒhƒAƒEƒg’†‚ğœ‚­j‚©‚Ç‚¤‚©‚ğ•Ô‚·
+    // æŒ‡å®šã—ãŸSEãŒå†ç”Ÿä¸­ï¼ˆãƒ•ã‚§ãƒ¼ãƒ‰ã‚¢ã‚¦ãƒˆä¸­ã‚’é™¤ãï¼‰ã‹ã©ã†ã‹ã‚’è¿”ã™
     private bool IsPlayingSE(AudioData data)
     {
         foreach (SeChannel channel in _sePool)
@@ -612,24 +612,24 @@ public class AudioManager : MonoBehaviour
         return false;
     }
 
-    // SEƒ`ƒƒƒ“ƒlƒ‹‚ğAw’è‚µ‚½ŠÔ‚ÌƒtƒF[ƒhƒAƒEƒg‚Å’â~‚·‚é
-    // duration‚ª0ˆÈ‰º‚Ìê‡‚ÍAƒtƒF[ƒhƒAƒEƒg‚¹‚¸‚É‘¦À‚É’â~‚·‚é
+    // SEãƒãƒ£ãƒ³ãƒãƒ«ã‚’ã€æŒ‡å®šã—ãŸæ™‚é–“ã®ãƒ•ã‚§ãƒ¼ãƒ‰ã‚¢ã‚¦ãƒˆã§åœæ­¢ã™ã‚‹
+    // durationãŒ0ä»¥ä¸‹ã®å ´åˆã¯ã€ãƒ•ã‚§ãƒ¼ãƒ‰ã‚¢ã‚¦ãƒˆã›ãšã«å³åº§ã«åœæ­¢ã™ã‚‹
     private void StopSeChannel(SeChannel channel, float duration)
     {
-        // ƒtƒF[ƒhƒAƒEƒg‚È‚µ‚Ìê‡‚ÍA‘¦À‚É’â~‚·‚é
+        // ãƒ•ã‚§ãƒ¼ãƒ‰ã‚¢ã‚¦ãƒˆãªã—ã®å ´åˆã¯ã€å³åº§ã«åœæ­¢ã™ã‚‹
         if (duration <= 0f)
         {
             ResetSeChannel(channel);
             return;
         }
 
-        // ‚·‚Å‚ÉƒtƒF[ƒhƒAƒEƒg’†‚Ì‚à‚Ì‚ÍA‚»‚Ì‚Ü‚Ü‘±‚¯‚é
+        // ã™ã§ã«ãƒ•ã‚§ãƒ¼ãƒ‰ã‚¢ã‚¦ãƒˆä¸­ã®ã‚‚ã®ã¯ã€ãã®ã¾ã¾ç¶šã‘ã‚‹
         if (channel._isFadingOut)
         {
             return;
         }
 
-        // ƒtƒF[ƒhƒCƒ“’†‚Ìê‡‚ÍAƒtƒF[ƒhƒCƒ“‚ğ’†’f‚µ‚ÄAŒ»İ‚Ì‰¹—Ê‚©‚çƒtƒF[ƒhƒAƒEƒg‚·‚é
+        // ãƒ•ã‚§ãƒ¼ãƒ‰ã‚¤ãƒ³ä¸­ã®å ´åˆã¯ã€ãƒ•ã‚§ãƒ¼ãƒ‰ã‚¤ãƒ³ã‚’ä¸­æ–­ã—ã¦ã€ç¾åœ¨ã®éŸ³é‡ã‹ã‚‰ãƒ•ã‚§ãƒ¼ãƒ‰ã‚¢ã‚¦ãƒˆã™ã‚‹
         if (channel._fade != null)
         {
             StopCoroutine(channel._fade);
@@ -639,13 +639,13 @@ public class AudioManager : MonoBehaviour
         channel._fade = StartCoroutine(SeFadeOutRoutine(channel, duration));
     }
 
-    // SE‚ğƒtƒF[ƒhƒCƒ“‚³‚¹‚éi‰¹—Ê‚ğ0‚©‚ç–Ú•W‚Ì‰¹—Ê‚Ü‚Åã‚°‚éj
+    // SEã‚’ãƒ•ã‚§ãƒ¼ãƒ‰ã‚¤ãƒ³ã•ã›ã‚‹ï¼ˆéŸ³é‡ã‚’0ã‹ã‚‰ç›®æ¨™ã®éŸ³é‡ã¾ã§ä¸Šã’ã‚‹ï¼‰
     private IEnumerator SeFadeInRoutine(SeChannel channel, float targetVolume, float duration)
     {
         channel._source.volume = 0f;
         float elapsed = 0f;
 
-        // Time.timeScale‚Ì‰e‹¿‚ğó‚¯‚È‚¢‚æ‚¤‚Éunscaled‚ğg—p‚·‚é
+        // Time.timeScaleã®å½±éŸ¿ã‚’å—ã‘ãªã„ã‚ˆã†ã«unscaledã‚’ä½¿ç”¨ã™ã‚‹
         while (elapsed < duration)
         {
             yield return null;
@@ -660,13 +660,13 @@ public class AudioManager : MonoBehaviour
         channel._fade = null;
     }
 
-    // SE‚ğƒtƒF[ƒhƒAƒEƒg‚µ‚Ä’â~‚·‚é
+    // SEã‚’ãƒ•ã‚§ãƒ¼ãƒ‰ã‚¢ã‚¦ãƒˆã—ã¦åœæ­¢ã™ã‚‹
     private IEnumerator SeFadeOutRoutine(SeChannel channel, float duration)
     {
         float startVolume = channel._source.volume;
         float elapsed = 0f;
 
-        // Time.timeScale‚Ì‰e‹¿‚ğó‚¯‚È‚¢‚æ‚¤‚Éunscaled‚ğg—p‚·‚é
+        // Time.timeScaleã®å½±éŸ¿ã‚’å—ã‘ãªã„ã‚ˆã†ã«unscaledã‚’ä½¿ç”¨ã™ã‚‹
         while (elapsed < duration)
         {
             elapsed += Time.unscaledDeltaTime;
@@ -681,19 +681,19 @@ public class AudioManager : MonoBehaviour
         ResetSeChannel(channel);
     }
 
-    // ƒtƒF[ƒh‚Ìi‚İ‹ï‡i0`1j‚©‚çA‰¹—Ê‚Ì”{—¦‚ğŒvZ‚·‚é
-    // progress‚ª0‚Ì‚Æ‚«”{—¦‚Í1iŒ³‚Ì‰¹—ÊjA1‚Ì‚Æ‚«_seFadeFloorDb‚É‘Š“–‚·‚éA‚Ù‚Ú–³‰¹‚Ì‰¹—Ê‚É‚È‚é
+    // ãƒ•ã‚§ãƒ¼ãƒ‰ã®é€²ã¿å…·åˆï¼ˆ0ï½1ï¼‰ã‹ã‚‰ã€éŸ³é‡ã®å€ç‡ã‚’è¨ˆç®—ã™ã‚‹
+    // progressãŒ0ã®ã¨ãå€ç‡ã¯1ï¼ˆå…ƒã®éŸ³é‡ï¼‰ã€1ã®ã¨ã_seFadeFloorDbã«ç›¸å½“ã™ã‚‹ã€ã»ã¼ç„¡éŸ³ã®éŸ³é‡ã«ãªã‚‹
     //
-    // l‚Ì¨‚ÍA‰¹—Ê‚ğ’¼ü“IiU•j‚Å‚Í‚È‚­A‘Î”“IidBj‚ÉŠ´‚¶‚éB
-    // ‰¹—Ê‚ğ’¼ü“I‚É•Ï‚¦‚é‚ÆAƒtƒF[ƒhƒAƒEƒg‚ÍI—¹ŠÔÛ‚É‚¾‚¯‹}‚É¬‚³‚­‚È‚èA
-    // ƒtƒF[ƒhƒCƒ“‚ÍŠJn’¼Œã‚É‹}‚É‘å‚«‚­‚È‚Á‚½‚æ‚¤‚É•·‚±‚¦‚éB
-    // ‚»‚Ì‚½‚ßAdB‚ªˆê’è‚ÌŠ„‡‚Å•Ï‰»‚·‚é‚æ‚¤‚É‚µ‚ÄAƒtƒF[ƒhŠÔ‘S‘Ì‚Å©‘R‚É•Ï‰»‚µ‚Ä•·‚±‚¦‚é‚æ‚¤‚É‚·‚é
+    // äººã®è€³ã¯ã€éŸ³é‡ã‚’ç›´ç·šçš„ï¼ˆæŒ¯å¹…ï¼‰ã§ã¯ãªãã€å¯¾æ•°çš„ï¼ˆdBï¼‰ã«æ„Ÿã˜ã‚‹ã€‚
+    // éŸ³é‡ã‚’ç›´ç·šçš„ã«å¤‰ãˆã‚‹ã¨ã€ãƒ•ã‚§ãƒ¼ãƒ‰ã‚¢ã‚¦ãƒˆã¯çµ‚äº†é–“éš›ã«ã ã‘æ€¥ã«å°ã•ããªã‚Šã€
+    // ãƒ•ã‚§ãƒ¼ãƒ‰ã‚¤ãƒ³ã¯é–‹å§‹ç›´å¾Œã«æ€¥ã«å¤§ãããªã£ãŸã‚ˆã†ã«èã“ãˆã‚‹ã€‚
+    // ãã®ãŸã‚ã€dBãŒä¸€å®šã®å‰²åˆã§å¤‰åŒ–ã™ã‚‹ã‚ˆã†ã«ã—ã¦ã€ãƒ•ã‚§ãƒ¼ãƒ‰æ™‚é–“å…¨ä½“ã§è‡ªç„¶ã«å¤‰åŒ–ã—ã¦èã“ãˆã‚‹ã‚ˆã†ã«ã™ã‚‹
     private float GetFadeGain(float progress)
     {
         return Mathf.Pow(10f, _seFadeFloorDb * progress / 20f);
     }
 
-    // SEƒ`ƒƒƒ“ƒlƒ‹‚ÌÄ¶‚ÆƒtƒF[ƒh‚ğ’â~‚µ‚ÄA‰Šúó‘Ô‚É–ß‚·
+    // SEãƒãƒ£ãƒ³ãƒãƒ«ã®å†ç”Ÿã¨ãƒ•ã‚§ãƒ¼ãƒ‰ã‚’åœæ­¢ã—ã¦ã€åˆæœŸçŠ¶æ…‹ã«æˆ»ã™
     private void ResetSeChannel(SeChannel channel)
     {
         if (channel._fade != null)
@@ -707,7 +707,7 @@ public class AudioManager : MonoBehaviour
         channel._isFadingOut = false;
     }
 
-    // SE—p‚ÌAudioSource‚ğ¶¬‚µ‚Äƒv[ƒ‹‚É’Ç‰Á‚·‚é
+    // SEç”¨ã®AudioSourceã‚’ç”Ÿæˆã—ã¦ãƒ—ãƒ¼ãƒ«ã«è¿½åŠ ã™ã‚‹
     private SeChannel CreateSeChannel()
     {
         GameObject child = new GameObject($"SE_Source_{_sePool.Count}");
@@ -723,9 +723,9 @@ public class AudioManager : MonoBehaviour
         return channel;
     }
 
-    // Ä¶‚µ‚Ä‚¢‚È‚¢SEƒ`ƒƒƒ“ƒlƒ‹‚ğ•Ô‚·
-    // ‹ó‚«‚ª‚È‚¯‚ê‚Îƒv[ƒ‹‚ğ‘‚â‚µAãŒÀ‚É’B‚µ‚Ä‚¢‚ê‚ÎŒÃ‚¢SE‚ğã‘‚«‚·‚é
-    // ƒ‹[ƒv’†‚ÌSE‚ÍA‘¼‚Éã‘‚«‚Å‚«‚éSE‚ª‚ ‚éŒÀ‚èã‘‚«‚µ‚È‚¢
+    // å†ç”Ÿã—ã¦ã„ãªã„SEãƒãƒ£ãƒ³ãƒãƒ«ã‚’è¿”ã™
+    // ç©ºããŒãªã‘ã‚Œã°ãƒ—ãƒ¼ãƒ«ã‚’å¢—ã‚„ã—ã€ä¸Šé™ã«é”ã—ã¦ã„ã‚Œã°å¤ã„SEã‚’ä¸Šæ›¸ãã™ã‚‹
+    // ãƒ«ãƒ¼ãƒ—ä¸­ã®SEã¯ã€ä»–ã«ä¸Šæ›¸ãã§ãã‚‹SEãŒã‚ã‚‹é™ã‚Šä¸Šæ›¸ãã—ãªã„
     private SeChannel GetSeChannel()
     {
         foreach (SeChannel channel in _sePool)
@@ -741,7 +741,7 @@ public class AudioManager : MonoBehaviour
             return CreateSeChannel();
         }
 
-        // ƒ‹[ƒv’†‚Å‚È‚¢i‚Ü‚½‚ÍƒtƒF[ƒhƒAƒEƒg’†‚ÌjSE‚ğAŒÃ‚¢‡‚É’T‚µ‚Äã‘‚«‚·‚é
+        // ãƒ«ãƒ¼ãƒ—ä¸­ã§ãªã„ï¼ˆã¾ãŸã¯ãƒ•ã‚§ãƒ¼ãƒ‰ã‚¢ã‚¦ãƒˆä¸­ã®ï¼‰SEã‚’ã€å¤ã„é †ã«æ¢ã—ã¦ä¸Šæ›¸ãã™ã‚‹
         for (int i = 0; i < _sePool.Count; i++)
         {
             int index = (_seOverwriteIndex + i) % _sePool.Count;
@@ -754,7 +754,7 @@ public class AudioManager : MonoBehaviour
             }
         }
 
-        // ‚·‚×‚Äƒ‹[ƒv’†‚Ìê‡‚ÍAŒÃ‚¢‡‚Éã‘‚«‚·‚é
+        // ã™ã¹ã¦ãƒ«ãƒ¼ãƒ—ä¸­ã®å ´åˆã¯ã€å¤ã„é †ã«ä¸Šæ›¸ãã™ã‚‹
         SeChannel overwritten = _sePool[_seOverwriteIndex];
         _seOverwriteIndex = (_seOverwriteIndex + 1) % _sePool.Count;
 
@@ -766,15 +766,15 @@ public class AudioManager : MonoBehaviour
     // ----- Common -----
     // ==================================================
 
-    // ƒV[ƒ“ã‚É”z’u‚µ‚½AudioSourcei3D‚Ì“dÔ‚Ì‰¹‚È‚Çj‚Éİ’è‚·‚éMixerƒOƒ‹[ƒv‚ğæ“¾‚·‚é
-    // —áFsource.outputAudioMixerGroup = AudioManager.Instance.GetMixerGroup(data.Channel);
+    // ã‚·ãƒ¼ãƒ³ä¸Šã«é…ç½®ã—ãŸAudioSourceï¼ˆ3Dã®é›»è»Šã®éŸ³ãªã©ï¼‰ã«è¨­å®šã™ã‚‹Mixerã‚°ãƒ«ãƒ¼ãƒ—ã‚’å–å¾—ã™ã‚‹
+    // ä¾‹ï¼šsource.outputAudioMixerGroup = AudioManager.Instance.GetMixerGroup(data.Channel);
     public AudioMixerGroup GetMixerGroup(AudioChannel channel)
     {
         return channel == AudioChannel.BGM ? _bgmGroup : _seGroup;
     }
 
-    // AudioId‚É‘Î‰‚·‚éAudioData‚ğæ“¾‚·‚é
-    // “o˜^‚³‚ê‚Ä‚¢‚È‚¢ê‡‚ÍŒx‚ğ•\¦‚µ‚Äfalse‚ğ•Ô‚·
+    // AudioIdã«å¯¾å¿œã™ã‚‹AudioDataã‚’å–å¾—ã™ã‚‹
+    // ç™»éŒ²ã•ã‚Œã¦ã„ãªã„å ´åˆã¯è­¦å‘Šã‚’è¡¨ç¤ºã—ã¦falseã‚’è¿”ã™
     private bool TryGetAudioData(AudioId id, out AudioData data)
     {
         if (_audioTable.TryGetValue(id, out data))
@@ -782,22 +782,22 @@ public class AudioManager : MonoBehaviour
             return true;
         }
 
-        Debug.LogWarning($"AudioId {id} ‚ªAudioLibrary‚É“o˜^‚³‚ê‚Ä‚¢‚Ü‚¹‚ñB");
+        Debug.LogWarning($"AudioId {id} ãŒAudioLibraryã«ç™»éŒ²ã•ã‚Œã¦ã„ã¾ã›ã‚“ã€‚");
         return false;
     }
 
-    // AudioData‚ªÄ¶‰Â”\‚©Šm”F‚·‚é
+    // AudioDataãŒå†ç”Ÿå¯èƒ½ã‹ç¢ºèªã™ã‚‹
     private bool IsPlayable(AudioData data)
     {
         if (data == null)
         {
-            Debug.LogWarning("AudioData‚ªnull‚Å‚·B");
+            Debug.LogWarning("AudioDataãŒnullã§ã™ã€‚");
             return false;
         }
 
         if (data.Clip == null)
         {
-            Debug.LogWarning($"{data.name} ‚ÉAudioClip‚ªİ’è‚³‚ê‚Ä‚¢‚Ü‚¹‚ñB", data);
+            Debug.LogWarning($"{data.name} ã«AudioClipãŒè¨­å®šã•ã‚Œã¦ã„ã¾ã›ã‚“ã€‚", data);
             return false;
         }
 
@@ -809,30 +809,30 @@ public class AudioManager : MonoBehaviour
     // ----- Mixer Volume -----
     // ==================================================
 
-    // Master‰¹—Ê‚ğİ’è‚·‚é
+    // MasteréŸ³é‡ã‚’è¨­å®šã™ã‚‹
     public void SetMasterVolume(float volume)
     {
         SetVolume(_masterVolumeParameter, volume);
     }
 
-    // BGM‰¹—Ê‚ğİ’è‚·‚é
+    // BGMéŸ³é‡ã‚’è¨­å®šã™ã‚‹
     public void SetBGMVolume(float volume)
     {
         SetVolume(_bgmVolumeParameter, volume);
     }
 
-    // SE‰¹—Ê‚ğİ’è‚·‚é
+    // SEéŸ³é‡ã‚’è¨­å®šã™ã‚‹
     public void SetSEVolume(float volume)
     {
         SetVolume(_seVolumeParameter, volume);
     }
 
-    // ‰¹—Ê‚ğ0`1‚©‚çƒfƒVƒxƒ‹‚É•ÏŠ·‚µ‚ÄAudioMixer‚Öİ’è‚·‚é
+    // éŸ³é‡ã‚’0ï½1ã‹ã‚‰ãƒ‡ã‚·ãƒ™ãƒ«ã«å¤‰æ›ã—ã¦AudioMixerã¸è¨­å®šã™ã‚‹
     private void SetVolume(string parameterName, float volume)
     {
         if (_audioMixer == null)
         {
-            Debug.LogError("AudioMixer‚ªİ’è‚³‚ê‚Ä‚¢‚Ü‚¹‚ñB");
+            Debug.LogError("AudioMixerãŒè¨­å®šã•ã‚Œã¦ã„ã¾ã›ã‚“ã€‚");
             return;
         }
 
@@ -844,7 +844,7 @@ public class AudioManager : MonoBehaviour
 
         if (!success)
         {
-            Debug.LogWarning($"AudioMixer‚Ìƒpƒ‰ƒ[ƒ^‚ªŒ©‚Â‚©‚è‚Ü‚¹‚ñ: {parameterName}");
+            Debug.LogWarning($"AudioMixerã®ãƒ‘ãƒ©ãƒ¡ãƒ¼ã‚¿ãŒè¦‹ã¤ã‹ã‚Šã¾ã›ã‚“: {parameterName}");
         }
     }
 

@@ -1,7 +1,7 @@
-/*
+ï»¿/*
     RaceSignal_Controller
     20261207  hanaue sho
-    ƒJƒEƒ“ƒgƒ_ƒEƒ“‚ÌƒVƒOƒiƒ‹‚ğŠÇ—‚·‚éƒXƒNƒŠƒvƒg
+    ã‚«ã‚¦ãƒ³ãƒˆãƒ€ã‚¦ãƒ³ã®ã‚·ã‚°ãƒŠãƒ«ã‚’ç®¡ç†ã™ã‚‹ã‚¹ã‚¯ãƒªãƒ—ãƒˆ
 */
 using UnityEngine;
 
@@ -73,26 +73,29 @@ public class RaceSignal_Controller : MonoBehaviour
     {
         _elapsedTime += dt;
 
-        // ƒJƒEƒ“ƒgƒ_ƒEƒ“I—¹
+        // ã‚«ã‚¦ãƒ³ãƒˆãƒ€ã‚¦ãƒ³çµ‚äº†
         if (_elapsedTime >= _duration)
         {
             FinishCountdown();
             return;
         }
 
-        // Œ»İ‚Ì“_“””‚ğŒvZ
+        // ç¾åœ¨ã®ç‚¹ç¯æ•°ã‚’è¨ˆç®—
         float progress = _elapsedTime / _duration;
 
         int targetLitCount = Mathf.FloorToInt(progress * _signals.Length) + 1;
 
         targetLitCount = Mathf.Clamp(targetLitCount, 0, _signals.Length);
 
-        // ƒVƒOƒiƒ‹‚ğ‡”Ô‚É“_“”
+        // ã‚·ã‚°ãƒŠãƒ«ã‚’é †ç•ªã«ç‚¹ç¯
         while (_litCount < targetLitCount)
         {
             SetSignalColor(_litCount, _countdownColor);
 
             _litCount++;
+
+            // SE
+            AudioManager.Instance.PlaySE(AudioId.Countdown_BeepPoint);
         }
     }
     private void FinishCountdown()
@@ -100,6 +103,9 @@ public class RaceSignal_Controller : MonoBehaviour
         _isCounting = false;
 
         SetAllSignalColors(_startColor);
+
+        // SE
+        AudioManager.Instance.PlaySE(AudioId.Countdown_Buzzer);
     }
 
     // --------------------------------------------------

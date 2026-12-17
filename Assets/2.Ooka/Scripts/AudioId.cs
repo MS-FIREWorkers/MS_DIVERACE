@@ -15,6 +15,11 @@ public enum AudioId
 {
     None = 0, // 未設定
 
+    AMB_Level_01 = 494692756,
+    AMB_Level_02 = 545025613,
+    AMB_Level_03 = 528247994,
+    AMB_Level_04 = 444359899,
+    AMB_Level_05 = 427582280,
     AMB_Scene_Level = 23225505,
     AMB_Scene_Level_2 = 24677944,
     AMB_Scene_Level_3 = 41455563,
@@ -28,9 +33,12 @@ public enum AudioId
     BoostRingEntry = 276807486,
     Cheers = 1444783323,
     CollideObstacle = 1884327612,
+    Countdown_BeepPoint = 1436959601,
+    Countdown_Buzzer = 547422659,
     FallingWind_01 = 838294176,
     FallingWind_02 = 888627033,
     Level = 1096112509,
+    NearMiss_Enter = 1860978858,
     PressButton = 834743472,
     Result = 1347088452,
     SE_Accleration = 149975255,
@@ -49,4 +57,5 @@ public enum AudioId
     SE_StartCountdown = 1692340781,
     SelectButton = 1363550617,
     Title = 617902505,
+    WallSlide_Boost = 731144414,
 }
