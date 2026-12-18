@@ -2337,7 +2337,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FadeController
   _fadeCanvas: {fileID: 0}
-  _fadeDuration: 0.5
+  _fadeDuration: 2
 --- !u!4 &908074457
 Transform:
   m_ObjectHideFlags: 0

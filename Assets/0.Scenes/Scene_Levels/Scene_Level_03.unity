@@ -12404,6 +12404,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 282614616}
+  - component: {fileID: 282614617}
   m_Layer: 0
   m_Name: ObstacleSpace_05
   m_TagString: Untagged
@@ -12428,6 +12429,21 @@ Transform:
   - {fileID: 2040109026}
   m_Father: {fileID: 31194011}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &282614617
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 282614615}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2d1729e52b118a844a01030c7bc7d520, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Obstacle_SpawnerActivation
+  _player: {fileID: 0}
+  _startDistance: 1000
+  _stopDistance: 30
 --- !u!1001 &284645275
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -32565,6 +32581,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 686042800}
+  - component: {fileID: 686042801}
   m_Layer: 0
   m_Name: ObstacleSpace_04
   m_TagString: Untagged
@@ -32588,6 +32605,21 @@ Transform:
   - {fileID: 1248729120}
   m_Father: {fileID: 31194011}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &686042801
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 686042799}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2d1729e52b118a844a01030c7bc7d520, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Obstacle_SpawnerActivation
+  _player: {fileID: 0}
+  _startDistance: 1000
+  _stopDistance: 30
 --- !u!1001 &686079725
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -48334,6 +48366,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1073004423}
+  - component: {fileID: 1073004424}
   m_Layer: 0
   m_Name: ObstacleSpace_07
   m_TagString: Untagged
@@ -48358,6 +48391,21 @@ Transform:
   - {fileID: 772708689}
   m_Father: {fileID: 31194011}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1073004424
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1073004422}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2d1729e52b118a844a01030c7bc7d520, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Obstacle_SpawnerActivation
+  _player: {fileID: 0}
+  _startDistance: 1000
+  _stopDistance: 30
 --- !u!1001 &1073180653
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -78718,6 +78766,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1738705072}
+  - component: {fileID: 1738705073}
   m_Layer: 0
   m_Name: ObstacleSpace_06
   m_TagString: Untagged
@@ -78741,6 +78790,21 @@ Transform:
   - {fileID: 1783699259}
   m_Father: {fileID: 31194011}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1738705073
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1738705071}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2d1729e52b118a844a01030c7bc7d520, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Obstacle_SpawnerActivation
+  _player: {fileID: 0}
+  _startDistance: 1000
+  _stopDistance: 30
 --- !u!1001 &1738928082
 PrefabInstance:
   m_ObjectHideFlags: 0

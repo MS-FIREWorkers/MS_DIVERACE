@@ -27,11 +27,11 @@ public class AMB_Switch : MonoBehaviour
     private void OnDestroy()
     {
         // AMB 停止
-        AudioManager.Instance.StopSE(AudioId.AMB_Level_01);
-        AudioManager.Instance.StopSE(AudioId.AMB_Level_02);
-        AudioManager.Instance.StopSE(AudioId.AMB_Level_03);
-        AudioManager.Instance.StopSE(AudioId.AMB_Level_04);
-        AudioManager.Instance.StopSE(AudioId.AMB_Level_05);
+        //AudioManager.Instance.StopSE(AudioId.AMB_Level_01);
+        //AudioManager.Instance.StopSE(AudioId.AMB_Level_02);
+        //AudioManager.Instance.StopSE(AudioId.AMB_Level_03);
+        //AudioManager.Instance.StopSE(AudioId.AMB_Level_04);
+        //AudioManager.Instance.StopSE(AudioId.AMB_Level_05);
     }
     private void OnTriggerEnter(Collider other)
     {
