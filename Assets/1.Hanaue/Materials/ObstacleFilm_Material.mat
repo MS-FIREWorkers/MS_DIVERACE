@@ -110,6 +110,8 @@ Material:
     - _DetailNormalMapScale: 1
     - _DstBlend: 10
     - _DstBlendAlpha: 10
+    - _EdgeHighlightFeatherWidth: 0.5
+    - _EdgeHighlightWidth: 1
     - _EnvironmentReflections: 1
     - _FlowCellSize: 10
     - _FlowIntensity: 0.8
@@ -175,6 +177,7 @@ Material:
     m_Colors:
     - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
     - _Color: {r: 1, g: 1, b: 1, a: 1}
+    - _EdgeHighlightColor: {r: 1, g: 1, b: 1, a: 1}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
     - _FlowColor: {r: 0.7246778, g: 0.90513486, b: 0.9924528, a: 1}
     - _LandingColorCenter: {r: 0.9245283, g: 0.17333527, b: 0.100302614, a: 0.64705884}

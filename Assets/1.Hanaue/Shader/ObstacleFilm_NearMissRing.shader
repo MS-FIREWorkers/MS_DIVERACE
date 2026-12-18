@@ -1,6 +1,7 @@
 ﻿/*
     ObstacleFilm.shader
     20261114  hanaue sho
+    現在はこちらを使っています
 */
 
 Shader "Custom/ObstacleFilm_NearMissRing"
@@ -91,6 +92,10 @@ Shader "Custom/ObstacleFilm_NearMissRing"
         _FlowColor ("Flow Color", Color) = (1.0, 1.0, 1.0, 1.0)
         _FlowIntensity ("Flow Intensity", Range(0.0, 1.0)) = 0.8
 
+        [Header(Edge Highlight)]
+        _EdgeHighlightColor ("Edge Highlight Color", Color) = (1.0, 1.0, 1.0, 1.0)
+        _EdgeHighlightWidth ("Edge Highlight Width", Float) = 0.12
+        _EdgeHighlightFeatherWidth ("Edge Highlight Feather Width", Float) = 0.03
 
         [Header(Color)]
         _Color ("Color", Color) = (1, 1, 1, 1)
@@ -224,6 +229,11 @@ Shader "Custom/ObstacleFilm_NearMissRing"
                 float _FlowSpeed;
                 half4 _FlowColor;
                 float _FlowIntensity;
+
+                // ----- Edge Highlight -----
+                half4 _EdgeHighlightColor;
+                float _EdgeHighlightWidth;
+                float _EdgeHighlightFeatherWidth;
 
                 half4 _Color;
             CBUFFER_END
@@ -937,7 +947,10 @@ Shader "Custom/ObstacleFilm_NearMissRing"
                     float2 cell = baseCell + float2(0.0, (float)y);
 
                     // セルごとに固定の乱数を生成
-                    float seed = dot(cell, float2(127.1, 311.7));
+                    // セル座標を0～64の範囲で循環させる
+                    float2 hashCell = frac(cell / 64.0) * 64.0;
+                    // Seedが極端に大きくならないよう係数を調整
+                    float seed = dot(hashCell, float2(0.1271, 0.3117));
 
                     // 粒子を配置するかどうか
                     float spawn = step(Random(seed + 17.3), _FlowParticleDensity);
@@ -990,6 +1003,32 @@ Shader "Custom/ObstacleFilm_NearMissRing"
                 return saturate(flowMask);
             }
 
+            // ==================================================
+            // ----- Edge Highlight -----
+            // 各面の周縁（エッジ）を強調表示する
+            // trimUV は各面で 0～1、faceSize はその面のワールド寸法
+            // ==================================================
+            float CalculateEdgeHighlightMask(float2 trimUV, float2 faceSize)
+            {
+                // UV空間で各辺までの距離
+                float2 uvToEdge = min(trimUV, 1.0 - trimUV);
+
+                // ワールド寸法を考慮して距離を補正
+                float2 worldToEdge = uvToEdge * faceSize;
+
+                // 最も近い辺までの距離
+                float edgeDistance = min(worldToEdge.x, worldToEdge.y);
+
+                // 線の太さとぼかし幅
+                float width = max(_EdgeHighlightWidth, 0.0);
+                float feather = max(_EdgeHighlightFeatherWidth, 0.0001);
+                float inner = max(width - feather, 0.0);
+
+                // 辺に近いほど 1、離れるほど 0
+                float edgeMask = 1.0 - saturate((edgeDistance - inner) / max(width - inner, 0.0001));
+
+                return edgeMask;
+            }
 
             // ==================================================
             // ----- Vertex Shader -----
@@ -1080,6 +1119,17 @@ Shader "Custom/ObstacleFilm_NearMissRing"
                 color.rgb = lerp(color.rgb, _FlowColor.rgb, flowAlpha);
                 // 透明な膜でも粒子が表示されるようにする
                 color.a = max(color.a, flowAlpha);
+
+                // ----- Edge Highlight -----
+                // フィルムのエッジを最終的に上書きで強調表示する
+                // 既存の色・Fresnel・トリミングに影響されない独立レイヤー
+                float edgeMask = CalculateEdgeHighlightMask(IN.trimUV, IN.faceSize);
+                // エッジ強調の透明度
+                float edgeAlpha = saturate(edgeMask * _EdgeHighlightColor.a);
+                // 色を上書き寄りで反映
+                color.rgb = lerp(color.rgb, _EdgeHighlightColor.rgb, edgeAlpha);
+                // 透明度も確保
+                color.a = max(color.a, edgeAlpha);
 
                 return color;
             }
