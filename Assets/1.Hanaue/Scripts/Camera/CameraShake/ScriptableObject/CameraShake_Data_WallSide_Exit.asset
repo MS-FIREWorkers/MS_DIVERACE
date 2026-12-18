@@ -12,18 +12,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5e83f670116dba246b54339c46d5d85b, type: 3}
   m_Name: CameraShake_Data_WallSide_Exit
   m_EditorClassIdentifier: Assembly-CSharp::CameraShake_Data
-  Group: 1
+  Group: 2
   Pattern: 1
   DurationMode: 0
-  Duration: 1
+  Duration: 0.6
   FadeIn: 0.05
-  FadeOut: 0.8
+  FadeOut: 0.5
   PositionAmplitude: {x: 0.6, y: 0.5, z: 0.3}
-  PositionFrequency: {x: 5, y: 5, z: 5}
+  PositionFrequency: {x: 6, y: 6, z: 6}
   RotationAmplitude: {x: 0, y: 0, z: 0.1}
   RotationFrequency: {x: 0, y: 0, z: 3}
   FovAmplitude: 10
-  FovFrequency: 3
+  FovFrequency: 1
   FovAttackTime: 0.1
   FovHoldTime: 1
   FovReleaseTime: 0.5

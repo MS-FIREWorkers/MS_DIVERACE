@@ -278,12 +278,17 @@ public class Player_EffectController : MonoBehaviour
         _wallSideShakeHandle = _cameraController.PlayShake(_wallSideShakeData, CameraShakePlayMode.Additive);
         //_wallSideShakeHandle?.SetIntensity(_minFallIntensity);
 
+        // SE
+        AudioManager.Instance.PlaySE(AudioId.WallSlide_Wind);
+
         Debug.Log("[Effect] WallSlideStarted");
     }
     private void HandleWallSlideEnded()
     {
         _isWallSliding = false;
 
+        // SE
+        AudioManager.Instance.StopSE(AudioId.WallSlide_Wind);
 
         Debug.Log("[Effect] WallSlideEnded");
     }

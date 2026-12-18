@@ -60,4 +60,5 @@ public enum AudioId
     SelectButton = 1363550617,
     Title = 617902505,
     WallSlide_Boost = 731144414,
+    WallSlide_Wind = 421087549,
 }
