@@ -6,6 +6,7 @@
  */
 using TMPro;
 using UnityEngine;
+using UnityEngine.InputSystem.XR;
 
 public class SceneController_Level : SceneController_Base
 {
@@ -55,16 +56,6 @@ public class SceneController_Level : SceneController_Base
     public Camera_Controller CameraController => _cameraController;
 
     // --------------------------------------------------
-    // ----- CountdonwText -----
-    // --------------------------------------------------
-    [Header("BetaData（手動参照）")]
-    [SerializeField] private TextMeshProUGUI _countdownText;
-    public TextMeshProUGUI CountdownText => _countdownText;
-    [SerializeField] private TextMeshProUGUI _goalText;
-    public TextMeshProUGUI GoalText => _goalText;
-
-
-    // --------------------------------------------------
     // ----- LevelSceneStreamer -----
     // --------------------------------------------------
     [Header("LevelSceneStreamer（手動参照）")]
@@ -80,6 +71,20 @@ public class SceneController_Level : SceneController_Base
     [SerializeField] private float _countdownCameraFov = 50.0f;     // カメラFOV
     [SerializeField] private float _countdownLookHeight = 1.0f;     // 注視点高さ
 
+    // --------------------------------------------------
+    // ----- UI_Cuitin -----
+    // --------------------------------------------------
+    [Header("UI_CutIn（手動参照）")]
+    [SerializeField] private UI_CutIn_Controller _cutInController_01;
+    [SerializeField] private UI_CutIn_Controller _cutInController_02;
+    [SerializeField] private UI_CutIn_Controller _cutInController_03;
+    [SerializeField] private UI_CutIn_Controller _cutInController_Go;
+    [SerializeField] private UI_CutIn_Controller _cutInController_Goal;
+    public UI_CutIn_Controller CutIn_01 => _cutInController_01;
+    public UI_CutIn_Controller CutIn_02 => _cutInController_02;
+    public UI_CutIn_Controller CutIn_03 => _cutInController_03;
+    public UI_CutIn_Controller CutIn_Go => _cutInController_Go;
+    public UI_CutIn_Controller CutIn_Goal => _cutInController_Goal;
 
     // --------------------------------------------------
     // ----- Unity Events -----
@@ -192,7 +197,9 @@ public class SceneController_Level : SceneController_Base
     public void InitializeLevel()
     {
         // カウントダウン非表示
-        _countdownText.gameObject.SetActive(false);
+        CutIn_03.Stop();
+        CutIn_02.Stop();
+        CutIn_01.Stop();
 
         // タイマー初期化
         _timer.ResetTimer();

@@ -120,10 +120,10 @@ Material:
     - _Parallax: 0.005
     - _QueueControl: 0
     - _QueueOffset: 0
-    - _RainbowAlpha: 0.25
-    - _RainbowBrightness: 0.4
+    - _RainbowAlpha: 0.37
+    - _RainbowBrightness: 0.99
     - _RainbowHue: 0
-    - _RainbowSaturation: 0.4
+    - _RainbowSaturation: 0.64
     - _RainbowSeed: 0
     - _RainbowSpeed: 0.1
     - _ReceiveShadows: 1

@@ -29,3 +29,5 @@ MonoBehaviour:
     _audioData: {fileID: 11400000, guid: 648e24c5b6bcc004f85e737b04f04a66, type: 2}
   - _name: WallSlide_Boost
     _audioData: {fileID: 11400000, guid: cf8710c182d7ff94f809fb07961f1e9b, type: 2}
+  - _name: WallSlide_Wind
+    _audioData: {fileID: 11400000, guid: b4fc3487a49e9f042ab3ad89f35551d2, type: 2}

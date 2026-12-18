@@ -1,4 +1,5 @@
-using UnityEngine;
+﻿using UnityEngine;
+using UnityEngine.InputSystem.XR;
 
 [DisallowMultipleComponent]
 public sealed class CelebrationEffect : MonoBehaviour
@@ -7,6 +8,7 @@ public sealed class CelebrationEffect : MonoBehaviour
     [SerializeField] private bool _useUnscaledTime;
     [Tooltip("再生ごとに子の発生位置を各軸で±指定値だけずらします。0で固定。")]
     [SerializeField] private Vector3 _positionJitter = Vector3.zero;
+    [SerializeField] private bool _onAwake = false;
 
     private ParticleSystem[] _particles;
     private Vector3[] _basePositions;
@@ -15,6 +17,13 @@ public sealed class CelebrationEffect : MonoBehaviour
     private void Awake()
     {
         SetUseUnscaledTime(_useUnscaledTime);
+    }
+    private void Start()
+    {
+        if (_onAwake)
+        {
+            Play();
+        }
     }
 
 #if UNITY_EDITOR
@@ -25,6 +34,19 @@ public sealed class CelebrationEffect : MonoBehaviour
             SetUseUnscaledTime(_useUnscaledTime);
     }
 #endif
+
+    private void OnTriggerEnter(Collider other)
+    {
+        // プレイヤーキャラクター判定
+        Player_CharacterController player = other.GetComponentInParent<Player_CharacterController>();
+        if (player == null)
+        {
+            return;
+        }
+
+        // 再生
+        Play();
+    }
 
     public void SetUseUnscaledTime(bool value)
     {

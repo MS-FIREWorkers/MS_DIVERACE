@@ -37,6 +37,8 @@ public enum AudioId
     Countdown_Buzzer = 547422659,
     FallingWind_01 = 838294176,
     FallingWind_02 = 888627033,
+    Goal_Cheers = 1119462485,
+    Goal_Wistle = 855351995,
     Level = 1096112509,
     NearMiss_Enter = 1860978858,
     PressButton = 834743472,
@@ -58,4 +60,5 @@ public enum AudioId
     SelectButton = 1363550617,
     Title = 617902505,
     WallSlide_Boost = 731144414,
+    WallSlide_Wind = 421087549,
 }

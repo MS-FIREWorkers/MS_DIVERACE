@@ -17,3 +17,7 @@ MonoBehaviour:
     _audioData: {fileID: 11400000, guid: a82830af4ec37d2418d1bca322362c10, type: 2}
   - _name: Countdown_Buzzer
     _audioData: {fileID: 11400000, guid: 5d38d293cf5b4f3488f004f1e8ec8116, type: 2}
+  - _name: Goal_Cheers
+    _audioData: {fileID: 11400000, guid: 96bec964de4b3d347ad223573f691606, type: 2}
+  - _name: Goal_Wistle
+    _audioData: {fileID: 11400000, guid: d5f2ace793daaaa49b85c8595f228d99, type: 2}
