@@ -4019,6 +4019,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: BoostRing_Root (28)
       objectReference: {fileID: 0}
+    - target: {fileID: 3299067005982567304, guid: 9a0463ce6a1f69a4cbdf84043e7e020c, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 3709298102787230849, guid: 9a0463ce6a1f69a4cbdf84043e7e020c, type: 3}
       propertyPath: m_LocalScale.x
       value: 3
@@ -12973,6 +12977,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: BoostRing_Root (27)
       objectReference: {fileID: 0}
+    - target: {fileID: 3299067005982567304, guid: 9a0463ce6a1f69a4cbdf84043e7e020c, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 3709298102787230849, guid: 9a0463ce6a1f69a4cbdf84043e7e020c, type: 3}
       propertyPath: m_LocalScale.x
       value: 3
@@ -18275,6 +18283,10 @@ PrefabInstance:
     - target: {fileID: 3727709481784365150, guid: 7123be393b849db419b8487645b455cc, type: 3}
       propertyPath: m_Name
       value: Obstacle_airship_00 (9)
+      objectReference: {fileID: 0}
+    - target: {fileID: 3727709481784365150, guid: 7123be393b849db419b8487645b455cc, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6001684215187161806, guid: 7123be393b849db419b8487645b455cc, type: 3}
       propertyPath: m_LocalPosition.x

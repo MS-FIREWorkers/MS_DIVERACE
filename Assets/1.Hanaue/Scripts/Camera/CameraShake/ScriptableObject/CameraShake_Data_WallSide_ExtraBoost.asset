@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5e83f670116dba246b54339c46d5d85b, type: 3}
   m_Name: CameraShake_Data_WallSide_ExtraBoost
   m_EditorClassIdentifier: Assembly-CSharp::CameraShake_Data
-  Group: 1
+  Group: 0
   Pattern: 2
   DurationMode: 0
   Duration: 1

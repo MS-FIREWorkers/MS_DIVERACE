@@ -287,6 +287,10 @@ public class Player_EffectController : MonoBehaviour
     {
         _isWallSliding = false;
 
+        // ----- CameraShake -----
+        _cameraController.StopShake(_wallSideShakeHandle);
+        _wallSideShakeHandle = null;
+
         // SE
         AudioManager.Instance.StopSE(AudioId.WallSlide_Wind);
 
