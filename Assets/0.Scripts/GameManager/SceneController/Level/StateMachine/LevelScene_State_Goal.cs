@@ -63,8 +63,8 @@ public class LevelScene_State_Goal : LevelScene_State_Base
         _controller.RaceResultData.SetResult(_controller.Timer.ElapsedTime);
         Debug.Log("Goal" + _controller.Timer.ElapsedTime);
 
-        // beta
-        _controller.GoalText.gameObject.SetActive(true);
+        // ゴール演出
+        _controller.CutIn_Goal.Play();
 
         // ChangePhase
         ChangePhase(GoalPhase.SlowMotion);
@@ -139,6 +139,9 @@ public class LevelScene_State_Goal : LevelScene_State_Base
 
         // カメラの初期配置
         UpdateSlowMotionCamera();
+
+        // SE
+        AudioManager.Instance.PlaySE(AudioId.Goal_Wistle);
     }
     private void UpdateSlowMotion()
     {
@@ -179,6 +182,9 @@ public class LevelScene_State_Goal : LevelScene_State_Base
     {
         // カメラ位置を固定
         _fixedCameraPosition = _cameraPose.Position;
+
+        // SE
+        AudioManager.Instance.PlaySE(AudioId.Goal_Wistle);
     }
     private void UpdateLookAt()
     {

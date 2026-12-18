@@ -23,9 +23,6 @@ public class LevelScene_GoalTrigger : MonoBehaviour
     }
     private void OnTriggerEnter(Collider other)
     {
-
-        Debug.Log("[Debug] OnTriggerEnter");
-
         // プレイヤーキャラクター判定
         Player_CharacterController player = other.GetComponentInParent<Player_CharacterController>();
         if (player == null)

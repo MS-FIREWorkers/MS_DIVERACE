@@ -49,6 +49,7 @@ public class LevelScene_State_Countdown : LevelScene_State_Base
     // ----- RaceSignal -----
     // --------------------------------------------------
     private RaceSignal_Controller _raceSignalController;
+    private int _lastCountdown = -1;
 
     // --------------------------------------------------
     // ----- Lifecycle -----
@@ -85,7 +86,9 @@ public class LevelScene_State_Countdown : LevelScene_State_Base
     public override void Exit()
     {
         // カウントダウン非表示
-        _controller.CountdownText.gameObject.SetActive(false);
+        _controller.CutIn_03.Stop();
+        _controller.CutIn_02.Stop();
+        _controller.CutIn_01.Stop();
     }
 
     // --------------------------------------------------
@@ -126,7 +129,8 @@ public class LevelScene_State_Countdown : LevelScene_State_Base
         _controller.Timer.ResetTimer();
 
         // カウントダウン非表示
-        _controller.CountdownText.gameObject.SetActive(false);
+        _lastCountdown = -1;
+        StopCountdownCutIns();
 
         // シグナル初期化
         _raceSignalController?.ResetSignals();
@@ -150,8 +154,7 @@ public class LevelScene_State_Countdown : LevelScene_State_Base
     private void EnterCountdown()
     {
         // カウントダウン表示
-        _controller.CountdownText.gameObject.SetActive(true);
-        _controller.CountdownText.SetText("{0}", Mathf.CeilToInt(_countdownDuration));
+        PlayCountdownCutIn(Mathf.CeilToInt(_countdownDuration));
 
         // シグナルアニメーション開始
         _raceSignalController?.StartCountdown(_countdownDuration);
@@ -165,8 +168,13 @@ public class LevelScene_State_Countdown : LevelScene_State_Base
         }
 
         // 残り時間を整数に変換
-        int count = Mathf.CeilToInt(_countdownDuration - _elapsedTime);
-        _controller.CountdownText.SetText("{0}", count);
+        int count = Mathf.CeilToInt(_countdownDuration - _elapsedTime);    
+        
+        // カウントが変化した場合のみ再生
+        if (count != _lastCountdown)
+        {
+            PlayCountdownCutIn(count);
+        }
     }
     private void InitializeCountdownCamera()
     {
@@ -188,7 +196,8 @@ public class LevelScene_State_Countdown : LevelScene_State_Base
     private void EnterLaunch()
     {
         // スタート表示
-        _controller.CountdownText.SetText("START!");
+        StopCountdownCutIns();
+        _controller.CutIn_Go.Play();
 
         // 計測開始
         _controller.Timer.StartTimer();
@@ -276,5 +285,33 @@ public class LevelScene_State_Countdown : LevelScene_State_Base
         _controller.CameraController.SetControlMode(CameraControlMode.Follow);
     }
 
+    // --------------------------------------------------
+    // ----- CutIn -----
+    // --------------------------------------------------
+    private void PlayCountdownCutIn(int count)
+    {
+        StopCountdownCutIns();
 
+        _lastCountdown = count;
+
+        switch (count)
+        {
+            case 3:
+                _controller.CutIn_03.Play();
+                break;
+            case 2:
+                _controller.CutIn_02.Play();
+                break;
+            case 1:
+                _controller.CutIn_01.Play();
+                break;
+        }
+    }
+    private void StopCountdownCutIns()
+    {
+        _controller.CutIn_03.Stop();
+        _controller.CutIn_02.Stop();
+        _controller.CutIn_01.Stop();
+        _controller.CutIn_Go.Stop();
+    }
 }
